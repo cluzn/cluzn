@@ -71,7 +71,10 @@
 
 /* The picture is bright, and here the words stand in front of it. */
 .hero .scene-picture {
-  mask: linear-gradient(90deg, transparent 38%, #000 62%);
+  left: auto;
+  mask: linear-gradient(90deg, transparent, #000 24%);
+  right: 0;
+  width: 66%;
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -98,6 +101,7 @@
 
   .hero .scene-picture {
     mask: linear-gradient(transparent 48%, #000 66%);
+    width: 100%;
   }
 
   .hero-lead,

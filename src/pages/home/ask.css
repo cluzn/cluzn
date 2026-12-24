@@ -31,7 +31,10 @@
 }
 
 .ask-home .scene-picture {
-  mask: linear-gradient(90deg, transparent 38%, #000 62%);
+  left: auto;
+  mask: linear-gradient(90deg, transparent, #000 24%);
+  right: 0;
+  width: 62%;
 }
 
 .ask-words {
@@ -115,5 +118,6 @@
 
   .ask-home .scene-picture {
     mask: linear-gradient(transparent 52%, #000 68%);
+    width: 100%;
   }
 }

@@ -24,7 +24,7 @@
   }
 
   .progress a::before {
-    background: var(--em-700);
+    background: var(--em-500);
     content: '';
     height: 6px;
     width: 6px;
