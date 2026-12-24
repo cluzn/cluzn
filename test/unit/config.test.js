@@ -31,15 +31,22 @@ describe('chain', () => {
 });
 
 describe('addresses', () => {
-  it('has nothing deployed yet and says so clearly', async () => {
-    for (const name of ['mainnet', 'testnet']) {
-      const { findAddress, getAddress, isDeployed, chain } = await load(name);
-      expect(findAddress('CluznPool')).toBeNull();
-      expect(isDeployed()).toBe(false);
-      expect(() => getAddress('CluznPool')).toThrow(
-        `CluznPool is not deployed on chain ${chain.id}`,
-      );
-      expect(() => getAddress('usdg')).toThrow('usdg is not deployed');
+  it('says clearly what is not deployed on the testnet', async () => {
+    const { findAddress, getAddress, isDeployed, chain } = await load('testnet');
+    expect(findAddress('CluznPool')).toBeNull();
+    expect(isDeployed()).toBe(false);
+    expect(() => getAddress('CluznPool')).toThrow(`CluznPool is not deployed on chain ${chain.id}`);
+    expect(() => getAddress('usdg')).toThrow('usdg is not deployed');
+  });
+
+  it('has a different address with a correct checksum for each contract on mainnet', async () => {
+    const { isDeployed, listAddresses } = await load('mainnet');
+    const { getAddress: checksum } = await import('viem');
+    const all = listAddresses(robinhood.id);
+    expect(isDeployed()).toBe(true);
+    expect(new Set(all.map(({ address }) => address)).size).toBe(17);
+    for (const { address } of all) {
+      expect(checksum(/** @type {`0x${string}`} */ (address.toLowerCase()))).toBe(address);
     }
   });
 
