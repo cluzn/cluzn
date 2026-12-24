@@ -29,3 +29,44 @@ export function quoteLoan({ amount, feeBps, term, drawnAt }) {
   const dueAt = drawnAt + term;
   return { receive: amount, fee, repay: amount + fee, dueAt, defaultAt: dueAt + GRACE };
 }
+
+/**
+ * The largest line that this much coverage can back: its limit plus the fee, rounded up, still fits.
+ *
+ * @param {bigint} coverage @param {number} feeBps
+ */
+export function limitFor(coverage, feeBps) {
+  const limit = (coverage * BPS) / (BPS + BigInt(feeBps));
+  return coverageFor(limit + 1n, feeBps) <= coverage ? limit + 1n : limit;
+}
+
+/**
+ * How much of a line can be drawn now. The pool keeps a part for lenders who want to leave.
+ *
+ * @param {{ limit: bigint, idle: bigint, principal: bigint, maxUtilizationBps: number }} pool
+ */
+export function drawable({ limit, idle, principal, maxUtilizationBps }) {
+  const most = ((idle + principal) * BigInt(maxUtilizationBps)) / BPS - principal;
+  const free = most < idle ? most : idle;
+  if (free <= 0n) return 0n;
+  return free < limit ? free : limit;
+}
+
+/** Seconds before the due date in which a loan is called due soon. */
+export const SOON = 3 * 86_400;
+
+/**
+ * What to call a line now. `grace`: the due date has passed, but nobody can mark the loan as defaulted
+ * yet. `late`: anybody can.
+ *
+ * @param {{ status: 'none' | 'open' | 'drawn' | 'defaulted' | 'closed', dueAt: number }} line
+ * @param {number} now seconds
+ * @returns {'open' | 'drawn' | 'dueSoon' | 'grace' | 'late' | 'defaulted' | 'closed'}
+ */
+export function lineState({ status, dueAt }, now) {
+  if (status === 'none') throw new RangeError('There is no such line');
+  if (status !== 'drawn') return status;
+  if (now > dueAt + GRACE) return 'late';
+  if (now > dueAt) return 'grace';
+  return dueAt - now <= SOON ? 'dueSoon' : 'drawn';
+}

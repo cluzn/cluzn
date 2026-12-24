@@ -10,8 +10,8 @@ import {
   watchConnection,
   writeContract,
 } from '@wagmi/core';
-import { http } from 'viem';
 import { robinhood, robinhoodTestnet } from 'viem/chains';
+import { transportFor } from '../chain/transports.js';
 import { chain } from '../config/chain.js';
 
 /** @typedef {{ status: 'connected' | 'connecting' | 'disconnected', address: `0x${string}` | null, chainId: number | null, connector: string | null }} Connection */
@@ -21,12 +21,8 @@ export const networks = /** @type {[import('viem').Chain, import('viem').Chain]}
   chain.id === robinhood.id ? [robinhood, robinhoodTestnet] : [robinhoodTestnet, robinhood]
 );
 
-// Only the first address of each network, because the pages may not talk to any other host.
 export const transports = Object.fromEntries(
-  networks.map(({ id, rpcUrls }) => [
-    id,
-    http(rpcUrls.default.http[0], { timeout: 10_000, retryCount: 1 }),
-  ]),
+  networks.map((network) => [network.id, transportFor(network)]),
 );
 
 /** @param {import('@wagmi/core').GetConnectionReturnType} connection @returns {Connection} */

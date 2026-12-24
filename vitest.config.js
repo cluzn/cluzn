@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['test/{unit,db}/**/*.test.js'],
+    include: ['test/{unit,db,chain}/**/*.test.js'],
     restoreMocks: true,
     unstubGlobals: true,
     // Whatever .env says, tests never read the chain with real money on it.

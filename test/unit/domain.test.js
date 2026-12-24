@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { quoteMinutes } from '../../src/domain/compute.js';
-import { DEFAULT_TERMS, coverageFor, feeFor, quoteLoan } from '../../src/domain/loan.js';
+import {
+  coverageFor,
+  DEFAULT_TERMS,
+  drawable,
+  feeFor,
+  GRACE,
+  limitFor,
+  lineState,
+  quoteLoan,
+} from '../../src/domain/loan.js';
 import {
   EMPTY_RECORD,
   recordDefault,
@@ -108,5 +117,44 @@ describe('score', () => {
 
   it('counts whole dollars only', () => {
     expect(scoreParts(repaid(3, { principal: 1_500_000n })).dollars).toBe(4);
+  });
+});
+
+describe('limitFor', () => {
+  it('is the largest line that fits, never one unit more', () => {
+    for (const coverage of [0n, 1n, 51n, 10_200_000n, 10_199_999n, 500_000_000n]) {
+      const limit = limitFor(coverage, 200);
+      expect(coverageFor(limit, 200)).toBeLessThanOrEqual(coverage);
+      expect(coverageFor(limit + 1n, 200)).toBeGreaterThan(coverage);
+    }
+  });
+});
+
+describe('drawable', () => {
+  const pool = { limit: 25n, idle: 100n, principal: 0n, maxUtilizationBps: 8_500 };
+  it.each([
+    [{}, 25n],
+    [{ limit: 500n }, 85n],
+    [{ limit: 500n, idle: 40n, principal: 60n }, 25n],
+    [{ idle: 10n, principal: 90n }, 0n],
+    [{ idle: 0n }, 0n],
+  ])('%o', (change, most) => expect(drawable({ ...pool, ...change })).toBe(most));
+});
+
+describe('lineState', () => {
+  const dueAt = 1_000_000;
+  const at = (/** @type {number} */ now) => lineState({ status: 'drawn', dueAt }, now);
+  it('changes in the same second as the contract', () => {
+    expect(at(dueAt - 4 * 86_400)).toBe('drawn');
+    expect(at(dueAt - 3 * 86_400)).toBe('dueSoon');
+    expect(at(dueAt)).toBe('dueSoon');
+    expect(at(dueAt + 1)).toBe('grace');
+    expect(at(dueAt + GRACE)).toBe('grace');
+    expect(at(dueAt + GRACE + 1)).toBe('late');
+  });
+  it('has no due date without a loan', () => {
+    expect(lineState({ status: 'open', dueAt: 0 }, dueAt)).toBe('open');
+    expect(lineState({ status: 'closed', dueAt: 5 }, dueAt)).toBe('closed');
+    expect(() => lineState({ status: 'none', dueAt: 0 }, 1)).toThrow();
   });
 });
