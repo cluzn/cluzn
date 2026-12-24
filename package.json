@@ -16,6 +16,7 @@
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:db": "vitest run test/db",
     "test:contracts": "node test/contracts/compile.cjs && node test/contracts/run.cjs",
     "db:migrate": "node db/migrate.js",
     "worker": "node worker/index.js",
