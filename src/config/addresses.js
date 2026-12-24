@@ -81,6 +81,12 @@ export function getAddress(name, chainId = chain.id) {
   return address;
 }
 
+/** The contracts that are deployed. @param {number} chainId */
+export const listAddresses = (chainId) =>
+  Object.entries(addressesOn(chainId)).flatMap(([name, address]) =>
+    address ? [{ name, address }] : [],
+  );
+
 /**
  * True only when every contract has an address, because the pages need them together.
  *

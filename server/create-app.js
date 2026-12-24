@@ -1,0 +1,34 @@
+// Puts the API together from its parts. Reads no settings, so that tests can bring their own parts.
+import { createGuard } from './guard.js';
+import { API_HEADERS } from './headers.js';
+import { createLimiter } from './limits.js';
+import { createRouter } from './router.js';
+import { health } from './routes/health.js';
+import { addPublicRoutes } from './routes/public/index.js';
+
+/**
+ * What the routes work with. Tests bring their own.
+ *
+ * @typedef {object} Services
+ * @property {import('./db.js').Db} db
+ * @property {import('viem').Chain} chain
+ * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool'>} reader
+ * @property {boolean} deployed
+ */
+
+/**
+ * @param {object} options
+ * @param {Services} options.services
+ * @param {string[]} options.origins
+ * @param {string} [options.ipSecret] without it, routes with a limit do not answer
+ * @param {Parameters<typeof createRouter>[0]} [options.router]
+ */
+export function createApp({ services, origins, ipSecret, router: options }) {
+  const router = createRouter({ ...options, headers: API_HEADERS });
+  const limit = createLimiter({ sql: services.db.sql });
+  const route = createGuard({ router, origins, ipSecret, limit });
+  // No limit, because it does nothing that costs anything, and it must answer without a database.
+  route('GET', '/api/health', { limit: null }, health(services.chain));
+  addPublicRoutes(route, services);
+  return { handle: router.handle, route };
+}

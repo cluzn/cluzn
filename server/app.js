@@ -1,14 +1,45 @@
 // The whole API. server/dev.js runs it locally and api/index.js runs it on Vercel.
+import { randomBytes } from 'node:crypto';
+import { isDeployed } from '../src/config/addresses.js';
+import { selectChain } from '../src/config/chain.js';
+import { createChainReader } from './chain.js';
+import { createApp } from './create-app.js';
+import { createDb } from './db.js';
 import { apiShape, readEnv, reportEnv } from './env.js';
-import { createRouter } from './router.js';
-import { health } from './routes/health.js';
+import { HttpError } from './errors.js';
 
-// A missing value is reported, not fatal: /api/health must be able to answer on a half-configured
-// server. A route that needs a value checks for it itself.
-const env = readEnv(apiShape);
-reportEnv('API', env);
+const notConfigured = async () => {
+  throw new HttpError(503, 'not_configured', 'This server has no database yet.');
+};
 
-const router = createRouter();
-router.route('GET', '/api/health', health(env.values));
+/** @param {Record<string, string | undefined>} source */
+function appFromEnvironment(source) {
+  // A missing value is reported, not fatal: /api/health must be able to answer on a half-configured
+  // server.
+  const env = readEnv(apiShape, source);
+  reportEnv('API', env);
+  const { values } = env;
+  const chain = selectChain(values.VITE_CHAIN);
+  const urls = [values.RPC_URL, values.RPC_URL_FALLBACK].filter((url) => url !== undefined);
+  // Previews on Vercel have addresses of their own.
+  const previews = [source.VERCEL_URL, source.VERCEL_BRANCH_URL]
+    .filter(Boolean)
+    .map((host) => `https://${host}`);
+  return createApp({
+    services: {
+      db: values.DATABASE_URL
+        ? createDb(values.DATABASE_URL)
+        : { sql: notConfigured, tx: notConfigured },
+      chain,
+      reader: createChainReader({ chain, urls }),
+      deployed: isDeployed(chain.id),
+    },
+    origins: [...(values.VITE_SITE_URL ? [new URL(values.VITE_SITE_URL).origin] : []), ...previews],
+    // Good enough on one computer. On Vercel every instance would count with its own secret, and the
+    // limits would not hold.
+    ipSecret:
+      values.SESSION_SECRET ?? (source.VERCEL ? undefined : randomBytes(32).toString('hex')),
+  });
+}
 
-export const { handle } = router;
+export const { handle } = appFromEnvironment(process.env);
