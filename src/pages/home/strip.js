@@ -14,8 +14,11 @@ export async function setupStrip() {
   if (!strip) return;
   /** @type {{ text: string, link: string }[]} */
   let events;
+  let deployed = true;
   try {
-    events = readEvents(await api('/api/public/events'));
+    const answer = await api('/api/public/events');
+    events = readEvents(answer);
+    deployed = answer?.deployed !== false;
   } catch (error) {
     // Without this address there is nothing to report yet, which is what the page already says.
     if (error instanceof ApiError && error.status === 404) return;
@@ -30,6 +33,9 @@ export async function setupStrip() {
   strip.addEventListener('focusout', () => {
     strip.scrollLeft = 0;
   });
+
+  // Before the contracts are deployed nothing can happen, and asking would keep the database awake.
+  if (!deployed) return;
 
   const seen = new Set(events.map(({ link }) => link));
   setInterval(async () => {

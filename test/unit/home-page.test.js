@@ -79,6 +79,17 @@ describe('live strip', () => {
     expect(link.href).toContain(txHash);
   });
 
+  it('does not keep asking before the contracts are deployed', async () => {
+    vi.useFakeTimers();
+    const ask = vi.fn(async () => Response.json({ deployed: false, events: [] }));
+    vi.stubGlobal('fetch', ask);
+    await setupStrip();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect($('.strip').textContent?.trim()).toBe('No loans yet. The first one will appear here.');
+    vi.useRealTimers();
+  });
+
   it('asks again, and sends one flash for each new event', async () => {
     vi.useFakeTimers();
     const flash = vi.fn();
