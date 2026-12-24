@@ -1,7 +1,7 @@
 import { $, $$ } from '../lib/dom.js';
 import { onScroll } from '../lib/scroll.js';
 import { setupModal } from '../ui/modal.js';
-import { toast } from '../ui/toast.js';
+import { setupWalletButtons } from './wallet-button.js';
 
 const SOLID_AFTER = 24;
 // Small moves are ignored, or the header would flicker under an unsteady finger.
@@ -50,10 +50,7 @@ export function setupHeader() {
   if (header) followScroll(header);
   if (opener && sheet) setupMenu(opener, /** @type {HTMLDialogElement} */ (sheet));
 
-  for (const button of $$('[data-wallet]')) {
-    button.addEventListener('click', () => {
-      if (sheet) /** @type {HTMLDialogElement} */ (sheet).close();
-      toast({ text: 'Wallets cannot connect yet. Nothing was sent.' });
-    });
-  }
+  setupWalletButtons($$('[data-wallet]'), () => {
+    if (sheet) /** @type {HTMLDialogElement} */ (sheet).close();
+  });
 }

@@ -1,0 +1,96 @@
+.wallet-panel {
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  color: inherit;
+  gap: var(--space-16);
+  inset: calc(var(--header-height) + var(--space-8)) max(var(--space-16), 50vw - 640px) auto auto;
+  margin: 0;
+  max-height: calc(100dvh - var(--header-height) - var(--space-24));
+  overflow-y: auto;
+  padding: var(--space-24);
+  position: fixed;
+  width: 380px;
+}
+
+.wallet-panel:popover-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wallet-panel [hidden] {
+  display: none;
+}
+
+/* On a phone it stands at the bottom, where the thumb is. */
+@media (max-width: 959px) {
+  .wallet-panel {
+    inset: auto 0 0;
+    max-height: calc(100dvh - var(--space-32));
+    padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom));
+    width: auto;
+  }
+
+  .wallet-panel::backdrop {
+    background: var(--ink-950);
+    opacity: 0.8;
+  }
+}
+
+.wallet-who {
+  align-items: center;
+  display: flex;
+  gap: var(--space-16);
+}
+
+.wallet-mark {
+  flex: none;
+}
+
+.wallet-mark .address-mark {
+  display: block;
+  height: 48px;
+  width: 48px;
+}
+
+.wallet-address {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.wallet-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.wallet-row .icon {
+  margin-left: var(--space-8);
+}
+
+.wallet-ends {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  padding-top: var(--space-16);
+}
+
+.wallet-signed {
+  align-items: center;
+  color: var(--em-300);
+  display: flex;
+  font-weight: var(--weight-medium);
+  gap: var(--space-8);
+  min-height: 44px;
+}
+
+/* The button in the header and in the menu. */
+[data-wallet] .address-mark {
+  height: 19px;
+  margin-right: 10px;
+  width: 19px;
+}
+
+[data-wallet][data-state='signedIn'] .address-mark {
+  outline: 1px solid var(--em-500);
+  outline-offset: 3px;
+}

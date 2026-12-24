@@ -1,0 +1,25 @@
+.wallet-list li {
+  border-top: 1px solid var(--line);
+}
+
+.wallet-list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.wallet-list button {
+  align-items: center;
+  display: flex;
+  font-weight: var(--weight-medium);
+  gap: var(--space-16);
+  min-height: 60px;
+  text-align: start;
+  width: 100%;
+}
+
+.wallet-list button:hover {
+  background: var(--ink-700);
+}
+
+.wallet-said:empty {
+  display: none;
+}
