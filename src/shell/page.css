@@ -33,13 +33,14 @@
   line-height: 1.5;
 }
 
+/* The engraving never runs behind words. On phones it is a small stamp in the corner, above the
+   sentence; from 600 px it has the right side for itself and the words stop before it. */
 .engraving {
-  height: 620px;
+  height: 180px;
   position: absolute;
-  right: max(-180px, -14vw);
-  top: 50%;
-  transform: translateY(-50%);
-  width: 620px;
+  right: -112px;
+  top: -112px;
+  width: 180px;
   z-index: -1;
 }
 
@@ -54,12 +55,22 @@
   stroke: var(--gold-700);
 }
 
-@media (max-width: 767px) {
+@media (min-width: 600px) {
   .engraving {
-    height: 420px;
-    right: -250px;
-    top: 30%;
-    width: 420px;
+    height: 620px;
+    left: 66%;
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 620px;
+  }
+
+  .page-head h1 {
+    max-width: calc(66vw - 2 * var(--side));
+  }
+
+  .page-head .lead {
+    max-width: min(33em, 66vw - 2 * var(--side));
   }
 }
 
@@ -153,6 +164,10 @@
     column-gap: var(--space-48);
     display: grid;
     grid-template-columns: 136px minmax(0, 1fr);
+  }
+
+  .has-rail .page-head .lead {
+    max-width: min(33em, 66vw - 2 * var(--side) - 136px - var(--space-48));
   }
 
   .has-rail .page-head-text > *,

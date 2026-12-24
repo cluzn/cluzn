@@ -31,7 +31,8 @@ html {
 }
 
 .header.is-hidden {
-  transform: translateY(-100%);
+  /* The gold line hangs over the edge and has to leave too. */
+  transform: translateY(calc(-100% - 2px));
 }
 
 /* On the home page the hero reaches up behind the header. */
