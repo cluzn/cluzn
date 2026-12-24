@@ -1,26 +1,31 @@
 import './tx-steps.css';
+import { transactionLink } from '../config/chain.js';
 import { h } from '../lib/dom.js';
-import { pulse } from '../lib/pulse.js';
 import { icons } from './icons.js';
 
 const WORDS = {
   waiting: 'Waiting',
-  active: 'In progress',
+  check: 'Checking',
+  confirm: 'Confirm in your wallet',
+  sent: 'Sent, waiting for the network',
   confirmed: 'Confirmed',
   failed: 'Failed',
+  rejected: 'Cancelled',
 };
 
-/** @typedef {{ label: string, state: keyof typeof WORDS, detail?: Node | string }} TxStep */
+const NOW = new Set(['check', 'confirm', 'sent']);
+
+/** @typedef {import('../wallet/tx.js').StepView} TxStep */
 
 /** The steps of one action, in the order they have to happen. @param {{ steps: TxStep[] }} initial */
 export function txSteps(initial) {
   const element = h('ol', { class: 'tx-steps', role: 'list' });
 
   /** @param {TxStep} step */
-  const build = ({ label, state, detail }) =>
+  const build = ({ label, state, message, hash }) =>
     h(
       'li',
-      { class: 'tx-step', 'data-state': state, 'aria-current': state === 'active' ? 'step' : null },
+      { class: 'tx-step', 'data-state': state, 'aria-current': NOW.has(state) ? 'step' : null },
       h(
         'span',
         { class: 'tx-step-mark', 'aria-hidden': 'true' },
@@ -32,21 +37,24 @@ export function txSteps(initial) {
         { class: 'tx-step-body' },
         h('p', { class: 'tx-step-label' }, label),
         h('p', { class: 'tx-step-word' }, WORDS[state]),
-        detail && h('div', { class: 'tx-step-detail' }, detail),
+        message && h('p', { class: 'tx-step-detail' }, message),
+        hash &&
+          h(
+            'a',
+            {
+              class: 'tx-step-link',
+              href: transactionLink(hash),
+              target: '_blank',
+              rel: 'noreferrer',
+            },
+            'View on explorer',
+            icons.external(),
+          ),
       ),
     );
 
-  const count = (/** @type {TxStep[]} */ steps) =>
-    steps.filter(({ state }) => state === 'confirmed').length;
-  let confirmed = count(initial.steps);
-  element.append(...initial.steps.map(build));
-
   /** @param {{ steps: TxStep[] }} change */
-  const update = ({ steps }) => {
-    element.replaceChildren(...steps.map(build));
-    const before = confirmed;
-    confirmed = count(steps);
-    if (confirmed > before) pulse();
-  };
+  const update = ({ steps }) => element.replaceChildren(...steps.map(build));
+  update(initial);
   return { element, update };
 }

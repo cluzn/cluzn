@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { onPulse } from '../../src/lib/pulse.js';
-import { txSteps } from '../../src/ui/tx-steps.js';
 
 const warm = vi.hoisted(() => ({ up: vi.fn(async () => {}) }));
 vi.mock('../../src/scenes/warm-up.js', () => ({ warmUp: warm.up }));
@@ -178,19 +176,4 @@ describe('life of a drawing', () => {
     await settle();
     expect(mounted.engine).not.toBeNull();
   });
-});
-
-it('sends one flash when a transaction was confirmed', () => {
-  const flash = vi.fn();
-  onPulse(flash);
-  const steps = (/** @type {('waiting' | 'active' | 'confirmed' | 'failed')[]} */ ...states) => ({
-    steps: states.map((state) => ({ label: 'Step', state })),
-  });
-  const list = txSteps(steps('confirmed', 'active'));
-  expect(flash).not.toHaveBeenCalled();
-  list.update(steps('confirmed', 'confirmed'));
-  list.update(steps('confirmed', 'confirmed'));
-  expect(flash).toHaveBeenCalledTimes(1);
-  list.update(steps('confirmed', 'failed'));
-  expect(flash).toHaveBeenCalledTimes(1);
 });

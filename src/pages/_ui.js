@@ -248,14 +248,14 @@ $('#kitchen')?.append(
       txSteps({
         steps: [
           { label: 'Allow 50.00 USDG', state: 'confirmed' },
-          { label: 'Lend 50.00 USDG', state: 'active', detail: 'Confirm it in your wallet.' },
+          { label: 'Lend 50.00 USDG', state: 'confirm' },
           { label: 'Update your balance', state: 'waiting' },
         ],
       }).element,
       txSteps({
         steps: [
           { label: 'Allow 50.00 USDG', state: 'confirmed' },
-          { label: 'Lend 50.00 USDG', state: 'failed', detail: 'The pool is full.' },
+          { label: 'Lend 50.00 USDG', state: 'failed', message: 'The pool is full.' },
         ],
       }).element,
     ),
