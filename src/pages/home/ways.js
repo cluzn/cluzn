@@ -1,67 +1,118 @@
-import { $, $$ } from '../../lib/dom.js';
-import { tabs } from '../../ui/tabs.js';
-import { bladeScene } from './blades.js';
+import { $, $$, h } from '../../lib/dom.js';
+import { mountScene } from '../../scenes/mount.js';
+import { nextIndex } from '../../ui/roving.js';
 import { readFacts } from './facts.js';
+import { fitBetween, networkReach } from './place.js';
+
+/** So long a chosen station stays, counted from the last touch, before the scene walks on. */
+const HOLD = 7000;
+
+/** @typedef {{ x: number, y: number, on: number }} Anchor */
+
+/** The station that is lit the most. @param {Anchor[]} anchors */
+export const brightest = (anchors) =>
+  anchors.reduce((best, { on }, i) => (on > anchors[best].on ? i : best), 0);
 
 export function setupWays() {
   const section = $('[data-ways]');
-  const place = $('[data-ways-text]');
-  const drawing = $('[data-ways-drawing]');
-  if (!section || !place || !drawing) return;
-  const articles = $$('[data-way]', place);
-  const ids = articles.map((article) => article.dataset.way ?? '');
-  const scene = bladeScene();
-  drawing.replaceChildren(scene);
+  const canvas = /** @type {HTMLCanvasElement | null} */ ($('[data-network]'));
+  const stations = $('[data-ways-stations]');
+  const panel = $('[data-ways-panel]');
+  const head = $('[data-ways-head]');
+  if (!section || !canvas || !stations || !panel || !head) return;
+  const articles = $$('[data-way]', panel);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let now = 0;
-  /** @param {string} id */
-  const show = (id) => {
-    now = ids.indexOf(id);
-    scene.dataset.way = id;
-    list?.style.setProperty('--at', String(now));
+  let now = -1;
+  let held = false;
+  let timer = 0;
+
+  const buttons = articles.map((article, i) =>
+    h('button', { type: 'button', class: 'station', onClick: () => choose(i) }, [
+      h('span', null, article.dataset.label),
+    ]),
+  );
+  stations.replaceChildren(...buttons);
+
+  /** @param {number} index */
+  function show(index) {
+    if (index === now) return;
+    now = index;
+    for (const [i, button] of buttons.entries()) {
+      button.setAttribute('aria-pressed', String(i === now));
+      articles[i].classList.toggle('is-open', i === now);
+      articles[i].inert = i !== now;
+    }
+  }
+  /** @param {number} index */
+  function choose(index) {
+    held = true;
+    // Read out only what someone asked for, not every step of the walk.
+    panel?.setAttribute('aria-live', 'polite');
+    show(index);
+    network.engine?.setFocus(index);
+    if (reduced.matches) redraw();
+    wait();
+  }
+  /** With reduced motion there is no next frame. The scene draws again when its size changes. */
+  function redraw() {
+    const stage = $('[data-network]');
+    if (stage) stage.style.height = stage.style.height ? '' : 'calc(100% - 1px)';
+  }
+  function wait() {
+    // With reduced motion nothing walks on by itself, so the choice stays.
+    if (!held || reduced.matches) return;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      held = false;
+      panel?.setAttribute('aria-live', 'off');
+      network.engine?.setFocus(null);
+    }, HOLD);
+  }
+  for (const input of ['pointermove', 'pointerdown', 'keydown', 'focusin']) {
+    section.addEventListener(input, wait, { passive: true });
+  }
+  stations.addEventListener('keydown', (event) => {
+    const from = buttons.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+    const next = nextIndex(event.key, from, buttons.length);
+    if (from < 0 || next === null) return;
+    event.preventDefault();
+    buttons[next].focus({ preventScroll: true });
+    choose(next);
+  });
+
+  /** Called by the scene on every frame. @param {Anchor[]} anchors */
+  const onAnchors = (anchors) => {
+    section.classList.add('is-wired');
+    for (const [i, { x, y }] of anchors.entries()) {
+      buttons[i].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
+    if (!held) show(brightest(anchors));
   };
-  const bar = tabs({
-    label: 'Ways to a line',
-    items: articles.map((article, i) => ({
-      id: ids[i],
-      label: article.dataset.label ?? '',
-      content: article,
-    })),
-    onChange(id) {
-      // Whoever chooses one is reading, so the bar never moves by itself again.
-      section.classList.remove('is-playing');
-      show(id);
+  /** Between the title and the text at the bottom. */
+  const place = () => {
+    const { offsetWidth: width, offsetHeight: height } = /** @type {HTMLElement} */ (
+      panel.parentElement
+    );
+    const room = { height, from: head.offsetTop + head.offsetHeight, to: panel.offsetTop };
+    return fitBetween(room, networkReach(width / height), { most: 0.8 });
+  };
+  const network = mountScene(
+    section,
+    canvas,
+    async () => {
+      const { createNetwork } = await import('../../scenes/network.js');
+      await document.fonts.ready;
+      return (stage, place) => createNetwork(stage, { ...place, onAnchors });
     },
-  });
-  const list = $('.tab-list', bar.element);
-  place.replaceChildren(bar.element);
-  show(ids[0]);
-  play(section, () => {
-    show(ids[(now + 1) % ids.length]);
-    bar.update({ value: ids[now] });
-  });
-
+    {
+      settings: place,
+      onStart: (engine) => engine.setFocus(held ? now : null),
+      onFail: () => section.classList.remove('is-wired'),
+    },
+  );
+  show(0);
   for (const article of articles) fillFacts(article);
-}
-
-/**
- * The line that fills on the open tab is the clock: when its animation ends, the next tab opens. So
- * whatever pauses the animation in CSS pauses the clock too, and reduced motion never starts it.
- *
- * @param {HTMLElement} section @param {() => void} next
- */
-function play(section, next) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  section.classList.add('is-playing');
-  section.addEventListener('animationend', (event) => {
-    if (event.animationName === 'ways-clock' && section.classList.contains('is-playing')) next();
-  });
-  // Also a click on the tab that is already open counts as a choice.
-  section.addEventListener('click', () => section.classList.remove('is-playing'));
-  new IntersectionObserver(
-    ([entry]) => section.classList.toggle('is-away', !entry.isIntersecting),
-    { threshold: 0.35 },
-  ).observe(section);
 }
 
 /** @param {HTMLElement} article */

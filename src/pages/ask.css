@@ -20,3 +20,44 @@
 .ask li:last-child .example {
   border-bottom: 1px solid var(--line);
 }
+
+/* The mind stands beside the conversation, and above it on phones. */
+.ask-side {
+  background: radial-gradient(50% 50% at 50% 46%, var(--ink-700), transparent);
+  height: 34vh;
+  margin-inline: calc(-1 * var(--side));
+  overflow: clip;
+}
+
+.ask-side canvas {
+  height: 100%;
+  pointer-events: none;
+  width: 100%;
+}
+
+@media (max-width: 959px) {
+  .ask-body {
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .ask-body {
+    column-gap: var(--space-72);
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .ask-body .block {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ask-side {
+    grid-column: 2;
+    height: min(560px, 100svh - var(--header-height) - var(--space-72));
+    margin: 0;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-24));
+  }
+}

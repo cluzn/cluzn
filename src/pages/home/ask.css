@@ -1,60 +1,61 @@
-.ask-head {
-  display: grid;
-  gap: var(--space-24);
-}
-
-.ask-head p {
-  color: var(--paper-dim);
-}
-
+/* A brain of light above a chip, with the question beside it. */
 .ask-stage {
   align-items: center;
+  background: var(--behind-mind);
   display: flex;
-  height: 40vh;
+  height: 100svh;
   isolation: isolate;
-  margin-top: var(--space-24);
-  min-height: 320px;
+  min-height: 700px;
+  overflow: clip;
   position: relative;
 }
 
-.ask-voice {
+.ask-mind,
+.ask-voice,
+.ask-home .scene-picture {
   inset: 0;
   pointer-events: none;
   position: absolute;
+  width: 100%;
   z-index: -1;
 }
 
-.ask-voice canvas {
+.ask-mind,
+.ask-home .scene-picture {
   height: 100%;
-  width: 100%;
 }
 
-/* Three rows of dots show below it, and the voice rises from behind it. */
+.ask-voice {
+  height: 26%;
+  top: auto;
+}
+
+.ask-home .scene-picture {
+  mask: linear-gradient(90deg, transparent 38%, #000 62%);
+}
+
+.ask-words {
+  margin-left: max(var(--side), calc((100% - var(--width-max)) / 2));
+  padding-block: var(--header-height) 12svh;
+  width: min(36vw, 520px);
+}
+
+.ask-words > p {
+  color: var(--paper-dim);
+  margin-top: var(--space-24);
+}
+
 .ask-form {
-  align-self: end;
-  margin-bottom: 36px;
-}
-
-.ask-form .field {
-  /* A solid sheet, so that no dot ever runs behind words. */
-  background: var(--ink-950);
-  margin-inline: auto;
-  max-width: 880px;
-  padding: var(--space-16);
+  margin-top: var(--space-24);
 }
 
 .ask-form .field-box {
-  min-height: 72px;
+  min-height: 64px;
   padding-right: var(--space-12);
 }
 
-.ask-form .field-input {
-  font-size: clamp(17px, 1.7vw, 22px);
-}
-
 .ask-examples {
-  display: grid;
-  margin-top: var(--space-24);
+  margin-top: var(--space-12);
 }
 
 .ask-examples li {
@@ -65,7 +66,7 @@
 .ask-examples button {
   color: var(--paper-dim);
   line-height: 1.35;
-  min-height: 56px;
+  min-height: 48px;
   text-align: left;
   transition: color var(--time-control) var(--ease);
   width: 100%;
@@ -75,9 +76,44 @@
   color: var(--gold-300);
 }
 
-@media (min-width: 960px) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .ask-home {
+    height: 220vh;
+  }
+
+  .ask-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .ask-stage {
+    align-items: start;
+  }
+
+  .ask-words {
+    margin-inline: var(--side);
+    max-width: 560px;
+    padding-block: calc(var(--header-height) + clamp(4px, 2svh, 40px)) 0;
+    width: 100%;
+  }
+
+  .ask-words > p,
+  .ask-form {
+    margin-top: var(--space-12);
+  }
+
   .ask-examples {
-    column-gap: var(--space-48);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 0;
+  }
+
+  .ask-examples button {
+    font-size: 15px;
+    min-height: 44px;
+  }
+
+  .ask-home .scene-picture {
+    mask: linear-gradient(transparent 52%, #000 68%);
   }
 }

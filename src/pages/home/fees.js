@@ -50,7 +50,12 @@ export async function setupFees() {
 
 /** @param {HTMLElement} host @param {() => import('./fees-lanes.js').Lane[]} lanes */
 function stream(host, lanes) {
-  const canvas = /** @type {HTMLCanvasElement} */ (h('canvas'));
+  const canvas = /** @type {HTMLCanvasElement} */ (
+    h('canvas', {
+      role: 'img',
+      'aria-label': 'A stream of fees that splits into stakers, buy and burn, and the treasury',
+    })
+  );
   const context = canvas.getContext('2d');
   if (!context) return;
   host.replaceChildren(canvas);

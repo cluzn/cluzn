@@ -1,6 +1,8 @@
+import '../scenes/scene.css';
 import './ask.css';
-import { h } from '../lib/dom.js';
+import { $, h } from '../lib/dom.js';
 import { takeQuestion } from '../lib/question.js';
+import { mountScene } from '../scenes/mount.js';
 import { button } from '../ui/button.js';
 import { field } from '../ui/field.js';
 import { notice } from '../ui/notice.js';
@@ -61,3 +63,19 @@ fillSlot(
     }).element,
   ),
 );
+
+/** How hard the mind works while there is no answer to follow. */
+const REST = 0.35;
+const side = $('[data-ask-side]');
+const canvas = /** @type {HTMLCanvasElement | null} */ ($('[data-mind]'));
+if (side && canvas) {
+  mountScene(
+    side,
+    canvas,
+    async () => {
+      const { createMind } = await import('../scenes/mind.js');
+      return createMind;
+    },
+    { settings: () => ({}), onStart: (mind) => mind.setEnergy(REST) },
+  );
+}

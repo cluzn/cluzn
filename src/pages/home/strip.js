@@ -1,9 +1,13 @@
 import { transactionLink } from '../../config/chain.js';
 import { $, h } from '../../lib/dom.js';
 import { ApiError, api } from '../../lib/http.js';
+import { pulse } from '../../lib/pulse.js';
 import { describeEvent } from './events.js';
 
 const PIXELS_PER_SECOND = 36;
+const REFRESH = 30_000;
+const BETWEEN_PULSES = 900;
+const MOST_PULSES = 5;
 
 export async function setupStrip() {
   const strip = $('[data-strip]');
@@ -22,6 +26,28 @@ export async function setupStrip() {
     return;
   }
   if (events.length > 0) run(strip, events);
+  // Reaching a link by keyboard scrolls the row to it. That has to be undone before it moves again.
+  strip.addEventListener('focusout', () => {
+    strip.scrollLeft = 0;
+  });
+
+  const seen = new Set(events.map(({ link }) => link));
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const latest = readEvents(await api('/api/public/events'));
+      const fresh = latest.filter(({ link }) => !seen.has(link));
+      if (fresh.length === 0) return;
+      for (const { link } of fresh) seen.add(link);
+      // Someone who is on one of the links keeps the row as it is until the next round.
+      if (!strip.contains(document.activeElement)) run(strip, latest);
+      for (let i = 0; i < Math.min(fresh.length, MOST_PULSES); i += 1) {
+        setTimeout(pulse, i * BETWEEN_PULSES);
+      }
+    } catch (error) {
+      console.warn('The latest events could not be refreshed', error);
+    }
+  }, REFRESH);
 }
 
 /** @param {any} answer */
@@ -52,8 +78,4 @@ function run(strip, events) {
   for (let i = 0; i < copies; i += 1) track.append(list(true));
   track.style.setProperty('--strip-way', `${-width}px`);
   track.style.setProperty('--strip-time', `${width / PIXELS_PER_SECOND}s`);
-  // Reaching a link by keyboard scrolls the row to it. That has to be undone before it moves again.
-  strip.addEventListener('focusout', () => {
-    strip.scrollLeft = 0;
-  });
 }

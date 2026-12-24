@@ -1,3 +1,4 @@
+import '../scenes/scene.css';
 import './home/hero.css';
 import './home/strip.css';
 import './home/paper.css';

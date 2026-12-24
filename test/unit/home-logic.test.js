@@ -1,83 +1,42 @@
-import { describe, expect, it, vi } from 'vitest';
-import { bladeFacets, toneOf } from '../../src/pages/home/blades.js';
+import { describe, expect, it } from 'vitest';
 import { describeEvent } from '../../src/pages/home/events.js';
 import { describeFacts, readFacts } from '../../src/pages/home/facts.js';
-import { frameWatch } from '../../src/pages/home/frame-watch.js';
 import { statementAt } from '../../src/pages/home/paper.js';
-import { particlesFor, placeEmblem } from '../../src/pages/home/place.js';
+import { REACH, fitBetween, networkReach } from '../../src/pages/home/place.js';
 import { MISSED, PHASES, dotState, phaseAt, routeDots } from '../../src/pages/home/route.js';
 import { readEvents } from '../../src/pages/home/strip.js';
 
 const HASH = `0x${'ab'.repeat(32)}`;
 
-describe('place of the emblem', () => {
-  it('stays beside the words and inside the hero on wide screens', () => {
-    for (let width = 900; width <= 2560; width += 20) {
-      for (const height of [640, 768, 900, 1100]) {
-        const right = width * 0.06 + Math.min(width * 0.44, 578);
-        const { left, top, size } = placeEmblem({
-          width,
-          height,
-          stacked: false,
-          text: { right, bottom: height * 0.7 },
-        });
-        expect(size).toBeGreaterThan(250);
-        expect(left).toBeGreaterThanOrEqual(right + 27.9);
-        expect(left + size).toBeLessThanOrEqual(width);
-        expect(top).toBeGreaterThanOrEqual(0);
+describe('place of a scene', () => {
+  /** @param {import('../../src/pages/home/place.js').Place} place @param {number} height
+   * @param {{ up: number, down: number }} reach */
+  const edges = ({ center: [, y], zoom }, height, { up, down }) => {
+    const middle = ((1 - y) / 2) * height;
+    return [middle - up * zoom * height, middle + down * zoom * height];
+  };
+
+  it('stays between the words and the lower edge', () => {
+    for (const reach of [REACH.agents, REACH.mind, networkReach(390 / 844), networkReach(1.6)]) {
+      for (let height = 640; height <= 1400; height += 40) {
+        for (const share of [0.45, 0.5, 0.55]) {
+          const from = height * share;
+          const place = fitBetween({ height, from, to: height }, reach, { most: 0.95 });
+          const [top, bottom] = edges(place, height, reach);
+          expect(place.zoom).toBeLessThanOrEqual(0.95);
+          expect(top).toBeGreaterThanOrEqual(from - 2);
+          // Below the least size it may leave the screen at the bottom, but never cover the words.
+          if (place.zoom > 0.4) expect(bottom).toBeLessThanOrEqual(height + 2);
+        }
       }
     }
   });
 
-  it('stays under the words on narrow screens', () => {
-    for (let width = 320; width < 900; width += 10) {
-      const bottom = 445;
-      const height = bottom + Math.max(300, 0.38 * 844);
-      const { left, top, size, scale } = placeEmblem({
-        width,
-        height,
-        stacked: true,
-        text: { right: width - 20, bottom },
-      });
-      expect(size).toBeGreaterThan(200);
-      expect(scale).toBeLessThanOrEqual(0.82);
-      expect(top).toBeGreaterThanOrEqual(bottom + 27.9);
-      expect(top + size).toBeLessThanOrEqual(height);
-      expect(left).toBeGreaterThanOrEqual(0);
-    }
-  });
-
-  it('uses fewer particles on smaller screens', () => {
-    expect([1440, 1024, 390].map(particlesFor)).toEqual([400, 300, 200]);
-  });
-});
-
-describe('frame watch', () => {
-  /** @param {(now: number) => void} watch @param {number} from @param {number} fps @param {number} ms */
-  const play = (watch, from, fps, ms) => {
-    let now = from;
-    for (; now < from + ms; now += 1000 / fps) watch(now);
-    return now;
-  };
-
-  it('speaks up once after two slow seconds', () => {
-    const slow = vi.fn();
-    const watch = frameWatch(slow);
-    let now = play(watch, 1000, 60, 3000);
-    now = play(watch, now, 30, 1500);
-    expect(slow).not.toHaveBeenCalled();
-    play(watch, now, 30, 6000);
-    expect(slow).toHaveBeenCalledTimes(1);
-  });
-
-  it('ignores a short dip and a hidden tab', () => {
-    const slow = vi.fn();
-    const watch = frameWatch(slow);
-    let now = play(watch, 1000, 25, 1200);
-    now = play(watch, now, 60, 1000);
-    now = play(watch, now, 25, 1200);
-    play(watch, now + 60_000, 25, 1200);
-    expect(slow).not.toHaveBeenCalled();
+  it('is never larger than wanted, and stands in the middle of the space', () => {
+    const place = fitBetween({ height: 1000, from: 0, to: 1000 }, REACH.mind, { most: 0.8 });
+    const [top, bottom] = edges(place, 1000, REACH.mind);
+    expect(place.zoom).toBe(0.8);
+    expect(Math.abs(top - (1000 - bottom))).toBeLessThan(3);
   });
 });
 
@@ -172,24 +131,5 @@ describe('route of a loan', () => {
       lit(MISSED, along).filter((phase) => phase === 0).length;
     expect(held(0)).toBeGreaterThan(held(0.5));
     expect(held(1)).toBeLessThanOrEqual(1);
-  });
-});
-
-describe('blades', () => {
-  it('are three equal shapes, each a third of a turn on', () => {
-    const [first, second] = [bladeFacets(0), bladeFacets(1)];
-    expect(first).toHaveLength(6);
-    const [cos, sin] = [Math.cos((2 * Math.PI) / 3), Math.sin((2 * Math.PI) / 3)];
-    for (const [i, { points }] of first.entries()) {
-      for (const [j, [x, y]] of points.entries()) {
-        expect(second[i].points[j][0]).toBeCloseTo(x * cos - y * sin);
-        expect(second[i].points[j][1]).toBeCloseTo(x * sin + y * cos);
-      }
-    }
-  });
-
-  it('are brightest towards the light', () => {
-    expect(toneOf([-0.5, 0.86])).toBe(0);
-    expect(toneOf([0.5, -0.86])).toBe(4);
   });
 });

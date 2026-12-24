@@ -1,10 +1,24 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { engineSlot } from '../../src/pages/home/engine-slot.js';
+import { onPulse } from '../../src/lib/pulse.js';
 import { setupLoan } from '../../src/pages/home/loan.js';
 import { setupStrip } from '../../src/pages/home/strip.js';
-import { setupWays } from '../../src/pages/home/ways.js';
+
+/** Stands in for the scene: remembers what it was asked and lets a test light a station. */
+const scene = vi.hoisted(() => ({
+  setFocus: vi.fn(),
+  setProgress: vi.fn(),
+  destroy: vi.fn(),
+  /** @type {(anchors: { x: number, y: number, on: number }[]) => void} */
+  light: () => {},
+}));
+vi.mock('../../src/scenes/network.js', () => ({
+  createNetwork: (/** @type {unknown} */ _canvas, /** @type {any} */ { onAnchors }) => {
+    scene.light = onAnchors;
+    return scene;
+  },
+}));
 
 const html = readFileSync('src/pages/index.html', 'utf8');
 const $ = (/** @type {string} */ selector) =>
@@ -27,38 +41,8 @@ beforeEach(() => {
     },
   );
   screen(false);
-});
-
-describe('engine slot', () => {
-  it('gives every start a new canvas and always destroys the old engine', () => {
-    const host = document.createElement('div');
-    const destroy = vi.fn();
-    /** @type {HTMLCanvasElement[]} */
-    const canvases = [];
-    const slot = engineSlot(host, (canvas) => {
-      canvases.push(canvas);
-      return { destroy };
-    });
-    slot.start();
-    slot.start();
-    expect(canvases).toHaveLength(1);
-    slot.stop();
-    slot.start();
-    expect(canvases[0]).not.toBe(canvases[1]);
-    expect(host.children).toHaveLength(1);
-    window.dispatchEvent(new Event('pagehide'));
-    expect(destroy).toHaveBeenCalledTimes(2);
-    expect(slot.engine).toBeNull();
-    slot.stop();
-  });
-
-  it('hands over to the picture when the device cannot draw', () => {
-    const host = document.createElement('div');
-    const picture = vi.fn();
-    engineSlot(host, () => null, picture).start();
-    expect(picture).toHaveBeenCalledTimes(1);
-    expect(host.children).toHaveLength(0);
-  });
+  Object.defineProperty(document, 'fonts', { value: { ready: true }, configurable: true });
+  scene.setFocus.mockClear();
 });
 
 describe('live strip', () => {
@@ -94,45 +78,111 @@ describe('live strip', () => {
     expect(link.textContent).toBe('2 GPU hours bought');
     expect(link.href).toContain(txHash);
   });
+
+  it('asks again, and sends one flash for each new event', async () => {
+    vi.useFakeTimers();
+    const flash = vi.fn();
+    onPulse(flash);
+    const event = (/** @type {string} */ byte) => ({
+      kind: 'gpu_bought',
+      txHash: `0x${byte.repeat(32)}`,
+      minutes: 60,
+    });
+    answer({ events: [event('aa')] });
+    await setupStrip();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(flash).not.toHaveBeenCalled();
+    answer({ events: [event('cc'), event('bb'), event('aa')] });
+    await vi.advanceTimersByTimeAsync(32_000);
+    expect(flash).toHaveBeenCalledTimes(2);
+    expect(document.querySelectorAll('.strip-list:not([inert]) a')).toHaveLength(3);
+    vi.useRealTimers();
+  });
 });
 
 describe('four ways', () => {
-  const chosen = () => $('.ways [aria-selected="true"]').textContent;
-  const clock = () => {
-    const event = new Event('animationend', { bubbles: true });
-    Object.assign(event, { animationName: 'ways-clock' });
-    $('.ways [aria-selected="true"]').dispatchEvent(event);
+  /** Drawings of earlier tests would count as living, so every test gets its own page. */
+  const start = async () => {
+    vi.resetModules();
+    const { setupWays } = await import('../../src/pages/home/ways.js');
+    setupWays();
+  };
+  const buttons = () => /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.station')]);
+  const chosen = () => $('.station[aria-pressed="true"]').textContent;
+  const open = () => $('.ways article.is-open').dataset.way;
+  /** @param {number} index */
+  const light = (index) =>
+    scene.light([0, 1, 2, 3].map((i) => ({ x: i * 100, y: 50, on: i === index ? 1 : 0.1 })));
+  const ready = async () => {
+    await start();
+    await vi.waitFor(() => expect(scene.setFocus).toHaveBeenCalledWith(null));
+    scene.setFocus.mockClear();
   };
 
-  it('moves on by itself, and round again', () => {
-    setupWays();
-    const seen = [chosen()];
-    for (let i = 0; i < 4; i += 1) {
-      clock();
-      seen.push(chosen());
+  it('finds the brightest station', async () => {
+    const { brightest } = await import('../../src/pages/home/ways.js');
+    expect(brightest([0.2, 0.9, 1, 0].map((on) => ({ x: 0, y: 0, on })))).toBe(2);
+  });
+
+  it('puts the names at their stations and follows the scene', async () => {
+    await ready();
+    expect(buttons().map((button) => button.textContent)).toEqual([
+      'Starter',
+      'Invite',
+      'Seat',
+      'Collateral',
+    ]);
+    for (const [i, name] of ['starter', 'invite', 'seat', 'collateral'].entries()) {
+      light(i);
+      expect(open()).toBe(name);
+      expect(document.querySelectorAll('.station[aria-pressed="true"]')).toHaveLength(1);
     }
-    expect(seen).toEqual(['Starter', 'Invite', 'Seat', 'Collateral', 'Starter']);
-    expect($('.blade-scene').dataset.way).toBe('starter');
+    expect(buttons()[2].style.transform).toBe('translate(200px, 50px)');
   });
 
-  it('stops for good after a click', () => {
-    setupWays();
-    /** @type {HTMLElement} */ (document.querySelectorAll('.ways [role="tab"]')[2]).click();
-    expect($('.blade-scene').dataset.way).toBe('seat');
-    clock();
+  it('holds a choice for seven quiet seconds, then walks on', async () => {
+    await ready();
+    vi.useFakeTimers();
+    buttons()[2].click();
+    expect(scene.setFocus).toHaveBeenLastCalledWith(2);
+    light(0);
     expect(chosen()).toBe('Seat');
-    expect($('.ways').classList.contains('is-playing')).toBe(false);
-  });
-
-  it('never moves by itself with reduced motion', () => {
-    screen(true);
-    setupWays();
-    clock();
+    vi.advanceTimersByTime(6000);
+    $('.ways').dispatchEvent(new Event('pointermove'));
+    vi.advanceTimersByTime(6000);
+    expect(scene.setFocus).toHaveBeenLastCalledWith(2);
+    vi.advanceTimersByTime(1000);
+    expect(scene.setFocus).toHaveBeenLastCalledWith(null);
+    light(0);
     expect(chosen()).toBe('Starter');
+    vi.useRealTimers();
   });
 
-  it('says that the terms are set at launch while nothing is deployed', () => {
-    setupWays();
+  it('can be used with the arrow keys', async () => {
+    await ready();
+    buttons()[0].focus();
+    const press = (/** @type {string} */ key) =>
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    press('ArrowRight');
+    expect(document.activeElement).toBe(buttons()[1]);
+    expect(scene.setFocus).toHaveBeenLastCalledWith(1);
+    press('ArrowLeft');
+    press('ArrowLeft');
+    expect(open()).toBe('collateral');
+  });
+
+  it('keeps the choice with reduced motion', async () => {
+    screen(true);
+    await ready();
+    vi.useFakeTimers();
+    buttons()[1].click();
+    vi.advanceTimersByTime(20_000);
+    expect(scene.setFocus).toHaveBeenLastCalledWith(1);
+    vi.useRealTimers();
+  });
+
+  it('says that the terms are set at launch while nothing is deployed', async () => {
+    await start();
     for (const fact of document.querySelectorAll('[data-fact]')) {
       expect(fact.textContent).toBe('Set at launch');
     }

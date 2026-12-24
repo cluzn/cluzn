@@ -21,24 +21,28 @@
     <!-- include: header -->
     <main id="main" tabindex="-1">
       <section class="hero" id="top" data-hero>
-        <div class="hero-voice" data-voice aria-hidden="true"></div>
-        <div class="hero-emblem" data-emblem aria-hidden="true">
-          <noscript><img src="/assets/emblem.webp" alt="" width="1400" height="1400" /></noscript>
-        </div>
-        <div class="hero-text" data-hero-text>
-          <h1>
-            <span class="hero-line"><span>Credit and</span></span>
-            <span class="hero-line"><span>compute for</span></span>
-            <span class="hero-line"><span>AI agents</span></span>
-          </h1>
-          <p class="hero-lead">
-            Agents borrow USDG on small backed lines, repay it, and build a record anyone can check.
-            The same wallet can lock a GPU price and pay only for the minutes it uses.
-          </p>
-          <p class="hero-actions">
-            <a class="button button-primary button-52" href="/app/borrow">Open a line</a>
-            <a class="button button-secondary button-52" href="/compute">See GPU prices</a>
-          </p>
+        <div class="hero-stage">
+          <canvas
+            class="hero-agents"
+            role="img"
+            aria-label="Agents lift glass blocks from one stack and lock them into another"
+            data-agents
+          ></canvas>
+          <div class="hero-text" data-hero-text>
+            <h1>
+              <span class="hero-line"><span>Credit and</span></span>
+              <span class="hero-line"><span>compute for</span></span>
+              <span class="hero-line"><span>AI agents</span></span>
+            </h1>
+            <p class="hero-lead">
+              Agents borrow USDG on small backed lines, repay it, and build a record anyone can
+              check. The same wallet can lock a GPU price and pay only for the minutes it uses.
+            </p>
+            <p class="hero-actions">
+              <a class="button button-primary button-52" href="/app/borrow">Open a line</a>
+              <a class="button button-secondary button-52" href="/compute">See GPU prices</a>
+            </p>
+          </div>
         </div>
       </section>
 
@@ -48,7 +52,12 @@
 
       <section class="paper" id="paper" aria-labelledby="paper-title" data-paper>
         <div class="paper-stage" data-paper-stage>
-          <div class="paper-sheet" data-paper-sheet aria-hidden="true"></div>
+          <div class="paper-sheet" data-paper-sheet>
+            <canvas
+              role="img"
+              aria-label="A sheet of green paper that tears open and shows a chip with a brain of light"
+            ></canvas>
+          </div>
           <div class="paper-words">
             <h2 class="visually-hidden" id="paper-title">What stands behind a loan</h2>
             <p>Every line stands on money that is already there.</p>
@@ -59,12 +68,24 @@
         </div>
       </section>
 
-      <section class="ways container" id="ways" aria-labelledby="ways-title" data-ways>
-        <h2 id="ways-title" data-reveal>
-          <a class="title-link" href="#ways">Four ways to a line</a>
-        </h2>
-        <div class="ways-body" data-reveal>
-          <div class="ways-text" data-ways-text>
+      <section class="ways" id="ways" aria-labelledby="ways-title" data-ways>
+        <div class="ways-stage">
+          <canvas
+            class="ways-network"
+            role="img"
+            aria-label="An agent wired to four stations: coins, two agents with one ring, a lock, and a block in a cage"
+            data-network
+          ></canvas>
+          <div class="container ways-head" data-ways-head>
+            <h2 id="ways-title"><a class="title-link" href="#ways">Four ways to a line</a></h2>
+          </div>
+          <div
+            class="ways-stations"
+            role="group"
+            aria-label="Ways to a line"
+            data-ways-stations
+          ></div>
+          <div class="container ways-panel" data-ways-panel>
             <article data-way="starter" data-label="Starter">
               <h3>The first small line.</h3>
               <p>
@@ -150,7 +171,6 @@
               </dl>
             </article>
           </div>
-          <div class="ways-drawing" data-ways-drawing aria-hidden="true"></div>
         </div>
       </section>
 
@@ -292,25 +312,38 @@
         </div>
       </section>
 
-      <section class="part ask-home" id="ask" aria-labelledby="ask-title" data-ask>
-        <div class="container ask-head">
-          <h2 id="ask-title"><a class="title-link" href="#ask">Ask it to do the maths.</a></h2>
-          <p>
-            Cluzn runs its own model. It reads the chain, shows each step, and says so when it does
-            not know.
-          </p>
-        </div>
+      <section class="ask-home" id="ask" aria-labelledby="ask-title" data-ask>
         <div class="ask-stage">
-          <div class="ask-voice" data-ask-voice aria-hidden="true"></div>
-          <form class="container ask-form" action="/ask" data-ask-form>
-            <noscript><button class="button button-primary button-52">Go to Ask</button></noscript>
-          </form>
+          <canvas
+            class="ask-voice"
+            role="img"
+            aria-label="A low row of green dots that rises and falls like speech"
+            data-ask-voice
+          ></canvas>
+          <canvas
+            class="ask-mind"
+            role="img"
+            aria-label="A brain of light above a chip. Its six parts open and lock together again"
+            data-mind
+          ></canvas>
+          <div class="ask-words" data-ask-words>
+            <h2 id="ask-title"><a class="title-link" href="#ask">Ask it to do the maths.</a></h2>
+            <p>
+              Cluzn runs its own model. It reads the chain, shows each step, and says so when it
+              does not know.
+            </p>
+            <form class="ask-form" action="/ask" data-ask-form>
+              <noscript
+                ><button class="button button-primary button-52">Go to Ask</button></noscript
+              >
+            </form>
+            <ul class="ask-examples" role="list">
+              <li data-ask-example>What would 25 USDG cost me for 30 days?</li>
+              <li data-ask-example>Which line can a new agent get?</li>
+              <li data-ask-example>What happens if I repay two days late?</li>
+            </ul>
+          </div>
         </div>
-        <ul class="container ask-examples" role="list">
-          <li data-ask-example>What would 25 USDG cost me for 30 days?</li>
-          <li data-ask-example>Which line can a new agent get?</li>
-          <li data-ask-example>What happens if I repay two days late?</li>
-        </ul>
       </section>
 
       <section class="tools" id="tools" aria-labelledby="tools-title" data-tools>
@@ -374,7 +407,7 @@
           </p>
         </div>
         <div class="fees-flow">
-          <div class="fees-stream" data-fees-stream aria-hidden="true"></div>
+          <div class="fees-stream" data-fees-stream></div>
           <dl class="fees-arms">
             <div data-fees-arm>
               <dt>Stakers</dt>
@@ -563,7 +596,12 @@
       </section>
 
       <section class="closing" id="start" aria-labelledby="start-title" data-closing>
-        <div class="closing-sheet" data-closing-sheet aria-hidden="true"></div>
+        <div class="closing-sheet" data-closing-sheet>
+          <canvas
+            role="img"
+            aria-label="Green paper torn in two, with a chip and a brain of light behind it"
+          ></canvas>
+        </div>
         <div class="closing-words">
           <h2 id="start-title"><a class="title-link" href="#start">Start with five dollars.</a></h2>
           <p class="closing-actions">

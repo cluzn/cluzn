@@ -1,115 +1,38 @@
-import { $, h } from '../../lib/dom.js';
-import { engineSlot } from './engine-slot.js';
-import { frameWatch } from './frame-watch.js';
-import { particlesFor, placeEmblem } from './place.js';
+import { $ } from '../../lib/dom.js';
+import { onPulse } from '../../lib/pulse.js';
+import { mountScene } from '../../scenes/mount.js';
+import { REACH, fitBetween } from './place.js';
 
-const FEW_PARTICLES = 200;
-// The first second is spent on compiling and says nothing about the device.
-const WARM_UP = 1000;
+/** Beside the words. @type {import('./place.js').Place} */
+const BESIDE = { center: [0.46, -0.06], zoom: 0.86 };
+const GAP = 12;
 
 export function setupHero() {
   const hero = $('[data-hero]');
+  const canvas = /** @type {HTMLCanvasElement | null} */ ($('[data-agents]'));
   const text = $('[data-hero-text]');
-  const emblemHost = $('[data-emblem]');
-  const voiceHost = $('[data-voice]');
-  if (!hero || !text || !emblemHost || !voiceHost) return;
+  if (!hero || !canvas || !text) return;
   // The same width as in hero.css.
-  const stacked = window.matchMedia('(max-width: 899px)');
-
+  const narrow = window.matchMedia('(max-width: 899px)');
+  /** On phones the agents work under the words. @returns {import('./place.js').Place} */
   const place = () => {
-    const box = hero.getBoundingClientRect();
-    // Its parts and not the block itself, which has padding that keeps the emblem's room free.
-    const parts = [...text.children].map((part) => part.getBoundingClientRect());
-    return placeEmblem({
-      width: box.width,
-      height: box.height,
-      stacked: stacked.matches,
-      text: {
-        right: Math.max(...parts.map(({ right }) => right)) - box.left,
-        bottom: Math.max(...parts.map(({ bottom }) => bottom)) - box.top,
-      },
-    });
+    if (!narrow.matches) return BESIDE;
+    const height = text.parentElement?.offsetHeight ?? window.innerHeight;
+    const from = text.offsetTop + text.offsetHeight + GAP;
+    return fitBetween({ height, from, to: height }, REACH.agents, { x: 0.02, most: 0.8 });
   };
-  const showPicture = () => {
-    emblemHost.replaceChildren(
-      h('img', { src: '/assets/emblem.webp', alt: '', width: 1400, height: 1400 }),
-    );
-  };
-
-  import('../../engine/voice.js')
-    .then(({ createVoice }) => {
-      engineSlot(voiceHost, (canvas) => createVoice(canvas, { focus: 0.71 })).start();
-    })
-    .catch((error) => console.warn('The voice could not be loaded', error));
-
-  import('../../engine/emblem.js')
-    .then(({ createEmblem }) => {
-      let particles = particlesFor(window.innerWidth);
-      const slot = engineSlot(
-        emblemHost,
-        (canvas, rehearsal) => {
-          const { x, y, scale } = place();
-          return createEmblem(canvas, {
-            particles: rehearsal ? 1 : particles,
-            center: [x, y],
-            scale,
-          });
-        },
-        showPicture,
-        { warm: true },
-      );
-      slot.start();
-      onResize(() => {
-        const { x, y, scale } = place();
-        slot.engine?.setCenter(x, y, scale);
-      });
-      if (particles > FEW_PARTICLES) {
-        watchSpeed(hero, () => {
-          particles = FEW_PARTICLES;
-          slot.stop();
-          slot.start();
-        });
-      }
-    })
-    .catch((error) => {
-      console.warn('The emblem could not be loaded', error);
-      showPicture();
-    });
-
-  /** @param {() => void} [also] */
-  function onResize(also) {
-    const observer = new ResizeObserver(() => {
-      const { left, top, size } = place();
-      emblemHost?.style.setProperty('--left', `${left}px`);
-      emblemHost?.style.setProperty('--top', `${top}px`);
-      emblemHost?.style.setProperty('--size', `${size}px`);
-      also?.();
-    });
-    observer.observe(/** @type {HTMLElement} */ (hero));
-    observer.observe(/** @type {HTMLElement} */ (text));
-  }
-  onResize();
-}
-
-/** @param {HTMLElement} hero @param {() => void} onSlow */
-function watchSpeed(hero, onSlow) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let frame = 0;
-  const stop = () => {
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-  };
-  const watch = frameWatch(() => {
-    stop();
-    onSlow();
-  });
-  const tick = (/** @type {number} */ now) => {
-    frame = requestAnimationFrame(tick);
-    watch(now);
-  };
-  const observer = new IntersectionObserver(([entry]) => {
-    cancelAnimationFrame(frame);
-    if (entry.isIntersecting) frame = requestAnimationFrame(tick);
-  });
-  setTimeout(() => observer.observe(hero), WARM_UP);
+  const agents = mountScene(
+    hero,
+    canvas,
+    async () => {
+      // The place depends on where the words end, and that is only known in their own typeface.
+      const [{ createAgents }] = await Promise.all([
+        import('../../scenes/agents.js'),
+        document.fonts.ready,
+      ]);
+      return createAgents;
+    },
+    { settings: place },
+  );
+  onPulse(() => agents.engine?.pulse());
 }

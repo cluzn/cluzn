@@ -1,131 +1,128 @@
-.ways {
-  padding-top: var(--space-section);
-  scroll-margin-top: 0;
-}
-
-.ways-body {
-  align-items: center;
-  display: grid;
-  gap: var(--space-48) var(--space-112);
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: var(--space-48);
-}
-
-.ways-drawing {
-  aspect-ratio: 1;
-  justify-self: center;
-  max-width: 340px;
-  width: 100%;
-}
-
-@media (min-width: 960px) {
-  .ways-body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  }
-
-  .ways-drawing {
-    max-width: 540px;
-  }
-}
-
-/* The bar */
-.ways .tab-list {
-  --at: 0;
-  background: var(--ink-800);
-  border: 0;
-  display: grid;
-  gap: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* One agent wired to four stations. The scene says where the stations are, and the names stand there. */
+.ways-stage {
+  background: var(--behind-network);
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
   isolation: isolate;
-  margin: 0;
-  overflow: visible;
-  padding: 0;
+  min-height: 680px;
+  overflow: clip;
   position: relative;
 }
 
-.ways .tab-list::before {
-  background:
-    linear-gradient(225deg, var(--gold-700) 0 11.5px, transparent 11.5px) no-repeat,
-    linear-gradient(var(--gold-300) 0 2px, transparent 2px) no-repeat,
-    var(--gold-500);
-  clip-path: var(--cut-corner);
-  content: '';
-  inset: 0 75% 0 0;
+.ways-network,
+.ways .scene-picture {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
   position: absolute;
-  transform: translateX(calc(var(--at) * 100%));
-  transition: transform var(--time-panel) var(--ease);
+  width: 100%;
   z-index: -1;
 }
 
-.ways .tab {
-  font-size: clamp(15px, 4vw, 17px);
-  height: 56px;
-  text-align: center;
+.ways .scene-picture {
+  mask: linear-gradient(transparent 18%, #000 34%, #000 58%, transparent 72%);
 }
 
-.ways .tab[aria-selected='true'] {
-  color: var(--ink-950);
+.ways-head {
+  padding-top: calc(var(--header-height) + clamp(8px, 3svh, 40px));
 }
 
-.ways .tab::after {
-  background: var(--gold-700);
-  height: 3px;
-  transition: none;
+/* A row until the scene tells where each one belongs. */
+.ways-stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  justify-content: center;
+  margin-top: var(--space-24);
 }
 
-.ways .tab[aria-selected='true']::after {
-  transform: scaleX(0);
+.is-wired .ways-stations {
+  display: block;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+  position: absolute;
 }
 
-.ways.is-playing .tab[aria-selected='true']::after {
-  animation: ways-clock 6s linear both;
-}
-
-.ways:hover .tab::after,
-.ways:focus-within .tab::after,
-.ways.is-away .tab::after {
-  animation-play-state: paused !important;
-}
-
-@keyframes ways-clock {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* All four texts lie in one cell, so the tallest one sets the height and nothing below ever moves. */
-.ways .tabs {
+.station {
+  align-items: center;
+  color: var(--paper);
   display: grid;
+  font-size: 17px;
+  font-weight: var(--weight-semibold);
+  min-height: 44px;
+  min-width: 112px;
+  padding: 0;
+  pointer-events: auto;
 }
 
-.ways .tab-list {
-  grid-area: 1 / 1;
+.is-wired .station {
+  left: -56px;
+  position: absolute;
+  top: -22px;
 }
 
-.ways .tab-panel,
-.ways .tab-panel[hidden] {
-  display: block !important;
-  grid-area: 2 / 1;
-  padding-top: var(--space-48);
-  transition: opacity var(--time-panel) var(--ease);
+.station span {
+  background: var(--ink-950);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  justify-self: center;
+  line-height: 30px;
+  padding-inline: var(--space-12);
+  transition:
+    background-color var(--time-control) var(--ease),
+    color var(--time-control) var(--ease);
 }
 
-.ways .tab-panel[hidden] {
-  opacity: 0;
-  transition: none;
-  visibility: hidden;
+.station:hover span {
+  background: var(--ink-700);
+}
+
+.station[aria-pressed='true'] span {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+  color: var(--gold-ink);
+}
+
+/* All four texts lie in one cell, so the tallest one sets the height and nothing ever moves. */
+.ways-panel {
+  display: grid;
+  margin-top: auto;
+  padding-bottom: clamp(16px, 3.5svh, 40px);
 }
 
 .ways article + article {
   margin-top: var(--space-48);
 }
 
+@media (scripting: enabled) {
+  .ways article {
+    border-top: 1px solid var(--line);
+    grid-area: 1 / 1;
+    margin: 0 !important;
+    opacity: 0;
+    padding-top: var(--space-16);
+    transition: opacity var(--time-control) var(--ease);
+    visibility: hidden;
+  }
+
+  .ways article.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Without the script the four texts stand below each other. */
+@media (scripting: none) {
+  .ways-stage {
+    height: auto;
+  }
+}
+
 .ways h3 {
   font-family: var(--font-display);
-  font-size: clamp(28px, 2.6vw, 38px);
+  font-size: clamp(24px, 2.2vw, 34px);
   font-weight: var(--display-weight);
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -133,145 +130,56 @@
 
 .ways article > p {
   color: var(--paper-dim);
-  margin-top: var(--space-16);
+  font-size: 16px;
+  line-height: 1.45;
+  margin-top: var(--space-8);
 }
 
 .ways-facts {
-  border-top: 1px solid var(--line);
-  margin-top: var(--space-32);
-}
-
-.ways-facts > div {
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  gap: var(--space-24);
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: repeat(3, auto);
   justify-content: space-between;
-  padding-block: var(--space-12);
+  margin-top: var(--space-12);
 }
 
 .ways-facts dt {
   color: var(--paper-dim);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
 }
 
 .ways-facts dd {
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-medium);
-  text-align: right;
 }
 
-/* The drawing */
-.blade-scene {
-  overflow: visible;
-  width: 100%;
+@media (min-width: 900px) {
+  .ways article {
+    column-gap: var(--space-72);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ways-facts {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin-top: 0;
+  }
+
+  .ways-facts dd {
+    font-size: 20px;
+  }
 }
 
-/* Hides the hair of background that shows between two facets. */
-.blade-scene polygon {
-  stroke-linejoin: round;
-  stroke-width: 0.6;
-}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .ways {
+    height: 220vh;
+  }
 
-.gold-0 {
-  --tone: color-mix(in oklab, var(--gold-300) 55%, var(--paper));
-}
-.gold-1 {
-  --tone: var(--gold-300);
-}
-.gold-2 {
-  --tone: var(--gold-500);
-}
-.gold-3 {
-  --tone: var(--gold-700);
-}
-.gold-4 {
-  --tone: color-mix(in oklab, var(--gold-700) 52%, var(--ink-950));
-}
-.gem-0 {
-  --tone: var(--em-300);
-}
-.gem-1 {
-  --tone: color-mix(in oklab, var(--em-300) 45%, var(--em-500));
-}
-.gem-2 {
-  --tone: var(--em-500);
-}
-.gem-3 {
-  --tone: var(--em-700);
-}
-.gem-4 {
-  --tone: color-mix(in oklab, var(--em-700) 55%, var(--ink-950));
-}
-.block-0 {
-  --tone: var(--paper);
-}
-.block-1 {
-  --tone: var(--paper-dim);
-}
-.block-2 {
-  --tone: color-mix(in oklab, var(--paper-dim) 50%, var(--ink-700));
-}
-
-.blade-scene polygon {
-  fill: var(--tone);
-  stroke: var(--tone);
-}
-
-.piece {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    transform 700ms var(--ease),
-    opacity 700ms var(--ease);
-}
-
-.piece-coin {
-  opacity: 0;
-  transform: translateY(-150px) scale(0.6);
-}
-
-.piece-block {
-  opacity: 0;
-  transform: scale(0.3);
-}
-
-/* Starter: one blade opens. */
-.blade-scene[data-way='starter'] .piece-right {
-  transform: translate(38px, -30px) rotate(13deg);
-}
-
-/* Moving each blade 8 px inwards closes the gaps between them exactly, so that they meet edge to edge. */
-.blade-scene:is([data-way='invite'], [data-way='collateral']) .piece-left {
-  transform: translate(7px, 4px);
-}
-.blade-scene:is([data-way='invite'], [data-way='collateral']) .piece-low {
-  transform: translateY(-8px);
-}
-
-/* Invite: two blades lock around the gem, the third stands back. */
-.blade-scene[data-way='invite'] .piece-right {
-  opacity: 0.28;
-  transform: translate(30px, -20px);
-}
-
-/* Seat: a coin takes the place of the gem. */
-.blade-scene[data-way='seat'] .piece-gem {
-  opacity: 0;
-  transform: translateY(110px) scale(0.4);
-}
-.blade-scene[data-way='seat'] .piece-coin {
-  opacity: 1;
-  transform: none;
-}
-
-/* Collateral: the blades close around a block. */
-.blade-scene[data-way='collateral'] .piece-gem {
-  opacity: 0;
-  transform: scale(0.3);
-}
-.blade-scene[data-way='collateral'] .piece-block {
-  opacity: 1;
-  transform: none;
-}
-.blade-scene[data-way='collateral'] .piece-right {
-  transform: translate(-7px, 4px);
+  .ways-stage {
+    position: sticky;
+    top: 0;
+  }
 }

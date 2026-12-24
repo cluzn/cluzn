@@ -1,60 +1,34 @@
+/* The first screen stays in place for a while, and the blocks come apart as the page is scrolled. */
 .hero {
-  align-items: center;
-  background: radial-gradient(
-    120% 60% at 50% 108%,
-    #d9a43a 0,
-    #8a5e14 18%,
-    #3b3a17 36%,
-    #0e2a1b 58%,
-    #07140d 80%,
-    #050b08 100%
-  );
-  display: flex;
-  height: 100svh;
-  isolation: isolate;
-  max-height: 1100px;
-  min-height: 640px;
-  overflow: hidden;
   position: relative;
 }
 
-.hero-voice,
-.hero-emblem {
+.hero-stage {
+  align-items: center;
+  background: var(--behind-agents);
+  display: flex;
+  height: 100svh;
+  isolation: isolate;
+  min-height: 640px;
+  overflow: clip;
+  position: relative;
+}
+
+.hero-agents,
+.hero .scene-picture {
+  height: 100%;
   inset: 0;
   pointer-events: none;
   position: absolute;
-  z-index: -1;
-}
-
-.hero-voice {
-  height: 38%;
-  top: auto;
-}
-
-.hero canvas {
-  height: 100%;
   width: 100%;
-}
-
-.hero-emblem canvas {
-  animation: hero-appear 700ms var(--ease) both;
-}
-
-/* The still picture for devices that cannot run the particles, at the same place. */
-.hero-emblem img {
-  height: var(--size, 60vh);
-  left: var(--left, 50%);
-  max-width: none;
-  position: absolute;
-  top: var(--top, 14%);
-  width: var(--size, 60vh);
+  z-index: -1;
 }
 
 .hero-text {
   margin-left: 6vw;
-  max-width: min(calc(34 * var(--body-size)), 44vw);
-  /* A little above the middle: the header takes room above, the dots take more below. */
-  padding-block: var(--header-height) 15svh;
+  max-width: 34vw;
+  /* A little above the middle: the header takes room above. */
+  padding-block: var(--header-height) 9svh;
 }
 
 .hero h1 {
@@ -95,23 +69,35 @@
   background: var(--ink-700);
 }
 
-@media (max-width: 899px) {
+/* The picture is bright, and here the words stand in front of it. */
+.hero .scene-picture {
+  mask: linear-gradient(90deg, transparent 38%, #000 62%);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .hero {
+    height: 170vh;
+  }
+
+  .hero-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .hero-stage {
     align-items: start;
-    height: auto;
-    max-height: none;
-    min-height: max(640px, min(100svh, 1100px));
   }
 
-  .hero-voice {
-    height: 26%;
-  }
-
-  /* Under the words stays enough room for the emblem on every phone. */
   .hero-text {
     margin-inline: var(--side);
     max-width: calc(34 * var(--body-size));
-    padding-block: calc(var(--header-height) + clamp(20px, 5svh, 64px)) max(300px, 38svh);
+    padding-block: calc(var(--header-height) + clamp(12px, 4svh, 56px)) 0;
+  }
+
+  .hero .scene-picture {
+    mask: linear-gradient(transparent 48%, #000 66%);
   }
 
   .hero-lead,
@@ -159,11 +145,5 @@
   from {
     opacity: 0;
     transform: translateY(var(--reveal-rise));
-  }
-}
-
-@keyframes hero-appear {
-  from {
-    opacity: 0;
   }
 }
