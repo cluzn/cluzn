@@ -37,13 +37,16 @@ export default async function start() {
   };
   try {
     await migrate(place.ownerUrl);
-    const chain = selectChain('testnet');
+    const chain = selectChain('mainnet');
+    // Nobody answers here. A signature of an ordinary wallet can be checked without asking.
+    const reader = createChainReader({ chain, urls: ['http://127.0.0.1:9'] });
     const { handle } = createApp({
       services: {
         db: createDb(await place.appUrl()),
         chain,
-        reader: createChainReader({ chain, urls: [chain.rpcUrls.default.http[0]] }),
-        deployed: false,
+        // The chain of a test lives in the process of that test, so the API cannot ask it.
+        reader: { ...reader, controls: async () => true },
+        deployed: true,
       },
       origins: [SITE],
       ipSecret: 'test',

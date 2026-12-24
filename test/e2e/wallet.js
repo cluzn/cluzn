@@ -1,10 +1,11 @@
 // A wallet for tests: an EIP-1193 provider in the page, whose answers come from here. The keys are made
 // for one test and never had anything on them.
 import { test as base, expect } from '@playwright/test';
-import { encodeFunctionResult, multicall3Abi, numberToHex } from 'viem';
+import { numberToHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { startLocalChain } from '../chain/local.js';
 
-export const OURS = 46630;
+export const OURS = 4663;
 export const NAME = 'Test Wallet';
 const ICON =
   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Cpath fill="%2334C77B" d="M0 0h8v8H0z"/%3E%3C/svg%3E';
@@ -27,9 +28,13 @@ export class TestWallet {
   /** @type {string[]} */
   asked = [];
 
-  /** @param {import('@playwright/test').BrowserContext} context */
-  constructor(context) {
+  /**
+   * @param {import('@playwright/test').BrowserContext} context
+   * @param {import('../chain/local.js').LocalChain} chain
+   */
+  constructor(context, chain) {
     this.context = context;
+    this.chain = chain;
   }
 
   get address() {
@@ -70,7 +75,14 @@ export class TestWallet {
         this.known.add(Number(params[0].chainId));
         await this.setChain(Number(params[0].chainId));
         return { result: null };
+      case 'eth_sendTransaction':
+        // Sent to the chain in memory without a signature. There is nothing that a real one would take.
+        if (params[0].from.toLowerCase() !== this.address.toLowerCase()) {
+          return refusal(method, 4100);
+        }
+        return chainAnswer(this.chain, { id: 0, method, params });
       default:
+        if (method.startsWith('eth_')) return chainAnswer(this.chain, { id: 0, method, params });
         return refusal(method, 4200);
     }
   }
@@ -138,17 +150,23 @@ function announce({ name, icon }) {
   tell();
 }
 
-/** Answers for the chain: 1.5 ETH for everybody. @param {{ id: number, method: string }} call */
-function chainAnswer({ id, method }) {
-  const result =
-    method === 'eth_call'
-      ? encodeFunctionResult({
-          abi: multicall3Abi,
-          functionName: 'aggregate3',
-          result: [{ success: true, returnData: numberToHex(15n * 10n ** 17n, { size: 32 }) }],
-        })
-      : numberToHex(method === 'eth_chainId' ? OURS : 100);
-  return { jsonrpc: '2.0', id, result };
+/** The hosts of src/chain/transports.js. Everything else outside this computer is cut off. */
+const RPC_HOSTS = ['rpc.mainnet.chain.robinhood.com', 'rpc.walletconnect.org'];
+
+/**
+ * Answers for the chain, from the one in memory. No request of a test reaches a real one.
+ *
+ * @param {import('../chain/local.js').LocalChain} chain
+ * @param {{ id: number, method: string, params?: any[] }} call
+ */
+async function chainAnswer({ provider }, { id, method, params }) {
+  try {
+    return { jsonrpc: '2.0', id, result: await provider.request({ method, params }) };
+  } catch (error) {
+    const { message, data, code = -32000 } = /** @type {any} */ (error);
+    // Hardhat packs what the contract answered into an object. A real node sends it as it is.
+    return { jsonrpc: '2.0', id, error: { code, message, data: data?.data ?? data } };
+  }
 }
 
 /** @type {import('@playwright/test').TestType<any, any>} */
@@ -157,11 +175,30 @@ export const test = base.extend(
     /** Set them to false to see what happens without the service of Reown, or without its relay. */
     reown: [true, { option: true }],
     relay: [true, { option: true }],
+    /** One chain for each worker. Every test gets it as it was at the start. */
+    sharedChain: [
+      async (
+        /** @type {object} */ {},
+        /** @type {(chain: import('../chain/local.js').LocalChain) => Promise<void>} */ use,
+      ) => use(await startLocalChain()),
+      { scope: 'worker' },
+    ],
+    chain: async (
+      /** @type {any} */ { sharedChain },
+      /** @type {(chain: import('../chain/local.js').LocalChain) => Promise<void>} */ use,
+    ) => {
+      const clean = await sharedChain.snapshot();
+      await use(sharedChain);
+      await sharedChain.restore(clean);
+    },
+    /** Set it to true and the network stops answering. */
+    outage: { chain: false },
     wallet: async (
-      /** @type {any} */ { context, reown, relay },
+      /** @type {any} */ { context, chain, outage, reown, relay },
       /** @type {(wallet: TestWallet) => Promise<void>} */ use,
     ) => {
-      const wallet = new TestWallet(context);
+      const wallet = new TestWallet(context, chain);
+      for (const { address } of wallet.accounts) await chain.actAs(address);
       await context.exposeFunction('testWalletRequest', (/** @type {any} */ request) =>
         wallet.answer(request),
       );
@@ -176,10 +213,14 @@ export const test = base.extend(
           };
           if (route.request().method() === 'OPTIONS')
             return route.fulfill({ status: 204, headers });
-          if (url.hostname.startsWith('rpc.testnet.')) {
-            const body = route.request().postDataJSON();
-            const json = Array.isArray(body) ? body.map(chainAnswer) : chainAnswer(body);
-            return route.fulfill({ json, headers });
+          const body = route.request().method() === 'POST' ? route.request().postDataJSON() : null;
+          // Reown asks the second host for names and pictures as well.
+          if (RPC_HOSTS.includes(url.hostname) && body && !outage.chain) {
+            const json = Array.isArray(body)
+              ? await Promise.all(body.map((call) => chainAnswer(chain, call)))
+              : await chainAnswer(chain, body);
+            const text = JSON.stringify(json);
+            return route.fulfill({ body: text, contentType: 'application/json', headers });
           }
           if (reown && url.hostname === 'api.web3modal.org') {
             return route.fulfill({ json: { data: [], count: 0, features: [] }, headers });

@@ -14,8 +14,7 @@ test('connects, signs in, survives a reload and disconnects @phone', async ({ pa
   await (await walletButton(page)).click();
   await expect(panel(page)).toContainText(wallet.address);
   await expect(panel(page)).toContainText('1.5000');
-  // No token has an address yet. That is a dash, not a zero.
-  await expect(panel(page)).toContainText('USDG–');
+  await expect(panel(page)).toContainText('USDG0.00');
 
   await panel(page).getByRole('button', { name: 'Sign in' }).click();
   await expect(signedIn(page)).toBeVisible();

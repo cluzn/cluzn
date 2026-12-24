@@ -58,8 +58,8 @@ export async function startLocalChain() {
   const { network } = require('hardhat');
   const { multicall3Bytecode } =
     await import('./../../node_modules/viem/_esm/constants/contracts.js');
-  /** @type {{ request: (call: { method: string, params?: any }) => Promise<any> }} */
-  const { provider } = network;
+  /** @type {{ provider: { request: (call: { method: string, params?: any }) => Promise<any> } }} */
+  const { provider } = /** @type {any} */ (network);
   /** @param {string} method @param {...any} params */
   const rpc = (method, ...params) => provider.request({ method, params });
   // A refusal of a contract is an answer. Asking again would only take time.

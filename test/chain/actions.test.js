@@ -132,9 +132,11 @@ describe('lending', { timeout: 30_000 }, () => {
     expect(account).toMatchObject({ lent: usd(250.5), withdrawable: usd(250.5) });
 
     await does(who.lender, writes.withdraw(usd(50)));
+    expect(await reads.readPut(client, who.lender)).toBe(usd(200.5));
     await does(who.lender, writes.withdraw(usd(200.5), { everything: true }));
     const after = await reads.readAccount(client, who.lender);
     expect(after).toMatchObject({ shares: 0n, lent: 0n, usdg: before.usdg });
+    expect(await reads.readPut(client, who.lender)).toBe(0n);
   });
 
   it('refuses more than the pool takes, in one plain sentence', async () => {
@@ -369,7 +371,7 @@ describe('staking', { timeout: 30_000 }, () => {
     await does(who.lender, writes.stake(parseEther('300')));
     await chain.giveUsdg(chain.addresses.CluznRouter, 70);
     await chain.asAdmin('CluznRouter', 'distribute');
-    const staking = await reads.readStaking(client, who.lender);
+    const staking = await reads.readStaking(client);
     // Half of 70 goes to stakers, over seven days.
     expect(staking).toMatchObject({ total: parseEther('300'), perDay: usd(5) - 1n, paused: false });
     expect(staking.end).toBe((await now()) + 7 * DAY);
@@ -397,7 +399,7 @@ describe('while everything is paused', { timeout: 30_000 }, () => {
     await chain.pauseAll();
 
     expect((await reads.readPool(client)).paused).toBe(true);
-    expect((await reads.readStaking(client, who.lender)).paused).toBe(true);
+    expect((await reads.readStaking(client)).paused).toBe(true);
     const ways = await reads.readWays(client, await now());
     expect(ways.registerPaused && ways.starter.paused && ways.invite.paused).toBe(true);
     for (const [account, steps] of /** @type {[`0x${string}`, any[]][]} */ ([
