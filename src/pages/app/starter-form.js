@@ -25,7 +25,7 @@ export function starterForm() {
   const answer = notice({ title: '' });
   const purpose = field({
     label: 'What the agent does, and how it earns what it repays',
-    hint: `${FEWEST} to ${MOST} characters. Only the operator reads this.`,
+    hint: `${FEWEST} to 1,000 characters. Only the operator reads this.`,
     rows: 5,
     attributes: { maxlength: MOST },
     onInput: () => draw(),

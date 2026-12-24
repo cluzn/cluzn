@@ -4,6 +4,7 @@ import { acceptWallet, proposeWallet, register } from '../../chain/writes.js';
 import { h } from '../../lib/dom.js';
 import { address, shorten } from '../../ui/address.js';
 import { field } from '../../ui/field.js';
+import { icons } from '../../ui/icons.js';
 import { keyValue } from '../../ui/key-value.js';
 import { panel } from '../../ui/panel.js';
 import { split } from '../parts.js';
@@ -155,8 +156,13 @@ function createMover(initial) {
   update();
   const element = h(
     'details',
-    { class: 'agent-move' },
-    h('summary', { 'data-key': `move-${agent.id}` }, 'Let another wallet sign for it'),
+    { class: 'line-more agent-move' },
+    h(
+      'summary',
+      { 'data-key': `move-${agent.id}` },
+      'Let another wallet sign for it',
+      icons.down(),
+    ),
     h(
       'div',
       { class: 'flow' },
