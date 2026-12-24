@@ -373,7 +373,7 @@ describe('staking', { timeout: 30_000 }, () => {
     await chain.asAdmin('CluznRouter', 'distribute');
     const staking = await reads.readStaking(client);
     // Half of 70 goes to stakers, over seven days.
-    expect(staking).toMatchObject({ total: parseEther('300'), perDay: usd(5) - 1n, paused: false });
+    expect(staking).toMatchObject({ total: parseEther('300'), perDay: usd(5), paused: false });
     expect(staking.end).toBe((await now()) + 7 * DAY);
 
     await chain.wait(DAY);

@@ -25,7 +25,7 @@ import { account, onAccount, sameAccount, setupConnectionNotice, walletButton } 
 
 const stats = {
   lent: stat({ label: 'Lent, worth now', value: null }),
-  put: stat({ label: 'Of that you put in', value: null }),
+  put: stat({ label: 'Lent, what you put in', value: null }),
   owed: stat({ label: 'Owed by your agents', value: null }),
   staked: stat({ label: 'CLZN staked', value: null }),
   rewards: stat({ label: 'USDG to claim', value: null }),
@@ -163,7 +163,7 @@ fillSlot(
   'totals',
   h(
     'div',
-    { class: 'stats' },
+    { class: 'stats portfolio-stats' },
     Object.values(stats).map(({ element }) => element),
   ),
 );

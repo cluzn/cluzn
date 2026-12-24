@@ -34,3 +34,9 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }
+
+@media (min-width: 768px) {
+  .portfolio-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

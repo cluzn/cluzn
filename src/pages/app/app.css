@@ -3,13 +3,11 @@
 }
 
 .unaudited {
-  border-bottom: 1px solid var(--line);
   color: var(--paper-dim);
   font-size: 15px;
   line-height: 1.5;
   margin-bottom: var(--space-32);
   max-width: none;
-  padding-bottom: var(--space-16);
 }
 
 .unaudited strong {
@@ -48,16 +46,6 @@
   letter-spacing: -0.02em;
   line-height: 1.2;
   overflow-wrap: anywhere;
-}
-
-.agent-move summary {
-  cursor: pointer;
-  min-height: 44px;
-  padding-block: 10px;
-}
-
-.agent-move summary:hover {
-  color: var(--gold-300);
 }
 
 .agent-move[open] {
@@ -120,4 +108,18 @@
   gap: var(--space-16);
   max-width: 560px;
   padding-top: var(--space-24);
+}
+
+.block[hidden] + .block {
+  margin-top: 0;
+}
+
+/* On a wide screen a value would stand too far from its name, so the pairs take two columns. */
+@media (min-width: 1024px) {
+  .line-card .key-value,
+  .agent-card .key-value {
+    column-gap: var(--space-48);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

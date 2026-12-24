@@ -1,7 +1,7 @@
 // What the screens of the app show. Every function asks everything at the same moment, so that it
 // arrives as one call. Amounts are BigInt in base units, times are seconds as on the chain.
 import { erc20Abi, parseAbi, toEventSelector } from 'viem';
-import { lineState } from '../domain/loan.js';
+import { ceilDiv, lineState } from '../domain/loan.js';
 import { BACKERS, contract, read, same } from './contracts.js';
 import { asTopic, createScanner } from './logs.js';
 
@@ -98,8 +98,8 @@ export async function readStaking(client) {
     read(client, 'CluznStaking', 'periodFinish'),
     read(client, 'CluznStaking', 'paused'),
   ]);
-  // The rate is scaled by 1e36, and one day has 86,400 seconds.
-  return { total, perDay: (rate * 86_400n) / 10n ** 36n, end: Number(end), paused };
+  // The rate is scaled by 1e36 and was rounded down, so one day is rounded up again.
+  return { total, perDay: ceilDiv(rate * 86_400n, 10n ** 36n), end: Number(end), paused };
 }
 
 /** Minutes that can still be used. @param {Client} client @param {bigint[]} orderIds @param {number} now */

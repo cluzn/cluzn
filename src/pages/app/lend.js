@@ -232,7 +232,7 @@ const part = live.show({
           ]
         : [],
     });
-    facts.element.hidden = mine === null;
+    facts.element.hidden = mine === null || mine.shares === 0n;
     draw();
   },
 });
