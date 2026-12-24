@@ -96,3 +96,17 @@ main:focus-visible {
   color: var(--ink-950);
   transform: none;
 }
+
+/* The page behind an open menu or dialog stays where it is. The gutter keeps the width of the
+   scroll bar free, so that nothing jumps sideways when the bar goes. */
+:root {
+  scrollbar-gutter: stable;
+}
+
+:root:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog {
+  overscroll-behavior: contain;
+}
