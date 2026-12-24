@@ -1,0 +1,169 @@
+.hero {
+  align-items: center;
+  background: radial-gradient(
+    120% 60% at 50% 108%,
+    #d9a43a 0,
+    #8a5e14 18%,
+    #3b3a17 36%,
+    #0e2a1b 58%,
+    #07140d 80%,
+    #050b08 100%
+  );
+  display: flex;
+  height: 100svh;
+  isolation: isolate;
+  max-height: 1100px;
+  min-height: 640px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-voice,
+.hero-emblem {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.hero-voice {
+  height: 38%;
+  top: auto;
+}
+
+.hero canvas {
+  height: 100%;
+  width: 100%;
+}
+
+.hero-emblem canvas {
+  animation: hero-appear 700ms var(--ease) both;
+}
+
+/* The still picture for devices that cannot run the particles, at the same place. */
+.hero-emblem img {
+  height: var(--size, 60vh);
+  left: var(--left, 50%);
+  max-width: none;
+  position: absolute;
+  top: var(--top, 14%);
+  width: var(--size, 60vh);
+}
+
+.hero-text {
+  margin-left: 6vw;
+  max-width: min(calc(34 * var(--body-size)), 44vw);
+  /* A little above the middle: the header takes room above, the dots take more below. */
+  padding-block: var(--header-height) 15svh;
+}
+
+.hero h1 {
+  font-size: clamp(44px, min(5.6vw, 10.5svh), 88px);
+}
+
+/* Each line rises from behind its own edge. The padding leaves room for tall and hanging letters. */
+.hero-line {
+  display: block;
+  margin-block: -0.1em -0.2em;
+  overflow: hidden;
+  padding-block: 0.1em 0.2em;
+  white-space: nowrap;
+}
+
+.hero-line > span {
+  display: block;
+}
+
+.hero-lead {
+  margin-top: var(--space-32);
+  text-wrap: balance;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  margin-top: var(--space-32);
+  max-width: none;
+}
+
+.hero .button-secondary::before {
+  background: var(--ink-950);
+}
+
+.hero .button-secondary:hover::before {
+  background: var(--ink-700);
+}
+
+@media (max-width: 899px) {
+  .hero {
+    align-items: start;
+    height: auto;
+    max-height: none;
+    min-height: max(640px, min(100svh, 1100px));
+  }
+
+  .hero-voice {
+    height: 26%;
+  }
+
+  /* Under the words stays enough room for the emblem on every phone. */
+  .hero-text {
+    margin-inline: var(--side);
+    max-width: calc(34 * var(--body-size));
+    padding-block: calc(var(--header-height) + clamp(20px, 5svh, 64px)) max(300px, 38svh);
+  }
+
+  .hero-lead,
+  .hero-actions {
+    margin-top: var(--space-24);
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-actions .button {
+    padding-inline: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-line > span {
+    animation: hero-rise 900ms var(--ease) both;
+  }
+
+  .hero-line:nth-child(2) > span {
+    animation-delay: 90ms;
+  }
+
+  .hero-line:nth-child(3) > span {
+    animation-delay: 180ms;
+  }
+
+  .hero-lead,
+  .hero-actions {
+    animation: hero-follow 900ms 360ms var(--ease) both;
+  }
+
+  .hero-actions {
+    animation-delay: 450ms;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes hero-follow {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-rise));
+  }
+}
+
+@keyframes hero-appear {
+  from {
+    opacity: 0;
+  }
+}

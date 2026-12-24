@@ -1,0 +1,84 @@
+.strip {
+  align-items: center;
+  border-block: 1px solid var(--line);
+  display: flex;
+  height: 64px;
+  overflow: hidden;
+}
+
+.strip-still {
+  color: var(--paper-dim);
+  margin-inline: auto;
+  padding-inline: var(--side);
+  text-align: center;
+}
+
+.strip-track,
+.strip-list {
+  display: flex;
+  flex: none;
+}
+
+.strip-list li {
+  align-items: center;
+  display: flex;
+}
+
+/* Two dots of the voice between one event and the next. */
+.strip-list li::after {
+  background: linear-gradient(
+    90deg,
+    var(--gold-700) 5px,
+    transparent 5px 12px,
+    var(--gold-700) 12px
+  );
+  content: '';
+  height: 5px;
+  margin-inline: var(--space-24);
+  width: 17px;
+}
+
+.strip-list a {
+  align-items: center;
+  color: var(--paper);
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  height: 60px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.strip-list a:hover {
+  color: var(--gold-300);
+}
+
+.strip-list a:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip-track {
+    animation: strip-run var(--strip-time, 60s) linear infinite;
+  }
+
+  .strip:hover .strip-track,
+  .strip:focus-within .strip-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    overflow-x: auto;
+  }
+
+  .strip-list[aria-hidden] {
+    display: none;
+  }
+}
+
+@keyframes strip-run {
+  to {
+    transform: translateX(var(--strip-way, 0));
+  }
+}

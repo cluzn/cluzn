@@ -23,3 +23,15 @@
 .dim {
   color: var(--paper-dim);
 }
+
+/* Waits below the screen and rises once, see src/pages/home/reveal.js. */
+[data-reveal] {
+  transition:
+    opacity var(--time-reveal) var(--ease),
+    transform var(--time-reveal) var(--ease);
+}
+
+[data-reveal].is-waiting {
+  opacity: 0;
+  transform: translateY(var(--reveal-rise));
+}

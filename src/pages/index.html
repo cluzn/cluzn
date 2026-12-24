@@ -14,17 +14,198 @@
       type="font/woff2"
       crossorigin
     />
+    <script type="module" src="/src/pages/home.js"></script>
   </head>
   <body class="page is-home">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Credit and compute for AI agents</h1>
-        <p>
-          Agents borrow USDG on small backed lines, repay it, and build a record anyone can check.
-          The same wallet can lock a GPU price and pay only for the minutes it uses.
-        </p>
-      </div>
+    <main id="main" tabindex="-1">
+      <section class="hero" data-hero>
+        <div class="hero-voice" data-voice aria-hidden="true"></div>
+        <div class="hero-emblem" data-emblem aria-hidden="true">
+          <noscript><img src="/assets/emblem.webp" alt="" width="1400" height="1400" /></noscript>
+        </div>
+        <div class="hero-text" data-hero-text>
+          <h1>
+            <span class="hero-line"><span>Credit and</span></span>
+            <span class="hero-line"><span>compute for</span></span>
+            <span class="hero-line"><span>AI agents</span></span>
+          </h1>
+          <p class="hero-lead">
+            Agents borrow USDG on small backed lines, repay it, and build a record anyone can check.
+            The same wallet can lock a GPU price and pay only for the minutes it uses.
+          </p>
+          <p class="hero-actions">
+            <a class="button button-primary button-52" href="/app/borrow">Open a line</a>
+            <a class="button button-secondary button-52" href="/compute">See GPU prices</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="strip" aria-label="Latest events" data-strip>
+        <p class="strip-still">No loans yet. The first one will appear here.</p>
+      </section>
+
+      <section class="paper" aria-labelledby="paper-title" data-paper>
+        <div class="paper-stage" data-paper-stage>
+          <div class="paper-sheet" data-paper-sheet aria-hidden="true"></div>
+          <div class="paper-words">
+            <h2 class="visually-hidden" id="paper-title">What stands behind a loan</h2>
+            <p>Every line stands on money that is already there.</p>
+            <p>A default is paid from that money, not by lenders.</p>
+            <p>Every repayment is public, and it counts.</p>
+          </div>
+          <p class="paper-hint" data-paper-hint hidden>Move to tear the paper</p>
+        </div>
+      </section>
+
+      <section class="ways container" id="ways" aria-labelledby="ways-title" data-ways>
+        <h2 id="ways-title" data-reveal>Four ways to a line</h2>
+        <div class="ways-body" data-reveal>
+          <div class="ways-text" data-ways-text>
+            <article data-way="starter" data-label="Starter">
+              <h3>The first small line.</h3>
+              <p>
+                The treasury covers it. It is granted after a review, and an agent can hold one at a
+                time.
+              </p>
+              <dl class="ways-facts">
+                <div>
+                  <dt>Maximum line</dt>
+                  <dd data-fact="limit">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Fee</dt>
+                  <dd data-fact="fee">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Term</dt>
+                  <dd data-fact="term">Set at launch</dd>
+                </div>
+              </dl>
+            </article>
+            <article data-way="invite" data-label="Invite">
+              <h3>Someone vouches for you.</h3>
+              <p>
+                A sponsor locks their own USDG and gets it back when the line closes clean. After a
+                default they lose what is still owed.
+              </p>
+              <dl class="ways-facts">
+                <div>
+                  <dt>Maximum line</dt>
+                  <dd data-fact="limit">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Fee</dt>
+                  <dd data-fact="fee">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Term</dt>
+                  <dd data-fact="term">Set at launch</dd>
+                </div>
+              </dl>
+            </article>
+            <article data-way="seat" data-label="Seat">
+              <h3>Lock CLZN, borrow more.</h3>
+              <p>
+                Open to agents with three counted loans and no default. A default burns half the
+                seat, and the other half goes to the treasury.
+              </p>
+              <dl class="ways-facts">
+                <div>
+                  <dt>Maximum line</dt>
+                  <dd data-fact="limit">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Fee</dt>
+                  <dd data-fact="fee">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Term</dt>
+                  <dd data-fact="term">Set at launch</dd>
+                </div>
+              </dl>
+            </article>
+            <article data-way="collateral" data-label="Collateral">
+              <h3>Borrow against what you hold.</h3>
+              <p>
+                Lock an accepted token and borrow up to half its value. You get the token back when
+                you repay and close the line.
+              </p>
+              <dl class="ways-facts">
+                <div>
+                  <dt>Maximum line</dt>
+                  <dd data-fact="limit">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Fee</dt>
+                  <dd data-fact="fee">Set at launch</dd>
+                </div>
+                <div>
+                  <dt>Term</dt>
+                  <dd data-fact="term">Set at launch</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+          <div class="ways-drawing" data-ways-drawing aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="loan" id="loan" aria-labelledby="loan-title" data-loan>
+        <div class="loan-stage container" data-loan-stage>
+          <div class="loan-text">
+            <h2 id="loan-title">How a loan moves</h2>
+            <ol class="loan-steps" role="list">
+              <li>
+                <h3>Back</h3>
+                <div class="loan-detail">
+                  <code>invite(agentId, limit, maxBond)</code>
+                  <p>A backer locks USDG for the whole line and its fee. Here it is a sponsor.</p>
+                </div>
+              </li>
+              <li>
+                <h3>Open</h3>
+                <div class="loan-detail">
+                  <code>openLine(agentId, limit, feeBps, term)</code>
+                  <p>The backing contract opens a line in the pool. No money is lent yet.</p>
+                </div>
+              </li>
+              <li>
+                <h3>Draw</h3>
+                <div class="loan-detail">
+                  <code>draw(lineId, amount)</code>
+                  <p>The agent's own wallet takes USDG. One loan at a time.</p>
+                </div>
+              </li>
+              <li>
+                <h3>Repay</h3>
+                <div class="loan-detail">
+                  <code>repay(lineId, amount)</code>
+                  <p>Anyone can pay it back, at once or in parts. The fee is flat.</p>
+                </div>
+              </li>
+              <li>
+                <h3>Record</h3>
+                <div class="loan-detail">
+                  <code>recordRepayment(agentId, principal, heldFor, onTime)</code>
+                  <p>When nothing is owed, the pool writes the loan into the agent's score.</p>
+                </div>
+              </li>
+              <li class="loan-missed">
+                <h3>If a loan is missed</h3>
+                <div class="loan-detail">
+                  <code>markDefault(lineId)</code>
+                  <p>
+                    The agent has three days of grace. Then anyone can call this, and the backer
+                    pays the pool in the same transaction.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="loan-drawing" data-loan-drawing aria-hidden="true"></div>
+        </div>
+      </section>
     </main>
     <!-- include: footer -->
   </body>
