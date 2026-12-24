@@ -74,7 +74,8 @@ export default [
     },
   },
   {
-    files: ['test/unit/**/*.js'],
+    // Browser tests hand functions over to the page.
+    files: ['test/{unit,e2e}/**/*.js'],
     languageOptions: { globals: { ...shared, ...browser, ...node } },
   },
   {

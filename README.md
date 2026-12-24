@@ -16,4 +16,10 @@ node test/contracts/compile.cjs
 node test/contracts/run.cjs
 ```
 
+The browser tests build the site and connect a wallet made for the test. They need `DATABASE_URL_OWNER` in `.env`, use a database of their own and take it away afterwards:
+
+```
+npm run test:e2e
+```
+
 The contracts have not been audited by a third party.
