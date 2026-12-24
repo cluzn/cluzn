@@ -40,6 +40,7 @@ export function setupPaper() {
           return tear;
         },
         showPicture,
+        { warm: true },
       );
       if (hint) hint.hidden = reduced.matches;
       slot.start();
@@ -49,7 +50,7 @@ export function setupPaper() {
     }
   }
   // Ready a little before it is seen, and gone when it is far away: a page may only hold a few of these.
-  new IntersectionObserver(
+  const near = new IntersectionObserver(
     ([entry]) => {
       if (entry.isIntersecting) {
         if (slot) slot.start();
@@ -57,7 +58,10 @@ export function setupPaper() {
       } else slot?.stop();
     },
     { rootMargin: '60% 0px' },
-  ).observe(section);
+  );
+  // It lies below the first screen. Whoever never scrolls does not have to load it.
+  if (window.scrollY > 0) near.observe(section);
+  else on(window, 'scroll', () => near.observe(section), { once: true, passive: true });
 
   on(sheet, 'pointermove', () => hint.classList.add('is-gone'), { once: true });
 

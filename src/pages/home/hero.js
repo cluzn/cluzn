@@ -47,11 +47,16 @@ export function setupHero() {
       let particles = particlesFor(window.innerWidth);
       const slot = engineSlot(
         emblemHost,
-        (canvas) => {
+        (canvas, rehearsal) => {
           const { x, y, scale } = place();
-          return createEmblem(canvas, { particles, center: [x, y], scale });
+          return createEmblem(canvas, {
+            particles: rehearsal ? 1 : particles,
+            center: [x, y],
+            scale,
+          });
         },
         showPicture,
+        { warm: true },
       );
       slot.start();
       onResize(() => {

@@ -11,7 +11,7 @@ const shared = readonly(`
 `);
 
 const browser = readonly(`
-  BroadcastChannel CustomEvent Element HTMLDialogElement KeyboardEvent MouseEvent getSelection HTMLElement HTMLCanvasElement Image IntersectionObserver
+  BroadcastChannel CustomEvent Element HTMLDialogElement WebGL2RenderingContext KeyboardEvent MouseEvent getComputedStyle getSelection HTMLElement HTMLCanvasElement Image IntersectionObserver
   MutationObserver Node ResizeObserver SVGElement cancelAnimationFrame document history localStorage
   location matchMedia navigator requestAnimationFrame sessionStorage window
 `);
