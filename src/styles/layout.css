@@ -1,0 +1,94 @@
+.container {
+  margin-inline: auto;
+  max-width: calc(var(--width-max) + 2 * var(--side));
+  padding-inline: var(--side);
+  width: 100%;
+}
+
+/* Children take the full width on phones. Set --span on a child for its columns from 768 px up. */
+.grid {
+  column-gap: var(--space-24);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  row-gap: var(--space-32);
+}
+
+.grid > * {
+  grid-column: span var(--columns);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .grid > * {
+    grid-column: span var(--span, var(--columns));
+  }
+}
+
+.section {
+  padding-block: calc(var(--space-section) / 2);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-24);
+  justify-items: start;
+}
+
+/* A plain frame that makes every page reachable. The designed header and footer replace it. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+}
+
+.site-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  padding-block: var(--space-12);
+}
+
+.site-brand {
+  align-items: center;
+  color: var(--paper);
+  display: inline-flex;
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  gap: var(--space-8);
+  letter-spacing: -0.02em;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-24);
+}
+
+.site-links a {
+  align-items: center;
+  color: var(--paper-dim);
+  display: inline-flex;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.site-links a:hover,
+.site-links a[aria-current='page'] {
+  color: var(--paper);
+}
+
+.site-links a[aria-current='page'] {
+  box-shadow: inset 0 -2px var(--gold-500);
+}

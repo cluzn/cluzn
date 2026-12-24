@@ -1,0 +1,27 @@
+/* Latin files only. The full package styles would list every script and every style. */
+@font-face {
+  font-display: swap;
+  font-family: 'Newsreader Variable';
+  font-style: normal;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2')
+    format('woff2-variations');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Inter Tight Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2')
+    format('woff2-variations');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-weight: 100 800;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2-variations');
+}

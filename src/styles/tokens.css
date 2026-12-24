@@ -1,0 +1,70 @@
+/* Every value from docs/DESIGN.md. Nothing else in the site should name a raw colour, size or time. */
+:root {
+  color-scheme: dark;
+
+  /* Colour */
+  --ink-950: #050b08;
+  --ink-900: #07140d;
+  --ink-800: #0c2016;
+  --ink-700: #143323;
+  --line: #1d4431;
+  --gold-300: #f6d068;
+  --gold-500: #f0be3c;
+  --gold-700: #c98a14;
+  --em-300: #5fe39b;
+  --em-500: #12a150;
+  --em-700: #0b6e37;
+  --paper: #f4f1e6;
+  --paper-dim: #c2cec5;
+  --paper-ink: #10231a;
+  --warn: #ff9a5a;
+  --bad: #ff6b57;
+
+  /* Type */
+  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-text: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --display-size: clamp(44px, 5.6vw, 88px);
+  --display-leading: 0.96;
+  --display-tracking: -0.035em;
+  --display-weight: 340;
+  --title-size: clamp(34px, 3.8vw, 58px);
+  --body-size: 17px;
+  --body-leading: 1.55;
+  --small-size: 14px;
+  --small-leading: 1.45;
+  --min-size: 13px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Space */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-72: 72px;
+  --space-112: 112px;
+  --space-168: 168px;
+  --space-section: clamp(96px, 13vw, 200px);
+
+  /* Layout */
+  --columns: 12;
+  --width-max: 1320px;
+  --side: clamp(20px, 5vw, 72px);
+
+  /* Shape */
+  --radius: 2px;
+  --cut: 12px;
+  --cut-corner: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --time-control: 180ms;
+  --time-panel: 550ms;
+  --time-reveal: 900ms;
+  --reveal-rise: 24px;
+}
