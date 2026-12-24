@@ -36,7 +36,7 @@ float field(vec2 p) {
 vec3 paper(vec2 p, float px) {
   p += uPointer * 0.006;
   float t = uTime * 0.02;
-  vec3 base = mix(vec3(0.0022, 0.0150, 0.0088), vec3(0.0052, 0.0360, 0.0205), 0.5 + 0.5 * fbm(p * 0.9 + t));
+  vec3 base = mix(vec3(0.0070, 0.0440, 0.0250), vec3(0.0140, 0.0860, 0.0480), 0.5 + 0.5 * fbm(p * 0.9 + t));
   float a = p.y * 46.0 + sin(p.x * 5.0 + t * 3.0) * 5.0 + sin(p.x * 2.1 - t * 2.0) * 7.0;
   float b = p.y * 46.0 + sin(p.x * 5.0 + 2.3 + t * 2.0) * 5.0 + sin(p.x * 2.1 + 1.4 + t) * 7.0;
   float w = 0.13 + px * 24.0;
@@ -45,7 +45,7 @@ vec3 paper(vec2 p, float px) {
   float rose = r * 60.0 + sin(ang * 12.0) * 2.4 * smoothstep(0.1, 0.5, r);
   float lr = smoothstep(w, 0.0, abs(fract(rose) - 0.5)) * smoothstep(0.62, 0.30, r);
   float fade = smoothstep(0.0, 0.5, fbm(p * 1.3 + 9.0) + 0.45);
-  base += vec3(0.010, 0.070, 0.038) * (la + lb) * 0.62 * fade;
+  base += vec3(0.022, 0.120, 0.066) * (la + lb) * 0.62 * fade;
   base += vec3(0.40, 0.26, 0.05) * lr * 0.30;
   return base * (0.985 + 0.03 * hash(p * 900.0));
 }

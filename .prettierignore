@@ -2,6 +2,12 @@
 contracts/
 abi/
 src/engine/
+src/scenes/stage.js
+src/scenes/bot.js
+src/scenes/agents.js
+src/scenes/network.js
+src/scenes/mind.js
+scripts/bake-brain.mjs
 test/contracts/
 hardhat.config.cjs
 prompts/
