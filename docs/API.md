@@ -1,6 +1,6 @@
-# Public API
+# API
 
-Everything here can be read without signing in.
+The public routes can be read without signing in. [Sign-in](#sign-in) is at the end.
 
 - Amounts are strings of base units: USDG has 6 decimals, CLZN has 18. Block numbers and ids are strings too.
 - Times are ISO 8601 in UTC.
@@ -98,3 +98,24 @@ Only contracts that have an address.
 ```
 { deployed, chain: { id, name }, contracts: [{ name, address, explorer }] }
 ```
+
+## Sign-in
+
+Never cached. Requests that change something must come from our own pages. How it works is in `SECURITY.md`.
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST /api/auth/nonce` | `{ address }` | `{ nonce, issuedAt, expirationTime }` |
+| `POST /api/auth/verify` | `{ message, signature }` | `{ address, expiresAt }` and the session cookie |
+| `GET /api/auth/me` | | `{ address, expiresAt }`, both `null` when nobody is signed in |
+| `POST /api/auth/logout` | | `{ address: null }`. Also fine without a session |
+| `POST /api/auth/logout-all` | | `{ address: null }`. Ends the sessions of this wallet on all devices |
+
+| Error | Status | When |
+| --- | --- | --- |
+| `bad_message` | 400 | It is not a sign-in message |
+| `sign_in_refused` | 401 | Another site, network, time or wording |
+| `nonce_used` | 401 | Used before, too old, or for another wallet |
+| `wrong_signature` | 401 | Signed by somebody else |
+| `not_signed_in` | 401 | The route needs a session |
+| `chain_unavailable` | 503 | The signature of a contract wallet could not be checked |

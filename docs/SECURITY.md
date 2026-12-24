@@ -21,7 +21,27 @@ These other hosts are allowed, and nothing else:
 
 Left out on purpose: `pulse.walletconnect.org` (analytics), `secure.walletconnect.org` (email login), `fonts.reown.com` (we have our own fonts), `echo.walletconnect.com` (push messages) and the Coinbase hosts. Those features are off.
 
-The list was made from the installed packages and the Reown documentation. It has to be tried with real wallets when the wallet connection is built.
+The built site was opened with these headers: the wallet window, its list and pictures, the relay and the code for phones all work, and nothing that is needed gets blocked. AppKit still tries to send some statistics to `pulse.walletconnect.org` although they are turned off. The headers stop that, and the browser writes it to the console. A finished connection with a real phone wallet has not been tried yet.
+
+The settings in the Reown dashboard win over the ones in the code. `src/wallet/appkit.js` turns email, social login, swaps and on-ramp off a second time after loading, so that a click in the dashboard cannot bring them back.
+
+## Sign-in
+
+Signing in proves that somebody controls a wallet (EIP-4361). It sends no transaction. Reading and on-chain actions never need it.
+
+1. `POST /api/auth/nonce` stores 128 random bits for five minutes, bound to one address.
+2. The browser writes the message with the times of the server, and the wallet signs it.
+3. `POST /api/auth/verify` checks domain, address of the page, chain, times and wording. The message is written again from its parts and has to be the same text, so nothing can hide in it. Domain and address are compared with the `Origin` of the request, which already has to be one of ours.
+4. The nonce is checked and used up in one statement, before the signature is looked at. Every nonce gets one attempt.
+5. The signature is checked here for wallets that are a key, and on the chain for wallets that are contracts (EIP-1271, ERC-6492). When the chain does not answer, that is 503, not a wrong signature.
+
+The session is a random token of 256 bits in the cookie `__Host-cluzn` (HttpOnly, Secure, SameSite=Lax, seven days). The database has only its SHA-256. Over http on this computer the cookie is called `cluzn-local`, because browsers refuse the other one there. Signing in again ends the session before it.
+
+The session of an account ends as soon as the wallet changes to another account or disconnects, in every open tab. If the server cannot be reached then, the browser remembers it and ends the session on the next page. The browser keeps no secret in its storage: only that there was a connection, whose session it is, and which transactions still wait.
+
+## Transactions
+
+Everything goes through `src/wallet/tx.js`. It checks account and network, simulates the call, and only then asks the wallet. Token permissions are for the exact amount and never endless. What was sent is written down, so the same transaction is not sent again after a double click or a reload.
 
 ## The API
 
@@ -30,6 +50,8 @@ Every route is added through `server/guard.js`, in this order:
 1. **Origin.** A request that changes something must carry the `Origin` of our own site. This comes on top of SameSite cookies.
 2. **Rate limit.** Counted in Postgres with one atomic statement, so all server instances share one count. Above the limit the answer is 429 with `Retry-After`.
 3. **Input.** Path, query and body are checked with zod. Unknown fields are refused. A body may have 64 KB.
+
+4. **Session.** Only on routes that need one. No session is 401 with `not_signed_in`. Afterwards the limit is also counted per user.
 
 | Limit | Window | Per connection | Per user |
 | --- | --- | --- | --- |
