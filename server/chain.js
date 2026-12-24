@@ -1,10 +1,15 @@
 // Reads the chain for the API. The addresses come from src/config/addresses.js and nowhere else.
-import { createPublicClient, fallback, http } from 'viem';
+import { createPublicClient, fallback, http, verifyMessage } from 'viem';
 import lens from '../abi/CluznLens.json' with { type: 'json' };
 import { findAddress } from '../src/config/addresses.js';
 import { HttpError } from './errors.js';
 
 const TIMEOUT = 4_000;
+
+const unavailable = () =>
+  new HttpError(503, 'chain_unavailable', 'The chain did not answer. Try again soon.', {
+    'retry-after': '5',
+  });
 
 /** @param {{ chain: import('viem').Chain, urls: string[] }} options urls: the first one that answers is used */
 export function createChainReader({ chain, urls }) {
@@ -19,6 +24,25 @@ export function createChainReader({ chain, urls }) {
     async head() {
       const { number, timestamp } = await client.getBlock();
       return { block: number, time: new Date(Number(timestamp) * 1000) };
+    },
+
+    /**
+     * Most wallets are a key, which can be checked right here. Wallets that are contracts have to be
+     * asked on the chain (EIP-1271), also before they are deployed (ERC-6492).
+     *
+     * @param {{ address: `0x${string}`, message: string, signature: `0x${string}` }} signed
+     */
+    async isSignedBy(signed) {
+      // It throws when the signature has the wrong shape for a key, as those of contracts do.
+      if (await verifyMessage(signed).catch(() => false)) return true;
+      try {
+        // viem calls a chain that does not answer a wrong signature. This question fails loudly instead.
+        await client.getCode({ address: signed.address });
+        return await client.verifyMessage(signed);
+      } catch (error) {
+        console.warn(`A signature could not be checked: ${/** @type {Error} */ (error).name}`);
+        throw unavailable();
+      }
     },
 
     /** The numbers of the pool, all from the same block. Null before the contracts are deployed. */
@@ -37,9 +61,7 @@ export function createChainReader({ chain, urls }) {
       } catch (error) {
         // viem writes the address of the RPC into its messages, and that contains our key.
         console.warn(`The pool could not be read: ${/** @type {Error} */ (error).name}`);
-        throw new HttpError(503, 'chain_unavailable', 'The chain did not answer. Try again soon.', {
-          'retry-after': '5',
-        });
+        throw unavailable();
       }
     },
   };

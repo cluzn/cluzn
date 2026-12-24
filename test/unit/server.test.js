@@ -21,7 +21,7 @@ function start({ sql = vi.fn(async () => [{ count: 1, wait: 60 }]), ipSecret = '
     services: {
       db: { sql, tx: vi.fn() },
       chain: selectChain('testnet'),
-      reader: { head: vi.fn(), pool: vi.fn() },
+      reader: { head: vi.fn(), pool: vi.fn(), isSignedBy: vi.fn() },
       deployed: false,
     },
     origins: [SITE],

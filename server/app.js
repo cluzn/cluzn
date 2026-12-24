@@ -39,6 +39,7 @@ function appFromEnvironment(source) {
     // limits would not hold.
     ipSecret:
       values.SESSION_SECRET ?? (source.VERCEL ? undefined : randomBytes(32).toString('hex')),
+    secure: Boolean(source.VERCEL) || !values.VITE_SITE_URL?.startsWith('http://'),
   });
 }
 

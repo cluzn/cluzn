@@ -25,12 +25,13 @@ export function createLimiter({ sql, random = Math.random, clock = Date.now }) {
   let restUntil = 0;
   /**
    * @param {keyof typeof LIMITS} kind
-   * @param {{ ipHash: string, userId?: string | null }} visitor
+   * @param {{ ipHash?: string, userId?: string }} visitor
    */
   return async function limit(kind, { ipHash, userId }) {
     const { seconds, perIp, perUser, open } = LIMITS[kind];
     if (open && clock() < restUntil) return;
-    const asked = [{ bucket: `${kind}:ip:${ipHash}`, most: perIp }];
+    const asked = [];
+    if (ipHash) asked.push({ bucket: `${kind}:ip:${ipHash}`, most: perIp });
     if (userId) asked.push({ bucket: `${kind}:user:${userId}`, most: perUser });
     try {
       await Promise.all(

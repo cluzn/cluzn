@@ -1,8 +1,10 @@
 // What happens around every route: where the request comes from, how often, and what is in it. A route
 // says what it needs and cannot forget a check.
 import { z } from 'zod';
+import { sha256 } from './auth/cookie.js';
 import { hashIp } from './client-ip.js';
 import { HttpError } from './errors.js';
+import { findSession } from './repo/auth.js';
 import { json } from './router.js';
 import { check, readQuery } from './validate.js';
 
@@ -11,13 +13,17 @@ import { check, readQuery } from './validate.js';
  * @property {keyof typeof import('./limits.js').LIMITS | null} limit null only for a route that does no work
  * @property {{ fresh: number, stale: number }} [cache] seconds in which Vercel answers by itself, and in
  *   which it may still send the old answer while it fetches a new one
+ * @property {'required' | 'optional'} [session] who is signed in. Never together with a cache.
  * @property {import('zod').ZodType} [params]
  * @property {import('zod').ZodType} [query]
  * @property {import('zod').ZodType} [body]
  */
+/** @typedef {{ userId: string, wallet: string, expiresAt: Date }} Session */
 /**
  * @typedef {object} Visit
  * @property {Request} request
+ * @property {string} origin the page a changing request came from, always one of our own
+ * @property {Session | null} session
  * @property {string} requestId
  * @property {any} params
  * @property {any} query
@@ -33,9 +39,18 @@ const NOTHING = z.strictObject({});
  * @param {string[]} options.origins the addresses of our own pages
  * @param {string} [options.ipSecret]
  * @param {ReturnType<typeof import('./limits.js').createLimiter>} options.limit
+ * @param {import('./db.js').Sql} options.sql
+ * @param {ReturnType<typeof import('./auth/cookie.js').sessionCookie>} options.cookie
  */
-export function createGuard({ router, origins, ipSecret, limit }) {
+export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
   const own = new Set(origins);
+
+  /** @param {Request} request @returns {Promise<Session | null>} */
+  const readSession = async (request) => {
+    const token = cookie.read(request);
+    const row = token && (await findSession(sql, sha256(token)));
+    return row ? { userId: row.user_id, wallet: row.wallet, expiresAt: row.expires_at } : null;
+  };
 
   /**
    * @param {'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'} method
@@ -44,12 +59,16 @@ export function createGuard({ router, origins, ipSecret, limit }) {
    * @param {(visit: Visit) => unknown} handler
    */
   return function route(method, pattern, rules, handler) {
+    if (rules.cache && rules.session) {
+      throw new Error(`${pattern}: an answer for one person must never be in a shared cache`);
+    }
     router.route(
       method,
       pattern,
       async ({ request, url, params, requestId, ip, json: readBody }) => {
         // Browsers send the origin with everything that changes something. SameSite cookies are the other half.
-        if (!SAFE.has(request.method) && !own.has(request.headers.get('origin') ?? '')) {
+        const origin = request.headers.get('origin') ?? '';
+        if (!SAFE.has(request.method) && !own.has(origin)) {
           throw new HttpError(403, 'wrong_origin', 'This can only be done from our own site.');
         }
         if (rules.limit) {
@@ -58,8 +77,15 @@ export function createGuard({ router, origins, ipSecret, limit }) {
           }
           await limit(rules.limit, { ipHash: hashIp(ipSecret, ip) });
         }
+        const session = rules.session ? await readSession(request) : null;
+        if (rules.session === 'required' && !session) {
+          throw new HttpError(401, 'not_signed_in', 'Sign in with your wallet first.');
+        }
+        if (rules.limit && session) await limit(rules.limit, { userId: session.userId });
         const visit = {
           request,
+          origin,
+          session,
           requestId,
           params: rules.params ? check(rules.params, params, 'path') : {},
           query: check(rules.query ?? NOTHING, readQuery(url.searchParams), 'query'),

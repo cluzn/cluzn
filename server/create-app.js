@@ -1,8 +1,10 @@
 // Puts the API together from its parts. Reads no settings, so that tests can bring their own parts.
+import { sessionCookie } from './auth/cookie.js';
 import { createGuard } from './guard.js';
 import { API_HEADERS } from './headers.js';
 import { createLimiter } from './limits.js';
 import { createRouter } from './router.js';
+import { addAuthRoutes } from './routes/auth.js';
 import { health } from './routes/health.js';
 import { addPublicRoutes } from './routes/public/index.js';
 
@@ -12,7 +14,7 @@ import { addPublicRoutes } from './routes/public/index.js';
  * @typedef {object} Services
  * @property {import('./db.js').Db} db
  * @property {import('viem').Chain} chain
- * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool'>} reader
+ * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'isSignedBy'>} reader
  * @property {boolean} deployed
  */
 
@@ -21,14 +23,18 @@ import { addPublicRoutes } from './routes/public/index.js';
  * @param {Services} options.services
  * @param {string[]} options.origins
  * @param {string} [options.ipSecret] without it, routes with a limit do not answer
+ * @param {boolean} [options.secure] false only for http on this computer, where browsers refuse such cookies
  * @param {Parameters<typeof createRouter>[0]} [options.router]
  */
-export function createApp({ services, origins, ipSecret, router: options }) {
+export function createApp({ services, origins, ipSecret, secure = true, router: options }) {
   const router = createRouter({ ...options, headers: API_HEADERS });
-  const limit = createLimiter({ sql: services.db.sql });
-  const route = createGuard({ router, origins, ipSecret, limit });
+  const { sql } = services.db;
+  const cookie = sessionCookie(secure);
+  const limit = createLimiter({ sql });
+  const route = createGuard({ router, origins, ipSecret, limit, sql, cookie });
   // No limit, because it does nothing that costs anything, and it must answer without a database.
   route('GET', '/api/health', { limit: null }, health(services.chain));
   addPublicRoutes(route, services);
+  addAuthRoutes(route, services, cookie);
   return { handle: router.handle, route };
 }

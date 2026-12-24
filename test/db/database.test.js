@@ -181,7 +181,11 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
         services: {
           db,
           chain,
-          reader: { head: async () => ({ block: 7n, time: new Date(0) }), pool: async () => null },
+          reader: {
+            head: async () => ({ block: 7n, time: new Date(0) }),
+            pool: async () => null,
+            isSignedBy: vi.fn(),
+          },
           deployed: false,
         },
         origins: ['http://localhost:5173'],
