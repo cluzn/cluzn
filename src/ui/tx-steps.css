@@ -50,13 +50,13 @@
 .tx-step[data-state='confirmed'] .tx-step-mark {
   background: var(--em-500);
   border-color: var(--em-500);
-  color: var(--ink-950);
+  color: var(--gold-ink);
 }
 
 .tx-step[data-state='failed'] .tx-step-mark {
   background: var(--bad);
   border-color: var(--bad);
-  color: var(--ink-950);
+  color: var(--gold-ink);
 }
 
 .tx-step-body {

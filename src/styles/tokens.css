@@ -3,22 +3,29 @@
   color-scheme: dark;
 
   /* Colour */
-  --ink-950: #050b08;
-  --ink-900: #07140d;
-  --ink-800: #0c2016;
-  --ink-700: #143323;
-  --line: #1d4431;
+  --ink-950: #0d2f20;
+  --ink-900: #113a28;
+  --ink-800: #174a34;
+  --ink-700: #1f5e43;
+  --line: #2f7a59;
   --gold-300: #f6d068;
   --gold-500: #f0be3c;
   --gold-700: #c98a14;
-  --em-300: #5fe39b;
+  --em-300: #7df5b4;
   --em-500: #12a150;
   --em-700: #0b6e37;
   --paper: #f4f1e6;
-  --paper-dim: #c2cec5;
+  --paper-dim: #d3dfd6;
   --paper-ink: #10231a;
-  --warn: #ff9a5a;
-  --bad: #ff6b57;
+  --warn: #ffb07a;
+  --bad: #ff9d8e;
+  /* Text on gold, and on other light fills. */
+  --gold-ink: #0a2418;
+
+  /* What the page paints behind the three scenes. Each ends in the colour of the page. */
+  --behind-agents: radial-gradient(80% 70% at 68% 52%, #21704d, #144a33 55%, var(--ink-950));
+  --behind-network: radial-gradient(60% 60% at 50% 55%, #1d6646, var(--ink-950));
+  --behind-mind: radial-gradient(60% 60% at 68% 40%, #1f6b49, var(--ink-950));
 
   /* Type */
   --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;

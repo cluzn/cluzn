@@ -98,7 +98,7 @@
 /* Folded gold: a lit upper edge, a shaded lower edge and the fold along the cut corner. */
 .button-primary,
 .button-primary:hover {
-  color: var(--ink-950);
+  color: var(--gold-ink);
 }
 
 .button-primary::before {
@@ -151,7 +151,7 @@
 }
 
 .button-danger:hover {
-  color: var(--ink-950);
+  color: var(--gold-ink);
 }
 
 .button-danger:hover::before {

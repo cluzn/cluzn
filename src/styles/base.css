@@ -67,7 +67,7 @@ a:hover {
 
 ::selection {
   background: var(--gold-500);
-  color: var(--ink-950);
+  color: var(--gold-ink);
 }
 
 :focus-visible {
@@ -82,7 +82,7 @@ main:focus-visible {
 
 .skip-link {
   background: var(--gold-500);
-  color: var(--ink-950);
+  color: var(--gold-ink);
   font-weight: var(--weight-semibold);
   left: var(--side);
   padding: var(--space-12) var(--space-16);
@@ -93,7 +93,7 @@ main:focus-visible {
 }
 
 .skip-link:focus {
-  color: var(--ink-950);
+  color: var(--gold-ink);
   transform: none;
 }
 
