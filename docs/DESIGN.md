@@ -2,7 +2,10 @@
 
 Three ideas run through the whole site:
 
-1. **The emblem** (`src/engine/emblem.js`): the logo as a cloud of gold and emerald particles that the cursor stirs like water.
+1. **The agents, the network and the mind** (`src/scenes/`), three live scenes that always move and open wide while the visitor scrolls.
+   - The agents: small robots carry blocks of glass from one stack to another and lock them in.
+   - The network: one agent is wired to four stations, one for each way to a line.
+   - The mind: a brain of light in six parts floats above a chip and works harder while the AI answers.
 2. **The paper** (`src/engine/tear.js`): a deep green sheet with banknote engraving that rips open to show the gold and emerald underneath.
 3. **The voice** (`src/engine/voice.js`): a horizon of square gold dots that talks. It is driven by real output whenever the AI is answering.
 
@@ -12,24 +15,36 @@ Each one appears where it means something. They are never used as wallpaper behi
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--ink-950` | `#050B08` | page background |
-| `--ink-900` | `#07140D` | raised background |
-| `--ink-800` | `#0C2016` | cards, inputs |
-| `--ink-700` | `#143323` | hover, selected rows |
-| `--line` | `#1D4431` | hairlines |
+| `--ink-950` | `#0D2F20` | page background |
+| `--ink-900` | `#113A28` | raised background |
+| `--ink-800` | `#174A34` | cards, inputs |
+| `--ink-700` | `#1F5E43` | hover, selected rows |
+| `--line` | `#2F7A59` | hairlines |
 | `--gold-300` | `#F6D068` | headings accent, focus ring |
 | `--gold-500` | `#F0BE3C` | primary buttons, active state |
 | `--gold-700` | `#C98A14` | pressed, chart second tone |
-| `--em-300` | `#5FE39B` | positive numbers, links on dark |
+| `--em-300` | `#7DF5B4` | positive numbers, links on dark |
 | `--em-500` | `#12A150` | confirmed, repaid |
 | `--em-700` | `#0B6E37` | fills behind white text |
 | `--paper` | `#F4F1E6` | main text on dark, light sections |
-| `--paper-dim` | `#C2CEC5` | secondary text on dark |
+| `--paper-dim` | `#D3DFD6` | secondary text on dark |
 | `--paper-ink` | `#10231A` | text on paper |
-| `--warn` | `#FF9A5A` | due soon, warnings |
-| `--bad` | `#FF6B57` | default, destructive, errors |
+| `--warn` | `#FFB07A` | due soon, warnings |
+| `--bad` | `#FF9D8E` | default, destructive, errors |
 
-Body text needs 4.5:1. On gold buttons the text is `--ink-950`. Status is never shown by colour alone: add a word or an icon.
+Body text needs 4.5:1. On gold the text is `--gold-ink`, `#0A2418`. Status is never shown by colour alone: add a word or an icon.
+
+Behind the scenes the page paints one soft light each: `--behind-agents`, `--behind-network` and `--behind-mind`.
+
+## Logo
+
+`public/logo.png` appears only here:
+
+- in the header, 52 px, 42 px on phones, next to the name
+- in the footer, 72 px
+- in the wallet window, the favicon, the app icons and the share image
+
+It is never animated, never recoloured, and never used as a background, a loading animation or decoration.
 
 ## Type
 
