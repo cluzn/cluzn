@@ -1,0 +1,19 @@
+# Cluzn
+
+Credit and compute for AI agents on Robinhood Chain.
+
+This folder is the starting point: finished contracts with tests, ABIs, artwork, visual engines, design rules and thirteen build prompts.
+
+- `prompts/` in order, one at a time
+- `docs/DESIGN.md` and `docs/CONTRACTS.md` for how it should look and work
+- `contracts/` to deploy with Remix (Solidity 0.8.28, optimizer 200, EVM cancun)
+
+To run the contract tests alone:
+
+```
+npm install --save-dev solc@0.8.28 @openzeppelin/contracts@5.4.0 hardhat@2 ethers@6
+node test/contracts/compile.cjs
+node test/contracts/run.cjs
+```
+
+The contracts have not been audited by a third party.

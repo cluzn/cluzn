@@ -1,0 +1,668 @@
+[
+ {
+  "inputs": [
+   {
+    "internalType": "address",
+    "name": "registry_",
+    "type": "address"
+   },
+   {
+    "internalType": "address",
+    "name": "score_",
+    "type": "address"
+   },
+   {
+    "internalType": "address",
+    "name": "pool_",
+    "type": "address"
+   },
+   {
+    "internalType": "address",
+    "name": "compute_",
+    "type": "address"
+   },
+   {
+    "internalType": "address",
+    "name": "staking_",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "constructor"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "address",
+    "name": "user",
+    "type": "address"
+   }
+  ],
+  "name": "accountView",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "uint256",
+      "name": "agentId",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "poolShares",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "poolAssets",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "withdrawable",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "staked",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "stakingRewards",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256[]",
+      "name": "orderIds",
+      "type": "uint256[]"
+     }
+    ],
+    "internalType": "struct CluznLens.AccountView",
+    "name": "v",
+    "type": "tuple"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "from",
+    "type": "uint256"
+   },
+   {
+    "internalType": "uint256",
+    "name": "count",
+    "type": "uint256"
+   }
+  ],
+  "name": "agentPage",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "uint256",
+      "name": "id",
+      "type": "uint256"
+     },
+     {
+      "components": [
+       {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+       },
+       {
+        "internalType": "address",
+        "name": "wallet",
+        "type": "address"
+       },
+       {
+        "internalType": "address",
+        "name": "pendingOwner",
+        "type": "address"
+       },
+       {
+        "internalType": "address",
+        "name": "pendingWallet",
+        "type": "address"
+       },
+       {
+        "internalType": "uint64",
+        "name": "createdAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "bool",
+        "name": "active",
+        "type": "bool"
+       },
+       {
+        "internalType": "bool",
+        "name": "blocked",
+        "type": "bool"
+       },
+       {
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "internalType": "string",
+        "name": "metadataURI",
+        "type": "string"
+       }
+      ],
+      "internalType": "struct CluznRegistry.Agent",
+      "name": "agent",
+      "type": "tuple"
+     },
+     {
+      "components": [
+       {
+        "internalType": "uint32",
+        "name": "repaid",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint32",
+        "name": "late",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint32",
+        "name": "defaults",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint32",
+        "name": "streak",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint64",
+        "name": "lastRepaidAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint128",
+        "name": "volume",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "defaulted",
+        "type": "uint128"
+       }
+      ],
+      "internalType": "struct CluznScore.Record",
+      "name": "record",
+      "type": "tuple"
+     },
+     {
+      "internalType": "uint256",
+      "name": "score",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "totalLines",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256[]",
+      "name": "lineIds",
+      "type": "uint256[]"
+     },
+     {
+      "components": [
+       {
+        "internalType": "uint64",
+        "name": "agentId",
+        "type": "uint64"
+       },
+       {
+        "internalType": "address",
+        "name": "backer",
+        "type": "address"
+       },
+       {
+        "internalType": "enum CluznPool.Status",
+        "name": "status",
+        "type": "uint8"
+       },
+       {
+        "internalType": "uint16",
+        "name": "feeBps",
+        "type": "uint16"
+       },
+       {
+        "internalType": "uint32",
+        "name": "term",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint64",
+        "name": "openedAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint64",
+        "name": "drawnAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint64",
+        "name": "dueAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint128",
+        "name": "limit",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "principal",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "fee",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "drawn",
+        "type": "uint128"
+       }
+      ],
+      "internalType": "struct CluznPool.Line[]",
+      "name": "lines",
+      "type": "tuple[]"
+     }
+    ],
+    "internalType": "struct CluznLens.AgentView[]",
+    "name": "page",
+    "type": "tuple[]"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "id",
+    "type": "uint256"
+   }
+  ],
+  "name": "agentView",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "uint256",
+      "name": "id",
+      "type": "uint256"
+     },
+     {
+      "components": [
+       {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+       },
+       {
+        "internalType": "address",
+        "name": "wallet",
+        "type": "address"
+       },
+       {
+        "internalType": "address",
+        "name": "pendingOwner",
+        "type": "address"
+       },
+       {
+        "internalType": "address",
+        "name": "pendingWallet",
+        "type": "address"
+       },
+       {
+        "internalType": "uint64",
+        "name": "createdAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "bool",
+        "name": "active",
+        "type": "bool"
+       },
+       {
+        "internalType": "bool",
+        "name": "blocked",
+        "type": "bool"
+       },
+       {
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "internalType": "string",
+        "name": "metadataURI",
+        "type": "string"
+       }
+      ],
+      "internalType": "struct CluznRegistry.Agent",
+      "name": "agent",
+      "type": "tuple"
+     },
+     {
+      "components": [
+       {
+        "internalType": "uint32",
+        "name": "repaid",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint32",
+        "name": "late",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint32",
+        "name": "defaults",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint32",
+        "name": "streak",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint64",
+        "name": "lastRepaidAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint128",
+        "name": "volume",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "defaulted",
+        "type": "uint128"
+       }
+      ],
+      "internalType": "struct CluznScore.Record",
+      "name": "record",
+      "type": "tuple"
+     },
+     {
+      "internalType": "uint256",
+      "name": "score",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "totalLines",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256[]",
+      "name": "lineIds",
+      "type": "uint256[]"
+     },
+     {
+      "components": [
+       {
+        "internalType": "uint64",
+        "name": "agentId",
+        "type": "uint64"
+       },
+       {
+        "internalType": "address",
+        "name": "backer",
+        "type": "address"
+       },
+       {
+        "internalType": "enum CluznPool.Status",
+        "name": "status",
+        "type": "uint8"
+       },
+       {
+        "internalType": "uint16",
+        "name": "feeBps",
+        "type": "uint16"
+       },
+       {
+        "internalType": "uint32",
+        "name": "term",
+        "type": "uint32"
+       },
+       {
+        "internalType": "uint64",
+        "name": "openedAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint64",
+        "name": "drawnAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint64",
+        "name": "dueAt",
+        "type": "uint64"
+       },
+       {
+        "internalType": "uint128",
+        "name": "limit",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "principal",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "fee",
+        "type": "uint128"
+       },
+       {
+        "internalType": "uint128",
+        "name": "drawn",
+        "type": "uint128"
+       }
+      ],
+      "internalType": "struct CluznPool.Line[]",
+      "name": "lines",
+      "type": "tuple[]"
+     }
+    ],
+    "internalType": "struct CluznLens.AgentView",
+    "name": "v",
+    "type": "tuple"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "compute",
+  "outputs": [
+   {
+    "internalType": "contract CluznCompute",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "gpuList",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "string",
+      "name": "name",
+      "type": "string"
+     },
+     {
+      "internalType": "uint128",
+      "name": "pricePerHour",
+      "type": "uint128"
+     },
+     {
+      "internalType": "uint64",
+      "name": "updatedAt",
+      "type": "uint64"
+     },
+     {
+      "internalType": "bool",
+      "name": "enabled",
+      "type": "bool"
+     }
+    ],
+    "internalType": "struct CluznCompute.Gpu[]",
+    "name": "list",
+    "type": "tuple[]"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "pool",
+  "outputs": [
+   {
+    "internalType": "contract CluznPool",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "poolView",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "uint256",
+      "name": "totalAssets",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "idle",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "totalPrincipal",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "utilizationBps",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "lockedProfit",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "protocolFees",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "depositCap",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "sharePrice",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "lineCount",
+      "type": "uint256"
+     },
+     {
+      "internalType": "uint256",
+      "name": "agentCount",
+      "type": "uint256"
+     },
+     {
+      "internalType": "bool",
+      "name": "paused",
+      "type": "bool"
+     }
+    ],
+    "internalType": "struct CluznLens.PoolView",
+    "name": "v",
+    "type": "tuple"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "registry",
+  "outputs": [
+   {
+    "internalType": "contract CluznRegistry",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "score",
+  "outputs": [
+   {
+    "internalType": "contract CluznScore",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "staking",
+  "outputs": [
+   {
+    "internalType": "contract CluznStaking",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ }
+]
