@@ -23,3 +23,12 @@ npm run test:e2e
 ```
 
 The contracts have not been audited by a third party.
+
+## Check the deployed contracts
+
+```
+npm run check:contracts
+```
+
+It reads the chain that `VITE_CHAIN` names and compares every link, role, admin and limit with
+`src/config/deployment.js`. It never sends a transaction. For each failure it prints the call to make.

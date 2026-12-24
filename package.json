@@ -21,7 +21,8 @@
     "test:contracts": "node test/contracts/compile.cjs && node test/contracts/run.cjs",
     "db:migrate": "node db/migrate.js",
     "worker": "node worker/index.js",
-    "check:env": "node scripts/check-env.js"
+    "check:env": "node scripts/check-env.js",
+    "check:contracts": "node scripts/check-contracts.js"
   },
   "dependencies": {
     "@fontsource-variable/inter-tight": "^5.3.1",
