@@ -1,0 +1,19 @@
+# Finished files that must stay exactly as delivered.
+contracts/
+abi/
+src/engine/
+test/contracts/
+hardhat.config.cjs
+prompts/
+docs/
+public/
+CLAUDE.md
+README.md
+
+# Generated.
+dist/
+cache/
+artifacts/
+playwright-report/
+test-results/
+package-lock.json
