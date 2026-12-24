@@ -1,5 +1,6 @@
 import './ask.css';
 import { h } from '../lib/dom.js';
+import { takeQuestion } from '../lib/question.js';
 import { button } from '../ui/button.js';
 import { field } from '../ui/field.js';
 import { notice } from '../ui/notice.js';
@@ -9,6 +10,7 @@ const question = field({
   label: 'Your question',
   hint: 'Do not write private keys or passwords here.',
   rows: 3,
+  value: takeQuestion(),
   attributes: { maxlength: 2000 },
 });
 // Pressing one only writes it into the field, so that it can be changed before it is sent.
