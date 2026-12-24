@@ -2,7 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { amountField } from '../../src/ui/amount-field.js';
 import { button } from '../../src/ui/button.js';
+import { checkbox } from '../../src/ui/checkbox.js';
 import { segmented } from '../../src/ui/segmented.js';
+import { select } from '../../src/ui/select.js';
 import { tabs } from '../../src/ui/tabs.js';
 
 afterEach(() => document.body.replaceChildren());
@@ -198,5 +200,40 @@ describe('button', () => {
     update({ busy: null });
     element.click();
     expect(onClick).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('checkbox', () => {
+  it('reports what was chosen, and can be pressed on its text', () => {
+    const onChange = vi.fn();
+    const { element, input, update } = checkbox({ label: 'I have read this', onChange });
+    document.body.append(element);
+    element.click();
+    expect(onChange).toHaveBeenLastCalledWith(true);
+    update({ label: 'Something else' });
+    expect(input.checked).toBe(true);
+    update({ checked: false });
+    expect(input.checked).toBe(false);
+  });
+});
+
+describe('select', () => {
+  const options = [
+    { value: '1', label: 'Atlas' },
+    { value: '2', label: 'Borealis' },
+  ];
+  it('has a label, keeps its choice, and replaces options only when they differ', () => {
+    const onChange = vi.fn();
+    const { element, input, update } = select({ label: 'Agent', value: '2', options, onChange });
+    expect(element.querySelector('label')?.htmlFor).toBe(input.id);
+    expect(input.value).toBe('2');
+    const [first] = input.options;
+    update({ options: options.map((option) => ({ ...option })) });
+    expect(input.options[0]).toBe(first);
+    input.value = '1';
+    input.dispatchEvent(new Event('change'));
+    expect(onChange).toHaveBeenCalledWith('1');
+    update();
+    expect(input.value).toBe('1');
   });
 });

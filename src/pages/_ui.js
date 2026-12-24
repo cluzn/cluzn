@@ -5,6 +5,7 @@ import { formatUsdg, USDG_DECIMALS } from '../lib/money.js';
 import { address } from '../ui/address.js';
 import { amountField } from '../ui/amount-field.js';
 import { button } from '../ui/button.js';
+import { checkbox } from '../ui/checkbox.js';
 import { barChart, sparkline } from '../ui/chart.js';
 import { dialog } from '../ui/dialog.js';
 import { empty } from '../ui/empty.js';
@@ -14,6 +15,7 @@ import { meter } from '../ui/meter.js';
 import { notice } from '../ui/notice.js';
 import { panel } from '../ui/panel.js';
 import { segmented } from '../ui/segmented.js';
+import { select } from '../ui/select.js';
 import { skeleton } from '../ui/skeleton.js';
 import { stat } from '../ui/stat.js';
 import { statusMark } from '../ui/status-mark.js';
@@ -74,7 +76,15 @@ const amounts = [
 amounts[2].input.value = '12.50';
 amounts[2].update();
 
-const states = /** @type {const} */ (['open', 'drawn', 'dueSoon', 'late', 'defaulted', 'closed']);
+const states = /** @type {const} */ ([
+  'open',
+  'drawn',
+  'dueSoon',
+  'grace',
+  'late',
+  'defaulted',
+  'closed',
+]);
 const rows = states.map((state, i) => ({
   id: i + 1,
   name: ['Atlas', 'Birch', 'Cobalt', 'Delta', 'Ember', 'A very long agent name to test'][i],
@@ -185,9 +195,24 @@ $('#kitchen')?.append(
     ),
   ),
   show(
+    'Choices',
+    columns(
+      checkbox({ label: 'I have read this and know that I can lose what I lend.' }).element,
+      select({
+        label: 'For which agent',
+        value: '1',
+        options: [
+          { value: '1', label: 'Atlas' },
+          { value: '2', label: 'Borealis' },
+        ],
+      }).element,
+    ),
+  ),
+  show(
     'Notice',
     columns(
-      notice({ title: 'Lending is not open yet', text: 'The contracts are not deployed.' }).element,
+      notice({ title: 'New deposits are paused right now', text: 'Withdrawing stays open.' })
+        .element,
       notice({ tone: 'warn', title: 'Due tomorrow', text: 'Repay 10.20 USDG by 16 January.' })
         .element,
       notice({

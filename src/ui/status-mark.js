@@ -6,6 +6,7 @@ const STATES = {
   open: { word: 'Open', icon: icons.open },
   drawn: { word: 'Drawn', icon: icons.drawn },
   dueSoon: { word: 'Due soon', icon: icons.dueSoon },
+  grace: { word: 'In grace', icon: icons.grace },
   late: { word: 'Late', icon: icons.late },
   defaulted: { word: 'Defaulted', icon: icons.defaulted },
   closed: { word: 'Closed', icon: icons.closed },

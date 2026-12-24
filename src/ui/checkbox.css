@@ -1,0 +1,42 @@
+.checkbox {
+  align-items: start;
+  cursor: pointer;
+  display: grid;
+  font-size: 15px;
+  gap: var(--space-12);
+  grid-template-columns: 24px minmax(0, 1fr);
+  line-height: 24px;
+  min-height: 44px;
+  padding-block: 10px;
+}
+
+.checkbox-input {
+  appearance: none;
+  background: var(--ink-800);
+  border: 1px solid var(--paper-dim);
+  border-radius: var(--radius);
+  cursor: pointer;
+  height: 24px;
+  margin: 0;
+  width: 24px;
+}
+
+.checkbox-input:checked {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+}
+
+/* The tick is cut out of the gold, so that it is there without a colour of its own. */
+.checkbox-input:checked::before {
+  background: var(--gold-ink);
+  clip-path: polygon(14% 50%, 24% 40%, 42% 58%, 77% 22%, 87% 32%, 42% 78%);
+  content: '';
+  display: block;
+  height: 100%;
+}
+
+@media (forced-colors: active) {
+  .checkbox-input {
+    appearance: auto;
+  }
+}

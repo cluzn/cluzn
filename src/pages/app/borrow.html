@@ -23,9 +23,18 @@
       <div class="container page-body">
         <!-- include: rail -->
         <div class="content">
+          <!-- include: unaudited -->
+          <section class="block" id="visit" hidden>
+            <h2 class="heading"></h2>
+            <div data-slot="visit"></div>
+          </section>
           <section class="block" id="lines">
             <h2 class="heading">Your lines</h2>
             <div data-slot="lines"></div>
+          </section>
+          <section class="block" id="register">
+            <h2 class="heading">Your agent</h2>
+            <div data-slot="register"></div>
           </section>
           <section class="block" id="ways">
             <h2 class="heading">Four ways to a line</h2>
@@ -34,10 +43,6 @@
               locks it.
             </p>
             <div data-slot="ways"></div>
-          </section>
-          <section class="block" id="register">
-            <h2 class="heading">Register an agent</h2>
-            <div data-slot="register"></div>
           </section>
           <noscript><p>This part of the page needs JavaScript.</p></noscript>
         </div>

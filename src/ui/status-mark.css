@@ -12,7 +12,8 @@
   color: var(--gold-300);
 }
 
-.status-mark[data-state='dueSoon'] {
+.status-mark[data-state='dueSoon'],
+.status-mark[data-state='grace'] {
   color: var(--warn);
 }
 
@@ -23,4 +24,9 @@
 
 .status-mark[data-state='closed'] {
   color: var(--em-300);
+}
+
+/* In a narrow table the icon would give way first. */
+.status-mark .icon {
+  flex: none;
 }

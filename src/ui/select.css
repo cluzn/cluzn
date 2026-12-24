@@ -1,0 +1,22 @@
+.select-box {
+  position: relative;
+}
+
+.select-input {
+  appearance: none;
+  cursor: pointer;
+  padding-right: var(--space-24);
+}
+
+.select-input option {
+  background: var(--ink-800);
+  color: var(--paper);
+}
+
+.select-box .icon {
+  height: 10px;
+  pointer-events: none;
+  position: absolute;
+  right: var(--space-16);
+  width: 10px;
+}

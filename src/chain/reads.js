@@ -26,17 +26,17 @@ export async function readPool(client) {
   ]);
   const room = view.depositCap - view.totalAssets;
   return {
-    totalAssets: view.totalAssets,
-    idle: view.idle,
-    principal: view.totalPrincipal,
-    lockedProfit: view.lockedProfit,
-    depositCap: view.depositCap,
+    totalAssets: /** @type {bigint} */ (view.totalAssets),
+    idle: /** @type {bigint} */ (view.idle),
+    principal: /** @type {bigint} */ (view.totalPrincipal),
+    lockedProfit: /** @type {bigint} */ (view.lockedProfit),
+    depositCap: /** @type {bigint} */ (view.depositCap),
     /** What can still be lent before the pool is full. */
-    room: room > 0n ? room : 0n,
-    sharePrice: view.sharePrice,
+    room: /** @type {bigint} */ (room > 0n ? room : 0n),
+    sharePrice: /** @type {bigint} */ (view.sharePrice),
     paused: view.paused,
     maxUtilizationBps: Number(maxUtilizationBps),
-    maxLine,
+    maxLine: /** @type {bigint} */ (maxLine),
     protocolFeeBps: Number(protocolFeeBps),
   };
 }
@@ -54,11 +54,11 @@ export async function readAccount(client, account) {
     account,
     usdg,
     clzn,
-    shares: view.poolShares,
-    lent: view.poolAssets,
-    withdrawable: view.withdrawable,
-    staked: view.staked,
-    rewards: view.stakingRewards,
+    shares: /** @type {bigint} */ (view.poolShares),
+    lent: /** @type {bigint} */ (view.poolAssets),
+    withdrawable: /** @type {bigint} */ (view.withdrawable),
+    staked: /** @type {bigint} */ (view.staked),
+    rewards: /** @type {bigint} */ (view.stakingRewards),
     /** Bonds of a sponsor that a default left over. */
     refund,
     orderIds: [...view.orderIds],
@@ -66,8 +66,32 @@ export async function readAccount(client, account) {
 }
 /** @typedef {Awaited<ReturnType<typeof readAccount>>} Account */
 
-/** @param {Client} client @param {Hex} account */
-export async function readStaking(client, account) {
+/** What an account put into the pool, minus what it took out. @param {Client} client @param {Hex} account */
+export async function readPut(client, account) {
+  const { address, abi } = contract('CluznPool');
+  const mine = asTopic(account);
+  // The owner of the shares is in another place of each event.
+  const [put, taken] = await Promise.all([
+    scannerFor(`put:${account}`, () => ({
+      address,
+      abi,
+      topics: [topicOf(abi, ['Deposit']), null, mine],
+    }))(client),
+    scannerFor(`taken:${account}`, () => ({
+      address,
+      abi,
+      topics: [topicOf(abi, ['Withdraw']), null, null, mine],
+    }))(client),
+  ]);
+  const sum = (/** @type {any[]} */ events) =>
+    events
+      .map(({ args }) => /** @type {bigint} */ (args.assets))
+      .reduce((total, assets) => total + assets, 0n);
+  return sum(put) - sum(taken);
+}
+
+/** @param {Client} client */
+export async function readStaking(client) {
   const [total, rate, end, paused] = await Promise.all([
     read(client, 'CluznStaking', 'totalStaked'),
     read(client, 'CluznStaking', 'rewardRate'),
@@ -75,7 +99,7 @@ export async function readStaking(client, account) {
     read(client, 'CluznStaking', 'paused'),
   ]);
   // The rate is scaled by 1e36, and one day has 86,400 seconds.
-  return { total, perDay: (rate * 86_400n) / 10n ** 36n, end: Number(end), paused, account };
+  return { total, perDay: (rate * 86_400n) / 10n ** 36n, end: Number(end), paused };
 }
 
 /** Minutes that can still be used. @param {Client} client @param {bigint[]} orderIds @param {number} now */
@@ -286,6 +310,39 @@ export async function readHistory(client, id) {
     .reverse();
 }
 
+/**
+ * Everything about agents and lines that concerns one account: its own, and what it backs for others.
+ *
+ * @param {Client} client @param {Hex} account @param {number} now
+ */
+export async function readMine(client, account, now) {
+  const [mine, backed] = await Promise.all([
+    readAgents(client, account),
+    readBackedIds(client, account),
+  ]);
+  const ids = [...new Set([...mine.flatMap(({ lineIds }) => lineIds), ...backed])];
+  const found = (await Promise.all(ids.map((id) => readLine(client, id, now)))).filter(
+    (line) => line !== null,
+  );
+  const agents = mine.map(({ agent }) => agent);
+  const others = [...new Set(found.map(({ agentId }) => agentId))].filter(
+    (id) => !agents.some((agent) => agent.id === id),
+  );
+  const known = [
+    ...agents,
+    ...(await Promise.all(others.map((id) => readAgent(client, id)))).flatMap(
+      (item) => item?.agent ?? [],
+    ),
+  ];
+  const lines = found.flatMap((line) => {
+    const agent = known.find(({ id }) => id === line.agentId);
+    return agent ? { ...line, agent } : [];
+  });
+  return { agents, lines };
+}
+/** @typedef {Awaited<ReturnType<typeof readMine>>} Mine */
+/** @typedef {Mine['lines'][number]} OwnLine a line together with its agent */
+
 // -------------------------------------------------------------------------------- ways to a line
 
 /** The live terms of all four. @param {Client} client @param {number} now */
@@ -317,9 +374,9 @@ export async function readWays(client, now) {
     .../** @type {Record<Way, Terms>} */ (Object.fromEntries(entries)),
     /** When the weekly limits start again. */
     renewsAt: Number(epoch + 1n) * EPOCH,
-    maxStarter,
-    seatSize,
-    seatLine,
+    maxStarter: /** @type {bigint} */ (maxStarter),
+    seatSize: /** @type {bigint} */ (seatSize),
+    seatLine: /** @type {bigint} */ (seatLine),
     minRepaid: Number(minRepaid),
     registerPaused,
   };
@@ -354,7 +411,12 @@ export async function readPrice(client, token) {
     ),
   ]);
   const [, answer, , updatedAt] = round;
-  return { answer, decimals: Number(decimals), updatedAt: Number(updatedAt), usable };
+  return {
+    answer: /** @type {bigint} */ (answer),
+    decimals: Number(decimals),
+    updatedAt: Number(updatedAt),
+    usable,
+  };
 }
 /** @typedef {NonNullable<Awaited<ReturnType<typeof readPrice>>>} Price */
 
@@ -386,7 +448,15 @@ export async function readAssets(client, account) {
       ]);
       const [enabled, ltvBps, most, covered] = asset;
       const room = most > covered ? most - covered : 0n;
-      return { token, enabled, ltvBps: Number(ltvBps), room, ...info, price, balance };
+      return {
+        token,
+        enabled,
+        ltvBps: Number(ltvBps),
+        room: /** @type {bigint} */ (room),
+        ...info,
+        price,
+        balance,
+      };
     }),
   );
   return all.filter(({ enabled }) => enabled);

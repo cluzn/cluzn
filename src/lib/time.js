@@ -17,7 +17,7 @@ const count = (amount, unit) => `${amount} ${unit}${amount === 1 ? '' : 's'}`;
  *
  * @param {number} ms
  */
-function describe(ms) {
+export function describe(ms) {
   if (ms >= 365 * DAY) return count(Math.floor(ms / (365 * DAY)), 'year');
   if (ms >= 60 * DAY) return count(Math.floor(ms / (30 * DAY)), 'month');
   if (ms >= DAY) return count(Math.floor(ms / DAY), 'day');
@@ -25,6 +25,15 @@ function describe(ms) {
   if (ms >= MINUTE) return count(Math.floor(ms / MINUTE), 'minute');
   return 'less than a minute';
 }
+
+const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const CLOCK = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+/** "24 Jan 2027, 18:05", in the time zone of the visitor. @param {number} time */
+export const formatDate = (time) => `${DATE.format(time)}, ${CLOCK.format(time)}`;
+
+/** "24 Jan 2027". @param {number} time */
+export const formatDay = (time) => DATE.format(time);
 
 /**
  * @param {number} then

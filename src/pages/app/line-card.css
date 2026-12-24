@@ -1,0 +1,72 @@
+.line-list {
+  display: grid;
+  gap: var(--space-48);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.line-card {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--space-24);
+}
+
+.line-head {
+  align-items: baseline;
+  display: grid;
+  gap: var(--space-4) var(--space-16);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.line-head h3 {
+  font-size: 24px;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.line-head p {
+  grid-row: 2;
+  overflow-wrap: anywhere;
+}
+
+.line-note {
+  color: var(--paper-dim);
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+.line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.line-more summary {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 15px;
+  gap: var(--space-8);
+  list-style: none;
+  min-height: 44px;
+}
+
+.line-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.line-more summary .icon {
+  height: 10px;
+  width: 10px;
+}
+
+.line-more[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.line-more summary:hover {
+  color: var(--gold-300);
+}

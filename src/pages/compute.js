@@ -3,10 +3,11 @@ import { button } from '../ui/button.js';
 import { empty } from '../ui/empty.js';
 import { field } from '../ui/field.js';
 import { keyValue } from '../ui/key-value.js';
+import { notice } from '../ui/notice.js';
 import { panel } from '../ui/panel.js';
 import { segmented } from '../ui/segmented.js';
 import { table } from '../ui/table.js';
-import { fillSlot, notOpenYet, split } from './parts.js';
+import { fillSlot, split } from './parts.js';
 
 /** @typedef {{ model: string, memory: string, price: string, updated: string }} GpuRow */
 
@@ -57,7 +58,10 @@ const order = panel({
     ),
     keyValue({ rows: [{ label: 'Total', value: null }] }).element,
     button({ label: 'Buy GPU time', kind: 'primary', size: 52, disabled: true }).element,
-    notOpenYet('The desk'),
+    notice({
+      title: 'GPU time is not on sale yet',
+      text: 'No GPU has a price yet. Until one has, nothing on this page can move money.',
+    }).element,
   ],
 });
 

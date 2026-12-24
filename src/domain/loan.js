@@ -41,6 +41,16 @@ export function limitFor(coverage, feeBps) {
 }
 
 /**
+ * The largest line that a locked token can back, like CluznCollateral.quote.
+ *
+ * @param {{ amount: bigint, decimals: number, price: { answer: bigint, decimals: number }, ltvBps: number, feeBps: number }} position
+ */
+export function collateralLimit({ amount, decimals, price, ltvBps, feeBps }) {
+  const value = (amount * price.answer * 1_000_000n) / 10n ** BigInt(decimals + price.decimals);
+  return limitFor((value * BigInt(ltvBps)) / BPS, feeBps);
+}
+
+/**
  * How much of a line can be drawn now. The pool keeps a part for lenders who want to leave.
  *
  * @param {{ limit: bigint, idle: bigint, principal: bigint, maxUtilizationBps: number }} pool

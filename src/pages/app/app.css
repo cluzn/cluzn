@@ -1,0 +1,123 @@
+.app-connection:not(:empty) {
+  margin-bottom: var(--space-32);
+}
+
+.unaudited {
+  border-bottom: 1px solid var(--line);
+  color: var(--paper-dim);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: var(--space-32);
+  max-width: none;
+  padding-bottom: var(--space-16);
+}
+
+.unaudited strong {
+  color: var(--paper);
+  font-weight: var(--weight-semibold);
+}
+
+/* Short facts in a row of their own, one below the other. */
+.plain-list {
+  display: grid;
+  gap: var(--space-12);
+  padding-left: 1.1em;
+}
+
+.plain-list li {
+  color: var(--paper-dim);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.plain-list li::marker {
+  color: var(--gold-500);
+  content: '■  ';
+  font-size: 8px;
+}
+
+.agent-card {
+  display: grid;
+  gap: var(--space-24);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.agent-card h3 {
+  font-size: 24px;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.agent-move summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}
+
+.agent-move summary:hover {
+  color: var(--gold-300);
+}
+
+.agent-move[open] {
+  max-width: 560px;
+}
+
+.agent-move[open] summary {
+  margin-bottom: var(--space-8);
+}
+
+.agent-steps {
+  display: grid;
+  gap: var(--space-8);
+  padding-left: 1.4em;
+}
+
+.agent-steps li::marker {
+  color: var(--gold-300);
+}
+
+/* What a seat asks for. The word next to the icon says the same. */
+.conditions {
+  display: grid;
+  list-style: none;
+}
+
+.conditions li {
+  align-items: start;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  padding-block: var(--space-12);
+}
+
+.conditions .icon {
+  margin-top: 5px;
+}
+
+.conditions [data-met='true'] .icon {
+  color: var(--em-300);
+}
+
+.conditions [data-met='false'] {
+  color: var(--warn);
+}
+
+.share-link {
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding: var(--space-12) var(--space-16);
+}
+
+.line-lookup {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-16);
+  max-width: 560px;
+  padding-top: var(--space-24);
+}

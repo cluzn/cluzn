@@ -17,7 +17,7 @@
  */
 
 /** Tells whether two answers are the same, without caring about their objects. @param {unknown} data */
-const print = (data) =>
+export const print = (data) =>
   JSON.stringify(data, (_key, value) => (typeof value === 'bigint' ? `${value}n` : value));
 
 /**
