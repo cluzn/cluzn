@@ -91,6 +91,17 @@ export function formatFixed(value, decimals, digits) {
 }
 
 /**
+ * Every digit there is, and at least two: "5.10", "1.259259". For sums that have to add up on screen.
+ *
+ * @param {bigint} value base units
+ * @param {number} decimals
+ */
+export function formatExact(value, decimals) {
+  const [whole, fraction = ''] = toInputText(value, decimals).split('.');
+  return `${groupThousands(BigInt(whole))}.${fraction.padEnd(2, '0')}`;
+}
+
+/**
  * @param {bigint} value base units
  * @param {{ digits?: number, symbol?: boolean }} [options] digits: 0 to 6
  */
