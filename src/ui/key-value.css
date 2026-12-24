@@ -1,0 +1,27 @@
+.key-value {
+  font-size: 15px;
+  width: 100%;
+}
+
+.key-value > div {
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-24);
+  justify-content: space-between;
+  padding-block: 10px;
+}
+
+.key-value > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.key-value dt {
+  color: var(--paper-dim);
+}
+
+.key-value dd {
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}

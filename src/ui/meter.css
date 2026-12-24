@@ -1,0 +1,38 @@
+.meter {
+  display: grid;
+  gap: var(--space-12);
+  max-width: 480px;
+  width: 100%;
+}
+
+.meter-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--small-size);
+  gap: 0 var(--space-16);
+  justify-content: space-between;
+  line-height: var(--small-leading);
+}
+
+.meter-label {
+  color: var(--paper-dim);
+}
+
+.meter-text {
+  font-weight: var(--weight-medium);
+}
+
+.dots {
+  fill: var(--line);
+  max-width: 480px;
+  width: 100%;
+}
+
+.dots .is-lit {
+  fill: var(--gold-500);
+}
+
+.dots .is-tip {
+  fill: var(--gold-300);
+}

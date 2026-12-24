@@ -1,0 +1,103 @@
+.chart {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+  width: 100%;
+}
+
+.chart-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-16);
+  justify-content: space-between;
+}
+
+.chart-title,
+.chart-readout,
+.chart-empty,
+.chart-range {
+  color: var(--paper-dim);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+}
+
+.chart-readout {
+  display: flex;
+  gap: var(--space-12);
+}
+
+.chart-readout strong {
+  color: var(--paper);
+  font-weight: var(--weight-semibold);
+}
+
+.chart-plot {
+  border-bottom: 1px solid var(--line);
+  height: 120px;
+  position: relative;
+  touch-action: pan-y;
+}
+
+.chart-plot svg {
+  fill: none;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--gold-500);
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 100%;
+}
+
+.chart-dot {
+  background: var(--gold-300);
+  box-shadow: 0 0 0 2px var(--ground, var(--ink-950));
+  height: 8px;
+  left: var(--x);
+  position: absolute;
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  width: 8px;
+}
+
+.chart-cursor {
+  background: var(--paper-dim);
+  inset-block: 0;
+  left: var(--x);
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}
+
+.is-pointing .chart-cursor {
+  opacity: 1;
+}
+
+.chart-bars ~ .chart-dot,
+.chart-bars ~ .chart-cursor {
+  display: none;
+}
+
+.chart-bars {
+  align-items: end;
+  display: flex;
+  gap: 2px;
+  height: 100%;
+}
+
+.chart-bars span {
+  --bar: var(--gold-500);
+  /* Painted in the middle of its slot, so that a few bars stay slim without moving apart. */
+  background: linear-gradient(var(--bar), var(--bar)) center / min(100%, 48px) 100% no-repeat;
+  flex: 1;
+}
+
+.chart-bars .is-on {
+  --bar: var(--paper);
+}
+
+.chart-range {
+  display: flex;
+  font-size: var(--min-size);
+  justify-content: space-between;
+}

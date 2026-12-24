@@ -1,0 +1,48 @@
+.tabs {
+  min-width: 0;
+  width: 100%;
+}
+
+.tab-list {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: var(--space-24);
+  /* Room for the focus ring, which a scrolling box would cut off. */
+  margin: -4px -4px 0;
+  overflow-x: auto;
+  padding: 4px 4px 0;
+  scrollbar-width: none;
+}
+
+.tab {
+  color: var(--paper-dim);
+  flex: none;
+  font-weight: var(--weight-medium);
+  min-height: 48px;
+  position: relative;
+  transition: color var(--time-control) var(--ease);
+}
+
+.tab::after {
+  background: var(--gold-500);
+  content: '';
+  height: 2px;
+  inset: auto 0 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--time-control) var(--ease);
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: var(--paper);
+}
+
+.tab[aria-selected='true']::after {
+  transform: none;
+}
+
+.tab-panel {
+  padding-top: var(--space-24);
+}

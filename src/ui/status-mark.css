@@ -1,0 +1,26 @@
+.status-mark {
+  align-items: center;
+  color: var(--paper);
+  display: inline-flex;
+  font-size: 15px;
+  font-weight: var(--weight-medium);
+  gap: var(--space-8);
+  white-space: nowrap;
+}
+
+.status-mark[data-state='drawn'] {
+  color: var(--gold-300);
+}
+
+.status-mark[data-state='dueSoon'] {
+  color: var(--warn);
+}
+
+.status-mark[data-state='late'],
+.status-mark[data-state='defaulted'] {
+  color: var(--bad);
+}
+
+.status-mark[data-state='closed'] {
+  color: var(--em-300);
+}

@@ -1,0 +1,37 @@
+.address {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-4);
+  position: relative;
+  white-space: nowrap;
+}
+
+.address-action {
+  align-items: center;
+  color: var(--paper-dim);
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  position: relative;
+  width: 28px;
+}
+
+.address-action:hover {
+  color: var(--gold-300);
+}
+
+@media (pointer: coarse) {
+  .address-action {
+    height: 44px;
+    width: 44px;
+  }
+}
+
+.address-said {
+  color: var(--em-300);
+  font-size: var(--min-size);
+}
+
+.address-said:empty {
+  margin-left: calc(-1 * var(--space-4));
+}

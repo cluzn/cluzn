@@ -1,0 +1,95 @@
+.field {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  width: 100%;
+}
+
+.field-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-16);
+  justify-content: space-between;
+}
+
+.field-label {
+  font-size: var(--small-size);
+  font-weight: var(--weight-medium);
+}
+
+.field-aside,
+.field-hint {
+  color: var(--paper-dim);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+}
+
+/* A line in a ledger: the rule you write on is brighter than the rest of the frame. */
+.field-box {
+  align-items: center;
+  background: var(--ink-800);
+  border-bottom: 1px solid var(--paper-dim);
+  border-radius: var(--radius) var(--radius) 0 0;
+  display: flex;
+  gap: var(--space-12);
+  min-height: 48px;
+  padding-inline: var(--space-16);
+  transition: background-color var(--time-control) var(--ease);
+}
+
+.field-box:hover:not(:has(:disabled)) {
+  background: var(--ink-700);
+}
+
+.field-box:focus-within {
+  border-bottom-color: var(--gold-300);
+}
+
+.field-box:has(.field-input:focus-visible) {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 2px;
+}
+
+.field-box:has([aria-invalid='true']) {
+  border-bottom-color: var(--bad);
+}
+
+.field-input {
+  background: none;
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--space-12);
+  width: 100%;
+}
+
+/* The box around it carries the ring. */
+.field-input:focus-visible {
+  outline: none;
+}
+
+.field-input::placeholder {
+  color: var(--paper-dim);
+  opacity: 1;
+}
+
+.field-input:disabled {
+  cursor: not-allowed;
+}
+
+textarea.field-input {
+  line-height: var(--body-leading);
+  resize: vertical;
+}
+
+.field-error {
+  color: var(--bad);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+}
+
+/* Takes no room, but stays in the page: a region that appears with its text is often not read out. */
+.field-error:empty {
+  margin-top: calc(-1 * var(--space-8));
+}

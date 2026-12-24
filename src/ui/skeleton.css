@@ -1,0 +1,17 @@
+.skeleton {
+  width: 100%;
+}
+
+/* As tall as the text it stands for, because it sits in the same line box. */
+.skeleton-bar {
+  animation: breathe 1.6s ease-in-out infinite alternate;
+  background: var(--ink-700);
+  display: inline-block;
+  height: 0.7em;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}

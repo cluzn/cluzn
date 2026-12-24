@@ -1,0 +1,35 @@
+.tooltip-word {
+  position: relative;
+  text-align: inherit;
+  text-decoration: underline dotted var(--gold-500);
+  text-underline-offset: 0.25em;
+}
+
+@media (pointer: coarse) {
+  .tooltip-word::after {
+    content: '';
+    inset: 50% 0 auto;
+    height: 44px;
+    position: absolute;
+    transform: translateY(-50%);
+  }
+}
+
+.tooltip-tip {
+  background: var(--paper);
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--paper-ink);
+  font-family: var(--font-text);
+  font-size: var(--small-size);
+  font-weight: var(--weight-regular);
+  inset: auto;
+  letter-spacing: 0;
+  line-height: var(--small-leading);
+  margin: 0;
+  max-width: min(280px, calc(100vw - var(--space-16)));
+  padding: var(--space-8) var(--space-12);
+  position: fixed;
+  white-space: normal;
+  width: max-content;
+}

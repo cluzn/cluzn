@@ -1,0 +1,108 @@
+.table-box {
+  min-width: 0;
+  width: 100%;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  width: 100%;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--line);
+  height: 56px;
+  padding: var(--space-8) var(--space-24) var(--space-8) 0;
+  white-space: nowrap;
+}
+
+.table tr > :last-child {
+  padding-right: 0;
+}
+
+.table thead th {
+  color: var(--paper-dim);
+  font-size: var(--small-size);
+  font-weight: var(--weight-medium);
+  height: 44px;
+  padding-block: 0;
+}
+
+.table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.table .is-numeric {
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: right;
+}
+
+.table td.is-numeric {
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.table-sort {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.table-sort:hover,
+[aria-sort='ascending'] .table-sort,
+[aria-sort='descending'] .table-sort {
+  color: var(--paper);
+}
+
+.table-sort .icon {
+  height: 10px;
+  width: 10px;
+}
+
+[aria-sort='ascending'] .icon,
+[aria-sort='descending'] .icon {
+  color: var(--gold-500);
+}
+
+.table .is-link {
+  cursor: pointer;
+}
+
+.table .is-link:hover > * {
+  background: var(--ink-700);
+}
+
+.table a[data-row] {
+  color: var(--paper);
+  text-decoration-color: var(--line);
+}
+
+/* On phones the first column stays while the rest scrolls under it. */
+@media (max-width: 767px) {
+  .table tr > :first-child {
+    background: var(--ground, var(--ink-950));
+    box-shadow: 1px 0 var(--line);
+    left: 0;
+    max-width: 44vw;
+    overflow: hidden;
+    padding-right: var(--space-12);
+    position: sticky;
+    text-overflow: ellipsis;
+    z-index: 1;
+  }
+
+  .table tr > :nth-child(2) {
+    padding-left: var(--space-16);
+  }
+}
+
+.panel {
+  --ground: var(--ink-900);
+}

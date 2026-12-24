@@ -1,0 +1,172 @@
+.button {
+  --height: 44px;
+  align-items: center;
+  border-radius: var(--radius);
+  color: var(--paper);
+  display: inline-flex;
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
+  height: var(--height);
+  isolation: isolate;
+  justify-content: center;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  padding-inline: 20px;
+  position: relative;
+  text-decoration: none;
+  transition: color var(--time-control) var(--ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.button-36 {
+  --height: 36px;
+  font-size: 14px;
+  padding-inline: 14px;
+}
+
+.button-52 {
+  --height: 52px;
+  font-size: 17px;
+  padding-inline: 26px;
+}
+
+/* The face is a layer of its own: a cut on the button itself would also cut off the focus ring. */
+.button::before {
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+}
+
+/* Small buttons still take a 44 px finger. */
+@media (pointer: coarse) {
+  .button-36::after {
+    content: '';
+    inset: -4px 0;
+    position: absolute;
+  }
+}
+
+/* Every text the button can show lies in the same cell, so the widest one sets the width for good. */
+.button-inner,
+.button-room {
+  display: grid;
+  justify-items: center;
+}
+
+.button-text,
+.button-room {
+  grid-area: 1 / 1;
+}
+
+.button-room {
+  visibility: hidden;
+}
+
+.button-room > * {
+  grid-area: 1 / 1;
+}
+
+/* Three dots from the voice, speaking one after another. */
+.button .is-busy {
+  padding-left: 28px;
+  position: relative;
+}
+
+.button-text.is-busy::before {
+  animation: busy 1.2s steps(4, jump-none) infinite;
+  background: repeating-linear-gradient(90deg, currentcolor 0 4px, transparent 4px 8px);
+  content: '';
+  height: 4px;
+  left: 0;
+  position: absolute;
+  top: calc(50% - 2px);
+  width: 20px;
+}
+
+@keyframes busy {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Folded gold: a lit upper edge, a shaded lower edge and the fold along the cut corner. */
+.button-primary,
+.button-primary:hover {
+  color: var(--ink-950);
+}
+
+.button-primary::before {
+  background:
+    linear-gradient(225deg, var(--gold-700) 0 11.5px, transparent 11.5px),
+    linear-gradient(var(--gold-300) 0 2px, transparent 2px),
+    linear-gradient(0deg, var(--gold-700) 0 3px, transparent 3px), var(--face, var(--gold-500));
+  border-radius: 0;
+  clip-path: var(--cut-corner);
+}
+
+.button-primary:hover {
+  --face: var(--gold-300);
+}
+
+.button-primary:active {
+  --face: var(--gold-700);
+}
+
+.button-secondary::before {
+  border: 1px solid var(--line);
+}
+
+.button-secondary:hover,
+.button-quiet:hover {
+  color: var(--paper);
+}
+
+.button-secondary:hover::before {
+  background: var(--ink-700);
+}
+
+.button-quiet {
+  color: var(--paper-dim);
+  padding-inline: var(--space-12);
+}
+
+.button-quiet:hover::before {
+  background: var(--ink-800);
+}
+
+.button-danger {
+  color: var(--bad);
+}
+
+.button-danger::before {
+  border: 1px solid currentcolor;
+}
+
+.button-danger:hover {
+  color: var(--ink-950);
+}
+
+.button-danger:hover::before {
+  background: var(--bad);
+  border-color: var(--bad);
+}
+
+.button[disabled] {
+  color: var(--paper-dim);
+  cursor: not-allowed;
+}
+
+.button[disabled]::before {
+  background: var(--ink-800);
+  border: 0;
+}
+
+.button[aria-disabled='true'] {
+  cursor: progress;
+}

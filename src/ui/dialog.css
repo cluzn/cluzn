@@ -1,0 +1,97 @@
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+.dialog {
+  background: none;
+  border: 0;
+  color: inherit;
+  margin: auto;
+  max-height: calc(100dvh - var(--space-32));
+  max-width: none;
+  overflow: visible;
+  width: min(520px, calc(100vw - var(--space-32)));
+}
+
+.dialog::backdrop {
+  background: var(--ink-950);
+  opacity: 0.8;
+}
+
+.dialog-sheet {
+  background: linear-gradient(225deg, var(--gold-500) 0 11px, transparent 11px), var(--ink-800);
+  clip-path: var(--cut-corner);
+  display: grid;
+  gap: var(--space-24);
+  grid-template-columns: minmax(0, 1fr);
+  max-height: inherit;
+  overflow-y: auto;
+  padding: var(--space-32) var(--space-24) var(--space-24);
+}
+
+@media (min-width: 768px) {
+  .dialog-sheet {
+    padding: var(--space-32);
+  }
+}
+
+.dialog-title {
+  font-size: 34px;
+  line-height: 1.05;
+  padding-right: var(--space-48);
+}
+
+.dialog-stack {
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.dialog-close {
+  align-items: center;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  position: absolute;
+  right: var(--space-16);
+  top: var(--space-24);
+  width: 44px;
+}
+
+.dialog-close:hover {
+  color: var(--gold-300);
+}
+
+/* The sheet clips what reaches over its edge, so rings inside it are drawn inwards there. */
+.dialog-close:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: sheet-in var(--time-panel) var(--ease);
+  }
+
+  .dialog[open]::backdrop {
+    animation: fade-in var(--time-control) var(--ease);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-24));
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

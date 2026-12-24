@@ -1,0 +1,68 @@
+.toasts {
+  background: none;
+  border: 0;
+  color: inherit;
+  display: grid;
+  gap: var(--space-8);
+  inset: auto var(--space-16) calc(var(--bottom-bar, 0px) + var(--space-16)) auto;
+  overflow: visible;
+  position: fixed;
+  width: min(400px, calc(100vw - var(--space-32)));
+}
+
+.toasts:not(:popover-open) {
+  display: none;
+}
+
+.toast {
+  --tone: var(--gold-300);
+  align-items: start;
+  animation: sheet-in var(--time-control) var(--ease);
+  background: linear-gradient(90deg, var(--tone) 0 2px, transparent 2px), var(--ink-700);
+  display: grid;
+  font-size: 15px;
+  gap: var(--space-12);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  line-height: 1.45;
+  padding: 0 0 0 var(--space-16);
+}
+
+.toast[data-tone='done'] {
+  --tone: var(--em-300);
+}
+
+.toast[data-tone='bad'] {
+  --tone: var(--bad);
+}
+
+.toast-icon {
+  color: var(--tone);
+  padding-top: 15px;
+}
+
+.toast-body {
+  padding-block: 11px;
+}
+
+.toast-close {
+  align-items: center;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+.toast-close:hover {
+  color: var(--gold-300);
+}
+
+.toast :focus-visible {
+  outline-offset: -2px;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-24));
+  }
+}
