@@ -23,7 +23,7 @@ function isSafeUrl(value) {
   }
 }
 
-/** @param {HTMLElement} element @param {Record<string, string | number | null | undefined>} styles */
+/** @param {HTMLElement | SVGElement} element @param {Record<string, string | number | null | undefined>} styles */
 function applyStyles(element, styles) {
   if (typeof styles !== 'object') throw new TypeError('style must be an object');
   for (const [name, value] of Object.entries(styles)) {
@@ -35,7 +35,7 @@ function applyStyles(element, styles) {
   }
 }
 
-/** @param {HTMLElement} element @param {string} name @param {any} value */
+/** @param {HTMLElement | SVGElement} element @param {string} name @param {any} value */
 function applyProp(element, name, value) {
   const lower = name.toLowerCase();
   if (FORBIDDEN_PROPS.has(lower)) throw new TypeError(`${name} is not allowed in h()`);
@@ -73,18 +73,19 @@ function append(parent, child) {
   else parent.append(child instanceof Node ? child : document.createTextNode(String(child)));
 }
 
+/** @param {string} tag */
+function assertAllowed(tag) {
+  if (FORBIDDEN_TAGS.has(tag.toLowerCase())) throw new TypeError(`<${tag}> is not built here`);
+}
+
 /**
- * Builds an element. Props that start with "on" become listeners, `class` takes a string or a list,
- * `style` takes an object. Null, undefined and booleans are skipped as children.
- *
- * @param {string} tag
- * @param {Record<string, any> | null} [props]
- * @param {...Child} children
- * @returns {HTMLElement}
+ * @template {HTMLElement | SVGElement} T
+ * @param {T} element
+ * @param {Record<string, any> | null | undefined} props
+ * @param {Child[]} children
+ * @returns {T}
  */
-export function h(tag, props, ...children) {
-  if (FORBIDDEN_TAGS.has(tag.toLowerCase())) throw new TypeError(`h() does not build <${tag}>`);
-  const element = document.createElement(tag);
+function fill(element, props, children) {
   const entries = Object.entries(props ?? {});
   for (const [name, value] of entries) {
     if (!LIVE_PROPERTIES.has(name)) applyProp(element, name, value);
@@ -97,6 +98,34 @@ export function h(tag, props, ...children) {
     }
   }
   return element;
+}
+
+/**
+ * Builds an element. Props that start with "on" become listeners, `class` takes a string or a list,
+ * `style` takes an object. Null, undefined and booleans are skipped as children.
+ *
+ * @param {string} tag
+ * @param {Record<string, any> | null} [props]
+ * @param {...Child} children
+ * @returns {HTMLElement}
+ */
+export function h(tag, props, ...children) {
+  assertAllowed(tag);
+  return fill(document.createElement(tag), props, children);
+}
+
+/**
+ * The same for drawings, which need the SVG namespace to show up at all.
+ *
+ * @param {string} tag
+ * @param {Record<string, any> | null} [props]
+ * @param {...Child} children
+ * @returns {SVGElement}
+ */
+export function svg(tag, props, ...children) {
+  assertAllowed(tag);
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  return fill(/** @type {SVGElement} */ (element), props, children);
 }
 
 /**

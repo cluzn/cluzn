@@ -49,6 +49,22 @@ function assertBigInt(value) {
   if (typeof value !== 'bigint') throw new TypeError('Amounts must be BigInt in base units');
 }
 
+/**
+ * The whole amount as someone would type it: every digit, no commas, no padding. parseUnitsSafe reads
+ * it back to the same value.
+ *
+ * @param {bigint} value
+ * @param {number} decimals
+ */
+export function toInputText(value, decimals) {
+  assertBigInt(value);
+  const unit = 10n ** BigInt(decimals);
+  const fraction = decimals
+    ? (value % unit).toString().padStart(decimals, '0').replace(/0+$/, '')
+    : '';
+  return `${value / unit}${fraction && `.${fraction}`}`;
+}
+
 /** @param {bigint} whole */
 const groupThousands = (whole) => whole.toString().replace(/\B(?=(\d{3})+$)/g, ',');
 
