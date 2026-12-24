@@ -24,6 +24,11 @@
   z-index: -1;
 }
 
+.footer-logo {
+  display: block;
+  margin-top: var(--space-48);
+}
+
 .footer-columns {
   display: grid;
   gap: var(--space-32) var(--space-24);
@@ -80,6 +85,10 @@
 }
 
 @media (min-width: 768px) {
+  .footer-logo {
+    margin-top: var(--space-72);
+  }
+
   .footer-columns {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding-block: var(--space-72);

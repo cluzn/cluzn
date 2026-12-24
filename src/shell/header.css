@@ -1,10 +1,10 @@
 :root {
-  --header-height: 60px;
+  --header-height: 68px;
 }
 
 @media (min-width: 768px) {
   :root {
-    --header-height: 72px;
+    --header-height: 80px;
   }
 }
 
@@ -56,12 +56,28 @@ html {
   align-items: center;
   color: var(--paper);
   display: inline-flex;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: var(--weight-semibold);
-  gap: 10px;
+  gap: 12px;
   letter-spacing: -0.02em;
   min-height: 44px;
   text-decoration: none;
+}
+
+.brand img {
+  height: 42px;
+  width: 42px;
+}
+
+@media (min-width: 768px) {
+  .brand {
+    font-size: 25px;
+  }
+
+  .brand img {
+    height: 52px;
+    width: 52px;
+  }
 }
 
 .brand:hover {
