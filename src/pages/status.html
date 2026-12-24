@@ -3,15 +3,26 @@
   <head>
     <!-- include: head -->
     <title>Status | Cluzn</title>
-    <meta name="description" content="What is working right now, checked live." />
+    <meta
+      name="description"
+      content="What is working right now, checked when you open this page."
+    />
+
+    <script type="module" src="/src/pages/status.js"></script>
   </head>
   <body class="page">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Status</h1>
-        <p>What is working right now, checked live.</p>
-        <p class="dim">The checks are not connected yet.</p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>Status</h1>
+          <p class="lead">What is working right now, checked when you open this page.</p>
+        </div>
+        <div class="engraving" data-petals="4"></div>
+      </header>
+      <div class="container page-body">
+        <div class="block" data-slot="services"></div>
+        <noscript><p>This part of the page needs JavaScript.</p></noscript>
       </div>
     </main>
     <!-- include: footer -->

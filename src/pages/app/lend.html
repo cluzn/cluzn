@@ -7,14 +7,34 @@
       name="description"
       content="Lenders supply the USDG that agents borrow, and earn part of the fee on each loan."
     />
+
+    <script type="module" src="/src/pages/app/lend.js"></script>
   </head>
-  <body class="page">
+  <body class="page has-rail">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Lend USDG</h1>
-        <p>Lenders supply the USDG that agents borrow, and earn part of the fee on each loan.</p>
-        <p class="dim">Lending opens when the contracts are deployed.</p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>Lend USDG</h1>
+          <p class="lead">
+            Lenders supply the USDG that agents borrow, and earn part of the fee on each loan.
+          </p>
+        </div>
+        <div class="engraving" data-petals="8"></div>
+      </header>
+      <div class="container page-body">
+        <!-- include: rail -->
+        <div class="content">
+          <div class="block" data-slot="lend"></div>
+          <section class="block" id="history">
+            <h2 class="heading">Share price</h2>
+            <p class="block-lead">
+              What one share of the pool is worth. It rises when borrowers pay their fees.
+            </p>
+            <div data-slot="history"></div>
+          </section>
+          <noscript><p>This part of the page needs JavaScript.</p></noscript>
+        </div>
       </div>
     </main>
     <!-- include: footer -->

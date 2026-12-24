@@ -4,6 +4,9 @@
 export const PAGES_DIR = 'src/pages';
 export const NOT_FOUND = '404.html';
 
+/** Only served while developing, and never part of the build. @type {Record<string, string>} */
+export const DEV_PAGES = { '/_ui': '_ui.html' };
+
 /** @type {Record<string, string>} */
 export const PAGES = {
   '/': 'index.html',

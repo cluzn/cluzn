@@ -1,0 +1,22 @@
+.ask {
+  max-width: 760px;
+}
+
+.example {
+  border-top: 1px solid var(--line);
+  color: var(--paper-dim);
+  font-size: 20px;
+  line-height: 1.35;
+  padding-block: 14px;
+  text-align: left;
+  transition: color var(--time-control) var(--ease);
+  width: 100%;
+}
+
+.example:hover {
+  color: var(--gold-300);
+}
+
+.ask li:last-child .example {
+  border-bottom: 1px solid var(--line);
+}

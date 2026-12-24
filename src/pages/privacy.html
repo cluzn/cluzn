@@ -3,18 +3,110 @@
   <head>
     <!-- include: head -->
     <title>Privacy | Cluzn</title>
-    <meta name="description" content="What this site stores about you, and for how long." />
+    <meta name="description" content="What this site stores about you, and what it does not." />
   </head>
   <body class="page">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Privacy</h1>
-        <p>What this site stores about you, and for how long.</p>
-        <p class="dim">
-          The privacy text has not been written yet. Right now this site has no accounts, sets no
-          cookies and stores nothing about you.
-        </p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>Privacy</h1>
+          <p class="lead">What this site stores about you, and what it does not.</p>
+        </div>
+        <div class="engraving" data-petals="15"></div>
+      </header>
+      <div class="container page-body">
+        <div class="with-contents">
+          <nav class="contents" aria-label="On this page">
+            <ul role="list">
+              <li><a href="#now">What is true today</a></li>
+              <li><a href="#wallet">Your wallet address</a></li>
+              <li><a href="#cookie">One cookie</a></li>
+              <li><a href="#chats">Saved chats</a></li>
+              <li><a href="#keys">API keys</a></li>
+              <li><a href="#jobs">Compute job settings</a></li>
+              <li><a href="#network">What others can see</a></li>
+              <li><a href="#trackers">No trackers</a></li>
+              <li><a href="#open">Still to be decided</a></li>
+            </ul>
+          </nav>
+          <div class="prose legal">
+            <p class="draft">Draft, have a lawyer read this</p>
+            <section id="now">
+              <h2>What is true today</h2>
+              <p>
+                Wallets cannot connect to this site yet. Right now it sets no cookies and has no
+                accounts. The rest of this page describes the site once those features are switched
+                on.
+              </p>
+            </section>
+            <section id="wallet">
+              <h2>Your wallet address</h2>
+              <p>
+                When you sign in, we store your wallet address, when you first signed in and when
+                you last did. Your address, your loans and your repayments are also on Robinhood
+                Chain. Everyone can read them there, and nobody can delete them, including us.
+              </p>
+              <p>
+                We never see your private key or your recovery phrase, and we never ask for them.
+              </p>
+            </section>
+            <section id="cookie">
+              <h2>One cookie</h2>
+              <p>
+                Signing in sets one cookie. It holds a random session number and nothing about you.
+                It lasts at most seven days and ends earlier when you sign out. There are no other
+                cookies.
+              </p>
+            </section>
+            <section id="chats">
+              <h2>Saved chats</h2>
+              <p>
+                If you are signed in and use Ask, your questions and the answers are saved so that
+                you can come back to them. Do not write secrets into a chat.
+              </p>
+            </section>
+            <section id="keys">
+              <h2>API keys</h2>
+              <p>
+                If you create an API key, we store its name, its first characters, what it may do
+                and when it was last used. The key itself is shown to you once. We keep only a
+                fingerprint of it, from which the key cannot be worked out.
+              </p>
+            </section>
+            <section id="jobs">
+              <h2>Compute job settings</h2>
+              <p>
+                To start a machine we store the image you chose, your public SSH key and the options
+                you set. The company that provides the machine receives them too. Never send a
+                private key.
+              </p>
+            </section>
+            <section id="network">
+              <h2>What others can see</h2>
+              <p>
+                Your browser sends your IP address to every server it talks to. That includes our
+                hosting company, the servers that read the chain, and the wallet connection service
+                when you connect a wallet. We use IP addresses to stop abuse, and store them only in
+                a scrambled form.
+              </p>
+            </section>
+            <section id="trackers">
+              <h2>No trackers</h2>
+              <p>
+                There are no analytics, no advertising and no tracking scripts. Fonts and pictures
+                come from our own site. We do not sell data.
+              </p>
+            </section>
+            <section id="open">
+              <h2>Still to be decided</h2>
+              <p>
+                Before launch this page has to name who is responsible for your data, how to reach
+                them, how long chats, keys and job settings are kept, and how to have them deleted.
+              </p>
+            </section>
+          </div>
+        </div>
       </div>
     </main>
     <!-- include: footer -->

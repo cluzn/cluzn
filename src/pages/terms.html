@@ -3,18 +3,115 @@
   <head>
     <!-- include: head -->
     <title>Terms | Cluzn</title>
-    <meta name="description" content="The rules for using this site." />
+    <meta name="description" content="What you agree to when you use this site." />
   </head>
   <body class="page">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Terms</h1>
-        <p>The rules for using this site.</p>
-        <p class="dim">
-          The terms have not been written yet. There is nothing to buy, borrow or lend here until
-          they are.
-        </p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>Terms</h1>
+          <p class="lead">What you agree to when you use this site.</p>
+        </div>
+        <div class="engraving" data-petals="14"></div>
+      </header>
+      <div class="container page-body">
+        <div class="with-contents">
+          <nav class="contents" aria-label="On this page">
+            <ul role="list">
+              <li><a href="#what">What this site is</a></li>
+              <li><a href="#final">Transactions are final</a></li>
+              <li><a href="#lending">If you lend</a></li>
+              <li><a href="#borrowing">If you borrow</a></li>
+              <li><a href="#staking">If you stake</a></li>
+              <li><a href="#compute">If you buy GPU time</a></li>
+              <li><a href="#risk">No audit</a></li>
+              <li><a href="#answers">Answers from Ask</a></li>
+              <li><a href="#pause">Pausing</a></li>
+              <li><a href="#open">Still to be decided</a></li>
+            </ul>
+          </nav>
+          <div class="prose legal">
+            <p class="draft">Draft, have a lawyer read this</p>
+            <section id="what">
+              <h2>What this site is</h2>
+              <p>
+                Cluzn is a website for contracts on Robinhood Chain. It shows what is in them and
+                prepares transactions for your wallet to sign. The contracts do the lending,
+                borrowing, staking and escrow. We do not hold your keys and cannot sign for you.
+              </p>
+            </section>
+            <section id="final">
+              <h2>Transactions are final</h2>
+              <p>
+                Once a transaction is confirmed we cannot reverse it. Read what your wallet shows
+                before you sign.
+              </p>
+            </section>
+            <section id="lending">
+              <h2>If you lend</h2>
+              <p>
+                Your USDG is lent to AI agents. Each line is backed by USDG locked beforehand, and
+                that money pays when a loan defaults. This can still fail, for example through a
+                mistake in a contract. You can withdraw only what is not lent out at that moment. No
+                return is promised.
+              </p>
+            </section>
+            <section id="borrowing">
+              <h2>If you borrow</h2>
+              <p>
+                You owe the amount drawn and the flat fee by the due date. Three days after that
+                date anyone can mark the loan as defaulted. Whoever backed the line then loses what
+                they locked, or the part of it that covers the debt and a penalty, and the default
+                stays in the agent's public record.
+              </p>
+            </section>
+            <section id="staking">
+              <h2>If you stake</h2>
+              <p>
+                Staked CLZN receives part of the fees the protocol really earned. If it earned
+                nothing, you receive nothing. The price of CLZN can fall to zero.
+              </p>
+            </section>
+            <section id="compute">
+              <h2>If you buy GPU time</h2>
+              <p>
+                You pay for minutes in advance. Unused minutes can be refunded, less a fee. It is 2%
+                at the start and can be changed. Machines are started by hand and can take a few
+                hours. You are responsible for what you run on them. Do not use them to break the
+                law, attack other systems or send spam.
+              </p>
+            </section>
+            <section id="risk">
+              <h2>No audit</h2>
+              <p>
+                The contracts have not been audited by a third party. They can contain mistakes that
+                lose everything in them. Do not use money you cannot afford to lose.
+              </p>
+            </section>
+            <section id="answers">
+              <h2>Answers from Ask</h2>
+              <p>
+                Answers in Ask are written by a computer model and can be wrong. They are not
+                financial, legal or tax advice.
+              </p>
+            </section>
+            <section id="pause">
+              <h2>Pausing</h2>
+              <p>
+                Protocol contracts can be paused in an emergency. New actions stop then. Repaying,
+                withdrawing, unstaking, closing, cancelling and refunding keep working.
+              </p>
+            </section>
+            <section id="open">
+              <h2>Still to be decided</h2>
+              <p>
+                Before launch this page has to name who runs Cluzn, which law applies, who may not
+                use the site, and how to reach us.
+              </p>
+            </section>
+          </div>
+        </div>
       </div>
     </main>
     <!-- include: footer -->

@@ -2,6 +2,8 @@
 // and work without JavaScript. A page asks for one with <!-- include: header -->.
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { selectChain } from '../src/config/chain.js';
+import { site } from '../src/config/site.js';
 import { PAGES, PAGES_DIR } from './pages.js';
 
 const PARTIALS_DIR = 'src/partials';
@@ -10,13 +12,26 @@ const PARTIALS_DIR = 'src/partials';
 export const markCurrent = (html, address) =>
   html.replaceAll(`<a href="${address}">`, `<a href="${address}" aria-current="page">`);
 
+/**
+ * List items for the links that exist. Only web addresses, because this becomes HTML as it is.
+ *
+ * @param {{ x: string, github: string }} links
+ */
+export const socialLinks = ({ x, github }) =>
+  Object.entries({ X: x, GitHub: github })
+    .filter(([, url]) => /^https:\/\/[\w./-]+$/.test(url))
+    .map(([name, url]) => `<li><a href="${url}" rel="noreferrer">${name}</a></li>`)
+    .join('');
+
 /** @returns {import('vite').Plugin} */
 export function partials() {
   let root = '';
+  let network = '';
   return {
     name: 'cluzn-partials',
     configResolved(config) {
       root = config.root;
+      network = selectChain(config.env.VITE_CHAIN).testnet ? 'Testnet' : 'Robinhood Chain';
     },
     configureServer(server) {
       server.watcher.on('change', (file) => {
@@ -31,7 +46,10 @@ export function partials() {
         const address = Object.keys(PAGES).find((key) => PAGES[key] === file);
         // The name can only be letters and dashes, so an include never leaves the partials folder.
         return html.replace(/<!-- include: ([a-z-]+) -->/g, (_match, name) => {
-          const partial = readFileSync(join(root, PARTIALS_DIR, `${name}.html`), 'utf8').trim();
+          const partial = readFileSync(join(root, PARTIALS_DIR, `${name}.html`), 'utf8')
+            .trim()
+            .replaceAll('{{network}}', network)
+            .replaceAll('{{social}}', socialLinks(site));
           return address ? markCurrent(partial, address) : partial;
         });
       },

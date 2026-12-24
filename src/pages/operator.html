@@ -5,14 +5,37 @@
     <title>Operator | Cluzn</title>
     <meta name="description" content="For the people who run Cluzn." />
     <meta name="robots" content="noindex" />
+    <script type="module" src="/src/pages/operator.js"></script>
   </head>
   <body class="page">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Operator console</h1>
-        <p>For the people who run Cluzn.</p>
-        <p class="dim">The console is not connected yet.</p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>Operator console</h1>
+          <p class="lead">For the people who run Cluzn.</p>
+        </div>
+        <div class="engraving" data-petals="3"></div>
+      </header>
+      <div class="container page-body">
+        <div class="block" data-slot="access"></div>
+        <section class="block" id="requests">
+          <h2 class="heading">Starter requests</h2>
+          <div data-slot="requests"></div>
+        </section>
+        <section class="block" id="jobs">
+          <h2 class="heading">Machines to start</h2>
+          <div data-slot="jobs"></div>
+        </section>
+        <section class="block" id="prices">
+          <h2 class="heading">Price proposals</h2>
+          <div data-slot="prices"></div>
+        </section>
+        <section class="block" id="coverage">
+          <h2 class="heading">Coverage</h2>
+          <div data-slot="coverage"></div>
+        </section>
+        <noscript><p>This part of the page needs JavaScript.</p></noscript>
       </div>
     </main>
     <!-- include: footer -->

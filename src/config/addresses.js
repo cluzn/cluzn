@@ -57,6 +57,14 @@ function addressesOn(chainId) {
 }
 
 /**
+ * For places that only show an address and can live without it.
+ *
+ * @param {ContractName} name
+ * @param {number} [chainId]
+ */
+export const findAddress = (name, chainId = chain.id) => addressesOn(chainId)[name];
+
+/**
  * @param {ContractName} name
  * @param {number} [chainId]
  * @returns {`0x${string}`}

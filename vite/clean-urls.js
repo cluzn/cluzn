@@ -2,22 +2,23 @@
 // vercel.json does the same with cleanUrls and trailingSlash.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { NOT_FOUND, PAGES, PAGES_DIR } from './pages.js';
-
-const ADDRESS_OF = new Map(Object.entries(PAGES).map(([address, file]) => [`/${file}`, address]));
+import { DEV_PAGES, NOT_FOUND, PAGES, PAGES_DIR } from './pages.js';
 
 /**
  * @param {string} url path and query as the browser sent them
+ * @param {Record<string, string>} [pages]
  * @returns {{ file: string, search: string } | { redirect: string } | null} null: not one of our pages
  */
-export function resolvePage(url) {
+export function resolvePage(url, pages = PAGES) {
   const at = url.indexOf('?');
   const path = at < 0 ? url : url.slice(0, at);
   const search = at < 0 ? '' : url.slice(at);
-  if (Object.hasOwn(PAGES, path)) return { file: PAGES[path], search };
+  if (Object.hasOwn(pages, path)) return { file: pages[path], search };
 
   const trimmed = path.replace(/\/+$/, '');
-  const address = ADDRESS_OF.get(path) ?? (Object.hasOwn(PAGES, trimmed) ? trimmed : null);
+  const address = Object.hasOwn(pages, trimmed)
+    ? trimmed
+    : Object.keys(pages).find((key) => `/${pages[key]}` === path);
   return address ? { redirect: address + search } : null;
 }
 
@@ -26,9 +27,10 @@ export function resolvePage(url) {
 
 /**
  * @param {string} prefix folder the page files are served from
+ * @param {Record<string, string>} pages
  * @param {(url: string) => Promise<string>} notFound
  */
-function createMiddlewares(prefix, notFound) {
+function createMiddlewares(prefix, pages, notFound) {
   /** @type {WeakSet<Req>} */
   const known = new WeakSet();
   const isRead = (/** @type {Req} */ req) => req.method === 'GET' || req.method === 'HEAD';
@@ -36,7 +38,7 @@ function createMiddlewares(prefix, notFound) {
   return {
     /** @param {Req} req @param {Res} res @param {() => void} next */
     before(req, res, next) {
-      const page = isRead(req) ? resolvePage(req.url ?? '/') : null;
+      const page = isRead(req) ? resolvePage(req.url ?? '/', pages) : null;
       if (page && 'redirect' in page) {
         res.writeHead(308, { location: page.redirect }).end();
         return;
@@ -65,15 +67,22 @@ export function cleanUrls() {
     enforce: 'post',
     configureServer(server) {
       const file = join(server.config.root, PAGES_DIR, NOT_FOUND);
-      const { before, after } = createMiddlewares(`/${PAGES_DIR}`, async (url) =>
-        server.transformIndexHtml(`/${PAGES_DIR}/${NOT_FOUND}`, await readFile(file, 'utf8'), url),
+      const { before, after } = createMiddlewares(
+        `/${PAGES_DIR}`,
+        { ...PAGES, ...DEV_PAGES },
+        async (url) =>
+          server.transformIndexHtml(
+            `/${PAGES_DIR}/${NOT_FOUND}`,
+            await readFile(file, 'utf8'),
+            url,
+          ),
       );
       server.middlewares.use(before);
       return () => server.middlewares.use(after);
     },
     configurePreviewServer(server) {
       const file = join(server.config.root, server.config.build.outDir, NOT_FOUND);
-      const { before, after } = createMiddlewares('', () => readFile(file, 'utf8'));
+      const { before, after } = createMiddlewares('', PAGES, () => readFile(file, 'utf8'));
       server.middlewares.use(before);
       return () => server.middlewares.use(after);
     },

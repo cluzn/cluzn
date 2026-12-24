@@ -1,0 +1,265 @@
+:root {
+  --header-height: 60px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 72px;
+  }
+}
+
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-24));
+  scrollbar-gutter: stable;
+}
+
+.header {
+  background: var(--ink-950);
+  border-bottom: 1px solid transparent;
+  height: var(--header-height);
+  position: sticky;
+  top: 0;
+  transition:
+    transform var(--time-panel) var(--ease),
+    background-color var(--time-control) var(--ease),
+    border-color var(--time-control) var(--ease);
+  z-index: 50;
+}
+
+.header.is-solid {
+  border-bottom-color: var(--line);
+}
+
+.header.is-hidden {
+  transform: translateY(-100%);
+}
+
+/* On the home page the hero reaches up behind the header. */
+.is-home .header {
+  margin-bottom: calc(-1 * var(--header-height));
+}
+
+.is-home .header:not(.is-solid) {
+  background: transparent;
+}
+
+.header-bar {
+  align-items: center;
+  display: flex;
+  gap: var(--space-24);
+  height: 100%;
+  justify-content: space-between;
+}
+
+.brand {
+  align-items: center;
+  color: var(--paper);
+  display: inline-flex;
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  gap: 10px;
+  letter-spacing: -0.02em;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--paper);
+}
+
+.header-nav {
+  display: none;
+  gap: clamp(20px, 2.4vw, 36px);
+  height: 100%;
+}
+
+.header-nav a {
+  align-items: center;
+  color: var(--paper-dim);
+  display: flex;
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+  position: relative;
+  text-decoration: none;
+}
+
+.header-nav a:hover,
+.header-nav a[aria-current] {
+  color: var(--paper);
+}
+
+.header-nav a[aria-current]::after {
+  background: var(--gold-500);
+  bottom: -1px;
+  content: '';
+  height: 2px;
+  inset-inline: 0;
+  position: absolute;
+}
+
+.header-side {
+  align-items: center;
+  display: none;
+  gap: var(--space-24);
+}
+
+.network {
+  align-items: center;
+  color: var(--paper-dim);
+  display: inline-flex;
+  font-size: var(--small-size);
+  gap: var(--space-8);
+  white-space: nowrap;
+}
+
+.network::before {
+  background: var(--em-500);
+  content: '';
+  height: 8px;
+  width: 8px;
+}
+
+@media (min-width: 960px) {
+  .header-nav,
+  .header-side {
+    display: flex;
+  }
+
+  .menu-button {
+    display: none;
+  }
+}
+
+/* The page changes at once, and only the gold line travels from the old place to the new one. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .header-nav a[aria-current]::after {
+    view-transition-name: nav-line;
+  }
+
+  .rail a[aria-current]::after {
+    view-transition-name: rail-line;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 350ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  ::view-transition-old(root) {
+    display: none;
+  }
+}
+
+.menu-button {
+  height: 44px;
+  margin-right: -10px;
+  position: relative;
+  width: 44px;
+}
+
+.menu-button::before,
+.menu-button::after {
+  background: currentcolor;
+  content: '';
+  height: 2px;
+  inset-inline: 10px;
+  position: absolute;
+}
+
+.menu-button::before {
+  top: 17px;
+}
+
+.menu-button::after {
+  bottom: 17px;
+}
+
+/* The same button at the same place, crossed. */
+.menu .menu-button::before {
+  top: 21px;
+  transform: rotate(45deg);
+}
+
+.menu .menu-button::after {
+  bottom: 21px;
+  transform: rotate(-45deg);
+}
+
+.menu {
+  background: var(--ink-900);
+  border: 0;
+  color: inherit;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  width: 100vw;
+}
+
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-bar {
+  flex: none;
+  height: var(--header-height);
+}
+
+.menu-links {
+  display: grid;
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: clamp(40px, min(12vw, 8.5dvh), 72px);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1;
+}
+
+.menu-links a {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  color: var(--paper);
+  display: flex;
+  min-height: 52px;
+  text-decoration: none;
+}
+
+.menu-links a[aria-current] {
+  color: var(--gold-300);
+}
+
+.menu-links a:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu-foot {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex: none;
+  gap: var(--space-16);
+  justify-content: space-between;
+  padding-block: var(--space-24) calc(var(--space-24) + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] {
+    animation: menu-in var(--time-panel) var(--ease);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-24)));
+  }
+}

@@ -7,14 +7,33 @@
       name="description"
       content="Lock a GPU price, prepay the minutes, and get back what you do not use."
     />
+
+    <script type="module" src="/src/pages/compute.js"></script>
   </head>
   <body class="page">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>GPU desk</h1>
-        <p>Lock a GPU price, prepay the minutes, and get back what you do not use.</p>
-        <p class="dim">No GPU prices have been published yet.</p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>GPU desk</h1>
+          <p class="lead">
+            Lock a GPU price, prepay the minutes, and get back what you do not use.
+          </p>
+        </div>
+        <div class="engraving" data-petals="12"></div>
+      </header>
+      <div class="container page-body">
+        <div class="block" data-slot="desk"></div>
+        <section class="block" id="orders">
+          <h2 class="heading">Your orders</h2>
+          <div data-slot="orders"></div>
+        </section>
+        <section class="block" id="machines">
+          <h2 class="heading">Machines</h2>
+          <p class="block-lead">Machines are started by hand and can take a few hours.</p>
+          <div data-slot="machines"></div>
+        </section>
+        <noscript><p>This part of the page needs JavaScript.</p></noscript>
       </div>
     </main>
     <!-- include: footer -->

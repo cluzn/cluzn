@@ -1,0 +1,31 @@
+.service {
+  align-items: center;
+  display: inline-flex;
+  font-weight: var(--weight-medium);
+  gap: var(--space-8);
+}
+
+.service::before {
+  border: 1px solid currentcolor;
+  content: '';
+  height: 8px;
+  width: 8px;
+}
+
+.service[data-word='Working'] {
+  color: var(--em-300);
+}
+
+.service[data-word='Slow'] {
+  color: var(--warn);
+}
+
+.service[data-word='Down'] {
+  color: var(--bad);
+}
+
+.service[data-word='Working']::before,
+.service[data-word='Slow']::before,
+.service[data-word='Down']::before {
+  background: currentcolor;
+}

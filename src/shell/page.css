@@ -1,0 +1,186 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.page > main {
+  flex: 1;
+}
+
+/* The sheet of green paper every page starts with. */
+.page-head {
+  background: var(--ink-900);
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+
+.page-head-text {
+  display: grid;
+  gap: var(--space-16);
+  padding-block: clamp(48px, 7vw, 96px) clamp(32px, 4vw, 56px);
+}
+
+.page-head h1 {
+  max-width: 12em;
+}
+
+.lead {
+  color: var(--paper-dim);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.5;
+}
+
+.engraving {
+  height: 620px;
+  position: absolute;
+  right: max(-180px, -14vw);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 620px;
+  z-index: -1;
+}
+
+.engraving path {
+  fill: none;
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+
+.engraving .engraving-gold {
+  opacity: 0.55;
+  stroke: var(--gold-700);
+}
+
+@media (max-width: 767px) {
+  .engraving {
+    height: 420px;
+    right: -250px;
+    top: 30%;
+    width: 420px;
+  }
+}
+
+.page-body {
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+.block + .block {
+  margin-top: var(--space-72);
+}
+
+.block {
+  scroll-margin-top: calc(var(--header-height) + var(--space-24));
+}
+
+.heading {
+  font-size: 34px;
+  line-height: 1.05;
+  margin-bottom: var(--space-24);
+}
+
+.heading + .block-lead {
+  color: var(--paper-dim);
+  margin-block: calc(-1 * var(--space-8)) var(--space-24);
+}
+
+.heading:has(+ .block-lead) {
+  margin-bottom: var(--space-16);
+}
+
+.flow {
+  display: grid;
+  gap: var(--space-32);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* App pages: a rail on the left from 960 px, a bar with the same four links below that. */
+.has-rail {
+  --bottom-bar: calc(60px + env(safe-area-inset-bottom));
+}
+
+.rail {
+  background: var(--ink-900);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: var(--bottom-bar);
+  inset: auto 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  position: fixed;
+  z-index: 40;
+}
+
+.rail a {
+  align-items: center;
+  color: var(--paper-dim);
+  display: flex;
+  font-size: 15px;
+  font-weight: var(--weight-medium);
+  justify-content: center;
+  position: relative;
+  text-decoration: none;
+}
+
+.rail a:hover,
+.rail a[aria-current] {
+  color: var(--paper);
+}
+
+.rail a[aria-current]::after {
+  background: var(--gold-500);
+  content: '';
+  height: 2px;
+  inset: -1px 0 auto;
+  position: absolute;
+}
+
+.rail a:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (min-width: 960px) {
+  .has-rail {
+    --bottom-bar: 0px;
+  }
+
+  /* The title starts where the content starts, so the rail stands alone in its own column. */
+  .has-rail .page-head-text,
+  .has-rail .page-body {
+    column-gap: var(--space-48);
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+  }
+
+  .has-rail .page-head-text > *,
+  .has-rail .page-body > .content {
+    grid-column: 2;
+  }
+
+  .rail {
+    align-self: start;
+    background: none;
+    border-top: 0;
+    display: block;
+    grid-row: 1;
+    height: auto;
+    inset: auto;
+    padding: 0;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-32));
+    z-index: auto;
+  }
+
+  .rail a {
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+    justify-content: start;
+    min-height: 48px;
+  }
+
+  .rail a[aria-current]::after {
+    inset: auto 0 -1px;
+  }
+}

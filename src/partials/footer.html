@@ -1,10 +1,46 @@
-<footer class="site-footer">
-  <div class="container site-bar small">
-    <p class="dim">Contracts are public. They have not been audited by a third party.</p>
-    <nav class="site-links" aria-label="More">
-      <a href="/status">Status</a>
-      <a href="/terms">Terms</a>
-      <a href="/privacy">Privacy</a>
+<footer class="footer">
+  <div class="container">
+    <nav class="footer-columns" aria-label="Footer">
+      <div>
+        <h2>Protocol</h2>
+        <ul role="list">
+          <li><a href="/app/lend">Lend</a></li>
+          <li><a href="/app/borrow">Borrow</a></li>
+          <li><a href="/app/stake">Stake</a></li>
+          <li><a href="/board">Board</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Compute</h2>
+        <ul role="list">
+          <li><a href="/compute">GPU desk</a></li>
+          <li><a href="/compute#orders">Orders</a></li>
+          <li><a href="/compute#machines">Machines</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Build</h2>
+        <ul role="list">
+          <li><a href="/docs">Docs</a></li>
+          <li><a href="/docs#mcp">MCP</a></li>
+          <li><a href="/docs#api">API</a></li>
+          <li><a href="/docs#contracts">Contracts</a></li>
+          <li><a href="/status">Status</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Cluzn</h2>
+        <ul role="list">
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          {{social}}
+        </ul>
+      </div>
     </nav>
+    <div class="footer-row">
+      <p>Contracts are public. They have not been audited by a third party.</p>
+      <p class="footer-status">API <span data-api-status>not checked</span></p>
+    </div>
   </div>
+  <span class="footer-word" aria-hidden="true">Cluzn</span>
 </footer>

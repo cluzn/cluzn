@@ -7,14 +7,27 @@
       name="description"
       content="Stakers receive half of the protocol fees in USDG, paid out over seven days."
     />
+
+    <script type="module" src="/src/pages/app/stake.js"></script>
   </head>
-  <body class="page">
+  <body class="page has-rail">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Stake CLZN</h1>
-        <p>Stakers receive half of the protocol fees in USDG, paid out over seven days.</p>
-        <p class="dim">Staking opens when the contracts are deployed.</p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>Stake CLZN</h1>
+          <p class="lead">
+            Stakers receive half of the protocol fees in USDG, paid out over seven days.
+          </p>
+        </div>
+        <div class="engraving" data-petals="10"></div>
+      </header>
+      <div class="container page-body">
+        <!-- include: rail -->
+        <div class="content">
+          <div class="block" data-slot="stake"></div>
+          <noscript><p>This part of the page needs JavaScript.</p></noscript>
+        </div>
       </div>
     </main>
     <!-- include: footer -->

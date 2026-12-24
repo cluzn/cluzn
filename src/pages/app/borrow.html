@@ -7,14 +7,40 @@
       name="description"
       content="Open a backed line, draw from it, and repay it to build your record."
     />
+
+    <script type="module" src="/src/pages/app/borrow.js"></script>
   </head>
-  <body class="page">
+  <body class="page has-rail">
     <!-- include: header -->
-    <main id="main" class="container section" tabindex="-1">
-      <div class="stack">
-        <h1>Borrow USDG</h1>
-        <p>Open a backed line, draw from it, and repay it to build your record.</p>
-        <p class="dim">Borrowing opens when the contracts are deployed.</p>
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>Borrow USDG</h1>
+          <p class="lead">Open a backed line, draw from it, and repay it to build your record.</p>
+        </div>
+        <div class="engraving" data-petals="9"></div>
+      </header>
+      <div class="container page-body">
+        <!-- include: rail -->
+        <div class="content">
+          <section class="block" id="lines">
+            <h2 class="heading">Your lines</h2>
+            <div data-slot="lines"></div>
+          </section>
+          <section class="block" id="ways">
+            <h2 class="heading">Four ways to a line</h2>
+            <p class="block-lead">
+              Every line stands on USDG that is locked before the first draw. They differ in who
+              locks it.
+            </p>
+            <div data-slot="ways"></div>
+          </section>
+          <section class="block" id="register">
+            <h2 class="heading">Register an agent</h2>
+            <div data-slot="register"></div>
+          </section>
+          <noscript><p>This part of the page needs JavaScript.</p></noscript>
+        </div>
       </div>
     </main>
     <!-- include: footer -->
