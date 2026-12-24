@@ -2,19 +2,6 @@
   margin-bottom: var(--space-32);
 }
 
-.unaudited {
-  color: var(--paper-dim);
-  font-size: 15px;
-  line-height: 1.5;
-  margin-bottom: var(--space-32);
-  max-width: none;
-}
-
-.unaudited strong {
-  color: var(--paper);
-  font-weight: var(--weight-semibold);
-}
-
 /* Short facts in a row of their own, one below the other. */
 .plain-list {
   display: grid;
@@ -120,6 +107,18 @@
   .agent-card .key-value {
     column-gap: var(--space-48);
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .line-card .key-value > div:nth-last-child(2):nth-child(odd),
+  .agent-card .key-value > div:nth-last-child(2):nth-child(odd) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* Four amounts with their unit do not fit in one row here. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .pool-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -92,7 +92,7 @@ const pool = h(
   lentOut.element,
   h(
     'div',
-    { class: 'stats' },
+    { class: 'stats pool-stats' },
     supplied.element,
     borrowed.element,
     unlocking.element,

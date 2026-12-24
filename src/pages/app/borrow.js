@@ -219,7 +219,7 @@ const sponsor = sponsorScreen(visit.limit);
 if (visitBlock && (visit.line !== null || visit.sponsor !== null)) {
   visitBlock.hidden = false;
   if (visitTitle) {
-    visitTitle.textContent = visit.line !== null ? `Line ${visit.line}` : 'Back an agent';
+    visitTitle.textContent = visit.line !== null ? 'The line you looked up' : 'Back an agent';
   }
   fillSlot('visit', skeleton({ like: 'text', rows: 4 }).element);
 }

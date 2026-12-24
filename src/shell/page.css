@@ -200,3 +200,17 @@
     inset: auto 0 -1px;
   }
 }
+
+/* On every page that can move money. */
+.unaudited {
+  color: var(--paper-dim);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: var(--space-32);
+  max-width: none;
+}
+
+.unaudited strong {
+  color: var(--paper);
+  font-weight: var(--weight-semibold);
+}
