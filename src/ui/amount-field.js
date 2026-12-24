@@ -1,6 +1,6 @@
 import './amount-field.css';
 import { h } from '../lib/dom.js';
-import { parseUnitsSafe, toInputText } from '../lib/money.js';
+import { formatFixed, parseUnitsSafe, toInputText } from '../lib/money.js';
 import { field } from './field.js';
 
 /**
@@ -81,7 +81,7 @@ export function amountField(initial) {
     max.toggleAttribute('disabled', disabled || balance === 0n);
     max.setAttribute('aria-label', `Use the most: ${label}`);
     // A dash, because an unknown balance is not a balance of zero.
-    const shown = balance === null ? '–' : toInputText(balance, props.decimals);
+    const shown = balance === null ? '–' : formatFixed(balance, props.decimals, 2);
     base.update({ label, hint, disabled, aside: `${balanceLabel} ${shown}` });
     read();
   };

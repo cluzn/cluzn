@@ -19,7 +19,9 @@ html:has(dialog:modal) {
 }
 
 .dialog-sheet {
-  background: linear-gradient(225deg, var(--gold-500) 0 11px, transparent 11px), var(--ink-800);
+  background:
+    linear-gradient(225deg, var(--gold-500) 0 11px, transparent 11px) no-repeat,
+    var(--ink-800);
   clip-path: var(--cut-corner);
   display: grid;
   gap: var(--space-24);

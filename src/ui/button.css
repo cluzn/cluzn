@@ -103,9 +103,11 @@
 
 .button-primary::before {
   background:
-    linear-gradient(225deg, var(--gold-700) 0 11.5px, transparent 11.5px),
-    linear-gradient(var(--gold-300) 0 2px, transparent 2px),
-    linear-gradient(0deg, var(--gold-700) 0 3px, transparent 3px), var(--face, var(--gold-500));
+    /* no-repeat: a height with a fraction of a pixel would start a second row of tiles. */
+    linear-gradient(225deg, var(--gold-700) 0 11.5px, transparent 11.5px) no-repeat,
+    linear-gradient(var(--gold-300) 0 2px, transparent 2px) no-repeat,
+    linear-gradient(0deg, var(--gold-700) 0 3px, transparent 3px) no-repeat,
+    var(--face, var(--gold-500));
   border-radius: 0;
   clip-path: var(--cut-corner);
 }

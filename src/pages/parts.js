@@ -21,7 +21,7 @@ export const notOpenYet = (what) =>
     text: 'The contracts have not been deployed. Until then nothing on this page can move money.',
   }).element;
 
-/** Two columns from 768 px up. @param {Node} wide @param {Node} narrow */
+/** Two columns from 960 px up. @param {Node} wide @param {Node} narrow */
 export const split = (wide, narrow) =>
   h(
     'div',

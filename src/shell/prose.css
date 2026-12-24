@@ -108,6 +108,10 @@
   padding: var(--space-16);
 }
 
+.prose pre code {
+  font-size: inherit;
+}
+
 .draft {
   border-top: 1px solid var(--warn);
   color: var(--warn);

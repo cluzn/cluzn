@@ -43,7 +43,7 @@ export const icons = {
   drawn: () => icon(line('M2.75 2.75h10.5v10.5H2.75z'), line('M2.75 8h10.5v5.25H2.75z', solid)),
   dueSoon: () => icon(line('M8 1.75 14.25 8 8 14.25 1.75 8z'), line('M8 5v3.25l2 1.5')),
   late: () => icon(line('M8 1 15 14.5H1z', solid)),
-  defaulted: () => icon(line('M7 2.75H2.75v10.5H6M10 2.75h3.25v10.5H9M9.5 1 6.5 6l3 3.5-3 5.5')),
+  defaulted: () => icon(line('M2 2h7L6 7l2 7H2zM11.5 2H14v12h-3.5L8.5 7z', solid)),
   closed: () =>
     icon(
       line('M2 2h12v12H2z', solid),

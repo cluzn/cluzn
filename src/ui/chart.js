@@ -159,7 +159,7 @@ export const barChart = (props) =>
       const left = (/** @type {number} */ i) => (i + 0.5) / points.length;
       const bars = points.map((_, i) => h('span', { style: { height: `${height(i) * 100}%` } }));
       return {
-        shape: h('div', { class: 'chart-bars', 'aria-hidden': 'true' }, bars),
+        shape: h('div', { class: 'chart-columns', 'aria-hidden': 'true' }, bars),
         left,
         top: (i) => 1 - height(i),
       };

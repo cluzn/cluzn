@@ -20,7 +20,7 @@
 }
 
 .panel::before {
-  background: linear-gradient(225deg, var(--gold-500) 0 14px, var(--line) 14px);
+  background: linear-gradient(225deg, var(--gold-500) 0 14px, var(--line) 14px) no-repeat;
   clip-path: var(--cut-corner);
 }
 

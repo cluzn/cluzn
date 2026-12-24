@@ -75,7 +75,7 @@ const groupThousands = (whole) => whole.toString().replace(/\B(?=(\d{3})+$)/g, '
  * @param {number} decimals
  * @param {number} digits
  */
-function formatFixed(value, decimals, digits) {
+export function formatFixed(value, decimals, digits) {
   assertBigInt(value);
   const size = value < 0n ? -value : value;
   const sign = value < 0n ? '-' : '';

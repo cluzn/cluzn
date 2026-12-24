@@ -5,7 +5,8 @@
   width: 100%;
 }
 
-/* Children take the full width on phones. Set --span on a child for its columns from 768 px up. */
+/* Children take the full width at first. Set --span on a child for its columns from 960 px up:
+   on a tablet two columns are too narrow for a form. */
 .grid {
   column-gap: var(--space-24);
   display: grid;
@@ -18,7 +19,7 @@
   min-width: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .grid > * {
     grid-column: span var(--span, var(--columns));
   }

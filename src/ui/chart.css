@@ -73,26 +73,26 @@
   opacity: 1;
 }
 
-.chart-bars ~ .chart-dot,
-.chart-bars ~ .chart-cursor {
+.chart-columns ~ .chart-dot,
+.chart-columns ~ .chart-cursor {
   display: none;
 }
 
-.chart-bars {
+.chart-columns {
   align-items: end;
   display: flex;
   gap: 2px;
   height: 100%;
 }
 
-.chart-bars span {
+.chart-columns span {
   --bar: var(--gold-500);
   /* Painted in the middle of its slot, so that a few bars stay slim without moving apart. */
   background: linear-gradient(var(--bar), var(--bar)) center / min(100%, 48px) 100% no-repeat;
   flex: 1;
 }
 
-.chart-bars .is-on {
+.chart-columns .is-on {
   --bar: var(--paper);
 }
 

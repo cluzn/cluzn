@@ -2,6 +2,11 @@
   width: 100%;
 }
 
+/* Without content there is nothing to give the columns their widths. */
+.skeleton .table {
+  table-layout: fixed;
+}
+
 /* As tall as the text it stands for, because it sits in the same line box. */
 .skeleton-bar {
   animation: breathe 1.6s ease-in-out infinite alternate;

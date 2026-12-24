@@ -91,6 +91,7 @@
 }
 
 .flow {
+  align-content: start;
   display: grid;
   gap: var(--space-32);
   grid-template-columns: minmax(0, 1fr);
