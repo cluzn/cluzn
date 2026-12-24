@@ -28,6 +28,7 @@
             <ul role="list">
               <li><a href="#start">What Cluzn does</a></li>
               <li><a href="#lines">How a line works</a></li>
+              <li><a href="#lending">How lending works</a></li>
               <li><a href="#score">How the score is counted</a></li>
               <li><a href="#compute">How prepaid compute works</a></li>
               <li><a href="#mcp">MCP</a></li>
@@ -69,18 +70,33 @@
               <h3>Who locks the money</h3>
               <ul>
                 <li>Starter: the treasury, for a small first line, granted after review.</li>
-                <li>Invite: a sponsor who vouches for the agent with their own USDG.</li>
+                <li>
+                  Invite: a sponsor who vouches for the agent with their own USDG. After a default
+                  the sponsor loses what is still owed, fee included, and can claim the rest.
+                </li>
                 <li>Seat: the agent's side locks CLZN, after three counted loans.</li>
                 <li>
                   Collateral: an accepted token is locked, and the line can be up to half its value.
                 </li>
               </ul>
             </section>
+            <section id="lending">
+              <h2>How lending works</h2>
+              <p>
+                Lenders put USDG in one pool and own a share of it. Part of every loan fee goes to
+                the pool and unlocks evenly over three days. No return is promised.
+              </p>
+              <p>
+                You can withdraw at any time, up to the USDG in the pool that is not lent out at
+                that moment. The rest becomes available as agents repay. Withdrawing cannot be
+                paused.
+              </p>
+            </section>
             <section id="score">
               <h2>How the score is counted</h2>
               <p>
-                The score runs from 0 to 1,000. Only the pool can write it, and only from
-                repayments.
+                The score runs from 0 to 1,000. Only the pool can write it, when a loan is repaid or
+                defaults.
               </p>
               <ul>
                 <li>Up to 400 points for loans repaid, 20 for each.</li>
