@@ -1,0 +1,157 @@
+.tools {
+  background: var(--ink-900);
+  margin-top: var(--space-section);
+  padding-block: clamp(72px, 9vw, 136px);
+}
+
+.tools-body {
+  display: grid;
+  gap: var(--space-72);
+  margin-top: var(--space-48);
+}
+
+.tools-list > li {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-16);
+  position: relative;
+}
+
+.tools-list > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.tools-list h3 {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+}
+
+.tools-list h3 button {
+  color: var(--paper);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+/* The whole row can be pressed. On phones the panel lies inside the row, above this layer. */
+.tools-list h3 button::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.tools-list li:hover h3 button {
+  color: var(--gold-300);
+}
+
+.tools-list li.is-open::before {
+  background: var(--gold-500);
+  content: '';
+  height: 2px;
+  inset: -1px 0 auto;
+  position: absolute;
+}
+
+.tools-list p {
+  color: var(--paper-dim);
+  font-size: 15px;
+  line-height: 1.45;
+  margin-top: var(--space-4);
+}
+
+.tool-panel {
+  display: grid;
+  gap: var(--space-24);
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  z-index: 1;
+}
+
+.tools-list .tool-panel {
+  padding-top: var(--space-24);
+}
+
+.tool-block-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.tool-block-head p,
+.tools-list .tool-block-head p {
+  color: var(--paper-dim);
+  font-size: var(--small-size);
+  margin: 0;
+}
+
+.tool-block pre {
+  background: var(--ink-950);
+  font-size: 14px;
+  line-height: 1.6;
+  max-height: 420px;
+  overflow: auto;
+  padding: var(--space-16);
+  scrollbar-color: var(--line) transparent;
+}
+
+.tool-panel .tool-block:last-child pre {
+  min-height: 168px;
+  white-space: pre-wrap;
+}
+
+.tool-block code {
+  font-size: inherit;
+}
+
+.tools-connect {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-24) var(--space-72);
+  margin-top: var(--space-72);
+  padding-top: var(--space-32);
+}
+
+.tools-connect h3 {
+  font-size: 20px;
+}
+
+.tools-connect p {
+  color: var(--paper-dim);
+}
+
+.tool-setup {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  /* As tall as the list. A long answer scrolls inside. */
+  .tools-panel {
+    position: relative;
+  }
+
+  .tools-panel .tool-panel {
+    grid-template-rows: auto minmax(0, 1fr);
+    inset: 0;
+    position: absolute;
+  }
+
+  .tools-panel .tool-block:last-child {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tools-panel .tool-block:last-child pre {
+    flex: 1;
+    max-height: none;
+  }
+
+  .tools-body,
+  .tools-connect {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}

@@ -1,0 +1,86 @@
+.closing {
+  background: var(--ink-900);
+  display: flex;
+  height: 70vh;
+  isolation: isolate;
+  margin-top: var(--space-section);
+  min-height: 460px;
+  overflow: clip;
+  position: relative;
+}
+
+.closing-sheet {
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+}
+
+.closing-sheet canvas,
+.closing-sheet img {
+  height: 100%;
+  width: 100%;
+}
+
+.closing-sheet canvas {
+  touch-action: pan-y;
+}
+
+.closing-sheet img {
+  clip-path: polygon(56% 0, 100% 0, 100% 100%, 67% 100%, 64% 82%, 65% 61%, 60% 44%, 61% 23%);
+  object-fit: cover;
+}
+
+.closing-words {
+  align-self: center;
+  margin-left: max(var(--side), calc((100% - var(--width-max)) / 2));
+  position: relative;
+}
+
+/* Keeps the cursor off the paper around the words, further than the largest tear reaches. */
+.closing-words::before {
+  content: '';
+  inset: -13vh -13vh -13vh -10vw;
+  position: absolute;
+}
+
+.closing-words > * {
+  position: relative;
+}
+
+.closing h2 {
+  font-size: clamp(44px, 5.6vw, 88px);
+  max-width: 5.6em;
+}
+
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  margin-top: var(--space-32);
+}
+
+.closing .button-secondary::before {
+  background: var(--ink-950);
+}
+
+.closing .button-secondary:hover::before {
+  background: var(--ink-700);
+}
+
+/* On phones the sheet is wider than the window, which moves the tear to the right, and the words
+   stand low, where the slanted tear is furthest away. */
+@media (max-width: 767px) {
+  .closing-sheet {
+    right: -34vw;
+  }
+
+  .closing-words {
+    align-self: end;
+    margin: 0 0 var(--space-48) var(--side);
+  }
+
+  .closing-actions {
+    align-items: start;
+    flex-direction: column;
+  }
+}

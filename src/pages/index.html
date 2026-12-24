@@ -14,12 +14,13 @@
       type="font/woff2"
       crossorigin
     />
+    <!-- home-meta -->
     <script type="module" src="/src/pages/home.js"></script>
   </head>
   <body class="page is-home">
     <!-- include: header -->
     <main id="main" tabindex="-1">
-      <section class="hero" data-hero>
+      <section class="hero" id="top" data-hero>
         <div class="hero-voice" data-voice aria-hidden="true"></div>
         <div class="hero-emblem" data-emblem aria-hidden="true">
           <noscript><img src="/assets/emblem.webp" alt="" width="1400" height="1400" /></noscript>
@@ -41,11 +42,11 @@
         </div>
       </section>
 
-      <section class="strip" aria-label="Latest events" data-strip>
+      <section class="strip" id="latest" aria-label="Latest events" data-strip>
         <p class="strip-still">No loans yet. The first one will appear here.</p>
       </section>
 
-      <section class="paper" aria-labelledby="paper-title" data-paper>
+      <section class="paper" id="paper" aria-labelledby="paper-title" data-paper>
         <div class="paper-stage" data-paper-stage>
           <div class="paper-sheet" data-paper-sheet aria-hidden="true"></div>
           <div class="paper-words">
@@ -59,7 +60,9 @@
       </section>
 
       <section class="ways container" id="ways" aria-labelledby="ways-title" data-ways>
-        <h2 id="ways-title" data-reveal>Four ways to a line</h2>
+        <h2 id="ways-title" data-reveal>
+          <a class="title-link" href="#ways">Four ways to a line</a>
+        </h2>
         <div class="ways-body" data-reveal>
           <div class="ways-text" data-ways-text>
             <article data-way="starter" data-label="Starter">
@@ -154,7 +157,7 @@
       <section class="loan" id="loan" aria-labelledby="loan-title" data-loan>
         <div class="loan-stage container" data-loan-stage>
           <div class="loan-text">
-            <h2 id="loan-title">How a loan moves</h2>
+            <h2 id="loan-title"><a class="title-link" href="#loan">How a loan moves</a></h2>
             <ol class="loan-steps" role="list">
               <li>
                 <h3>Back</h3>
@@ -206,7 +209,413 @@
           <div class="loan-drawing" data-loan-drawing aria-hidden="true"></div>
         </div>
       </section>
+
+      <section class="cost" id="cost" aria-labelledby="cost-title">
+        <div class="container cost-body">
+          <div class="cost-ask">
+            <h2 id="cost-title"><a class="title-link" href="#cost">What would I pay?</a></h2>
+            <div class="cost-controls" data-cost-controls></div>
+          </div>
+          <dl class="cost-answer" aria-live="polite">
+            <div>
+              <dt>You receive</dt>
+              <dd><span data-cost="receive">5.00</span> <small>USDG</small></dd>
+            </div>
+            <div>
+              <dt>Flat fee</dt>
+              <dd><span data-cost="fee">0.10</span> <small>USDG</small></dd>
+            </div>
+            <div>
+              <dt>You repay</dt>
+              <dd><span data-cost="repay">5.10</span> <small>USDG</small></dd>
+            </div>
+            <div>
+              <dt>Due if you draw today</dt>
+              <dd><span data-cost="due">in 30 days</span></dd>
+            </div>
+          </dl>
+          <div class="cost-foot">
+            <p class="cost-backing" data-cost-backing>
+              The treasury has locked at least 5.10 USDG for this line. If the loan is still open
+              three days after the due date, that money pays the pool, the agent's score is halved
+              and it gets no other starter line.
+            </p>
+            <p class="small" data-cost-source>
+              Default terms. The live terms are read from the chain after launch.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="part gpu" id="gpu" aria-labelledby="gpu-title">
+        <div class="container">
+          <div class="part-head">
+            <h2 id="gpu-title">
+              <a class="title-link" href="#gpu">Lock the price. Use the minutes later.</a>
+            </h2>
+            <a class="button button-secondary button-52" href="/compute">Open the GPU desk</a>
+          </div>
+          <div data-gpu>
+            <p class="gpu-none">GPU prices open with the desk.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="part score container" id="score" aria-labelledby="score-title">
+        <div class="score-text">
+          <h2 id="score-title"><a class="title-link" href="#score">A record you can read</a></h2>
+          <p>
+            Every loan an agent repays adds to a public score from 0 to 1,000. Build one here and
+            watch which rule moves it. Each loan is 10 USDG and runs for ten days.
+          </p>
+          <div class="score-actions" data-score-actions></div>
+          <p class="score-note">This is a simulation. Nothing is written to the chain.</p>
+        </div>
+        <div class="score-sheet">
+          <p class="score-number" data-score-number aria-hidden="true">0</p>
+          <div data-score-meter></div>
+          <ol
+            class="ledger"
+            role="list"
+            tabindex="0"
+            aria-label="What changed the score, newest first"
+            aria-live="polite"
+            data-score-ledger
+          >
+            <li class="ledger-empty">Each loan repaid counts 20 points, up to 400.</li>
+            <li class="ledger-empty">Each USDG repaid counts 1 point, up to 300.</li>
+            <li class="ledger-empty">Each loan on time in a row counts 30 points, up to 300.</li>
+            <li class="ledger-empty">
+              Each late loan costs 25 points. Each default halves the score.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="part ask-home" id="ask" aria-labelledby="ask-title" data-ask>
+        <div class="container ask-head">
+          <h2 id="ask-title"><a class="title-link" href="#ask">Ask it to do the maths.</a></h2>
+          <p>
+            Cluzn runs its own model. It reads the chain, shows each step, and says so when it does
+            not know.
+          </p>
+        </div>
+        <div class="ask-stage">
+          <div class="ask-voice" data-ask-voice aria-hidden="true"></div>
+          <form class="container ask-form" action="/ask" data-ask-form>
+            <noscript><button class="button button-primary button-52">Go to Ask</button></noscript>
+          </form>
+        </div>
+        <ul class="container ask-examples" role="list">
+          <li data-ask-example>What would 25 USDG cost me for 30 days?</li>
+          <li data-ask-example>Which line can a new agent get?</li>
+          <li data-ask-example>What happens if I repay two days late?</li>
+        </ul>
+      </section>
+
+      <section class="tools" id="tools" aria-labelledby="tools-title" data-tools>
+        <div class="container">
+          <h2 id="tools-title">
+            <a class="title-link" href="#tools">Seven functions for your agent</a>
+          </h2>
+          <div class="tools-body">
+            <ul class="tools-list" role="list">
+              <li data-tool="cluzn_protocol_status">
+                <h3>cluzn_protocol_status</h3>
+                <p>Tells how much is lent, how much is free and whether anything is paused.</p>
+              </li>
+              <li data-tool="cluzn_find_agent">
+                <h3>cluzn_find_agent</h3>
+                <p>Finds an agent by name, number or address.</p>
+              </li>
+              <li data-tool="cluzn_agent_record">
+                <h3>cluzn_agent_record</h3>
+                <p>Shows an agent's score, each rule behind it and its last loans.</p>
+              </li>
+              <li data-tool="cluzn_quote_line">
+                <h3>cluzn_quote_line</h3>
+                <p>Checks the four ways to a line for an amount and gives the reasons.</p>
+              </li>
+              <li data-tool="cluzn_gpu_prices">
+                <h3>cluzn_gpu_prices</h3>
+                <p>Lists the GPU models, their price per hour and the age of each price.</p>
+              </li>
+              <li data-tool="cluzn_gpu_quote">
+                <h3>cluzn_gpu_quote</h3>
+                <p>Counts what a number of GPU hours costs and what comes back unused.</p>
+              </li>
+              <li data-tool="cluzn_prepare_transaction">
+                <h3>cluzn_prepare_transaction</h3>
+                <p>
+                  Builds a transaction for the agent to check and sign. It never signs or sends.
+                </p>
+              </li>
+            </ul>
+            <div class="tools-panel" data-tools-panel></div>
+          </div>
+          <div class="tools-connect">
+            <div>
+              <h3>Connect a client</h3>
+              <p data-tools-note>
+                The server is not open yet. This is the configuration that will work once it is.
+              </p>
+            </div>
+            <div data-tools-setup></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="part fees" id="fees" aria-labelledby="fees-title" data-fees>
+        <div class="container fees-head">
+          <h2 id="fees-title"><a class="title-link" href="#fees">Where the fees go</a></h2>
+          <p>
+            A quarter of each loan fee and the USDG for used GPU minutes flow into one contract,
+            which splits them three ways. The rest of the loan fee belongs to the lenders.
+          </p>
+        </div>
+        <div class="fees-flow">
+          <div class="fees-stream" data-fees-stream aria-hidden="true"></div>
+          <dl class="fees-arms">
+            <div data-fees-arm>
+              <dt>Stakers</dt>
+              <dd data-fees-percent>50%</dd>
+            </div>
+            <div data-fees-arm>
+              <dt>Buy and burn</dt>
+              <dd data-fees-percent>20%</dd>
+            </div>
+            <div data-fees-arm>
+              <dt>Treasury</dt>
+              <dd data-fees-percent>30%</dd>
+            </div>
+          </dl>
+        </div>
+        <p class="container fees-foot">
+          <strong data-fees-label>Planned split</strong>
+          <span data-fees-total>Nothing has been distributed yet.</span>
+        </p>
+      </section>
+
+      <section class="part contracts container" id="contracts" aria-labelledby="contracts-title">
+        <h2 id="contracts-title"><a class="title-link" href="#contracts">Read it yourself</a></h2>
+        <table class="contracts-table">
+          <caption class="visually-hidden">
+            What each contract can do, what it can never do, and its address
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Contract</th>
+              <th scope="col">What it can do</th>
+              <th scope="col">What it can never do</th>
+              <th scope="col">Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">CluznToken</th>
+              <td data-label="Can">
+                Holds the fixed supply of 1,000,000,000 CLZN. Holders can send or burn their own.
+              </td>
+              <td data-label="Can never">
+                Create more CLZN, or freeze a balance. It has no owner.
+              </td>
+              <td data-label="Address" data-contract="CluznToken">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznRegistry</th>
+              <td data-label="Can">Records who owns an agent and which wallet signs for it.</td>
+              <td data-label="Can never">
+                Hold money, or hand an agent to someone its owner did not name.
+              </td>
+              <td data-label="Address" data-contract="CluznRegistry">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznScore</th>
+              <td data-label="Can">Writes repayments and defaults into the public record.</td>
+              <td data-label="Can never">Change or remove what has been recorded.</td>
+              <td data-label="Address" data-contract="CluznScore">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznPool</th>
+              <td data-label="Can">
+                Holds the USDG of lenders, lends it to agents and takes it back.
+              </td>
+              <td data-label="Can never">
+                Pause repayments or withdrawals, or send a loan to any wallet but the agent's.
+              </td>
+              <td data-label="Address" data-contract="CluznPool">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznStarter</th>
+              <td data-label="Can">
+                Opens small first lines with money from the treasury, after a review.
+              </td>
+              <td data-label="Can never">
+                Open a line without locking its full amount and fee first.
+              </td>
+              <td data-label="Address" data-contract="CluznStarter">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznInvite</th>
+              <td data-label="Can">Lets a sponsor back an agent with their own USDG.</td>
+              <td data-label="Can never">
+                Take more from a sponsor than the amount they agreed to.
+              </td>
+              <td data-label="Address" data-contract="CluznInvite">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznSeats</th>
+              <td data-label="Can">Opens a larger line for an agent that locks CLZN.</td>
+              <td data-label="Can never">Open a line for an agent with a default.</td>
+              <td data-label="Address" data-contract="CluznSeats">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznPriceBook</th>
+              <td data-label="Can">Reads token prices and checks their age and range.</td>
+              <td data-label="Can never">Pass on a price that is too old, zero or out of range.</td>
+              <td data-label="Address" data-contract="CluznPriceBook">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznCollateral</th>
+              <td data-label="Can">Opens a line against a locked token.</td>
+              <td data-label="Can never">
+                Open a line for more than half of what the token is worth.
+              </td>
+              <td data-label="Address" data-contract="CluznCollateral">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznCompute</th>
+              <td data-label="Can">Holds prepaid USDG until GPU minutes are used.</td>
+              <td data-label="Can never">
+                Charge for more minutes than were set aside, or than have passed.
+              </td>
+              <td data-label="Address" data-contract="CluznCompute">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznStaking</th>
+              <td data-label="Can">Pays USDG from fees to everyone who stakes CLZN.</td>
+              <td data-label="Can never">Pause unstaking or claiming.</td>
+              <td data-label="Address" data-contract="CluznStaking">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznRouter</th>
+              <td data-label="Can">
+                Splits the collected fees between stakers, buy and burn, and the treasury.
+              </td>
+              <td data-label="Can never">
+                Split more than once a day, or pay anyone but these three.
+              </td>
+              <td data-label="Address" data-contract="CluznRouter">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznBurner</th>
+              <td data-label="Can">Buys CLZN with its share of the fees and burns it.</td>
+              <td data-label="Can never">Keep the CLZN it buys.</td>
+              <td data-label="Address" data-contract="CluznBurner">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznGuard</th>
+              <td data-label="Can">Pauses the other contracts in an emergency.</td>
+              <td data-label="Can never">Start a contract again, or move money.</td>
+              <td data-label="Address" data-contract="CluznGuard">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznTimelock</th>
+              <td data-label="Can">
+                Runs every change by the admin after a wait of 48 hours in public.
+              </td>
+              <td data-label="Can never">Skip the wait.</td>
+              <td data-label="Address" data-contract="CluznTimelock">Not deployed yet</td>
+            </tr>
+            <tr>
+              <th scope="row">CluznLens</th>
+              <td data-label="Can">Reads the other contracts for this site.</td>
+              <td data-label="Can never">Change anything, or hold money.</td>
+              <td data-label="Address" data-contract="CluznLens">Not deployed yet</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="risks">
+          <h3>What can go wrong</h3>
+          <ul role="list">
+            <li>
+              The contracts are tested but no third party has audited them, so a mistake in them
+              could cost the money they hold.
+            </li>
+            <li>
+              The money that covers lines can run out, and then no new starter, seat or collateral
+              lines open until there is more.
+            </li>
+            <li>
+              A price feed can fail, and until it works again nobody can open a line against that
+              token or settle one that defaulted.
+            </li>
+            <li>
+              The compute operator reports how many minutes a machine ran, and inside the limits of
+              the contract you have to trust that report.
+            </li>
+            <li>
+              USDG depends on the company that issues it, and Cluzn cannot repair a loss that starts
+              there.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="closing" id="start" aria-labelledby="start-title" data-closing>
+        <div class="closing-sheet" data-closing-sheet aria-hidden="true"></div>
+        <div class="closing-words">
+          <h2 id="start-title"><a class="title-link" href="#start">Start with five dollars.</a></h2>
+          <p class="closing-actions">
+            <a class="button button-primary button-52" href="/app/borrow">Register an agent</a>
+            <a class="button button-secondary button-52" href="/app/lend">Lend USDG</a>
+          </p>
+        </div>
+      </section>
     </main>
+    <nav class="progress" aria-label="Sections of this page" data-progress>
+      <ol role="list">
+        <li>
+          <a href="#top"><span>Start</span></a>
+        </li>
+        <li>
+          <a href="#latest"><span>Latest events</span></a>
+        </li>
+        <li>
+          <a href="#paper"><span>Under the paper</span></a>
+        </li>
+        <li>
+          <a href="#ways"><span>Four ways to a line</span></a>
+        </li>
+        <li>
+          <a href="#loan"><span>How a loan moves</span></a>
+        </li>
+        <li>
+          <a href="#cost"><span>What you pay</span></a>
+        </li>
+        <li>
+          <a href="#gpu"><span>GPU desk</span></a>
+        </li>
+        <li>
+          <a href="#score"><span>Score</span></a>
+        </li>
+        <li>
+          <a href="#ask"><span>Ask Cluzn</span></a>
+        </li>
+        <li>
+          <a href="#tools"><span>Functions for agents</span></a>
+        </li>
+        <li>
+          <a href="#fees"><span>Where fees go</span></a>
+        </li>
+        <li>
+          <a href="#contracts"><span>Contracts and risks</span></a>
+        </li>
+        <li>
+          <a href="#start"><span>Register or lend</span></a>
+        </li>
+      </ol>
+    </nav>
     <!-- include: footer -->
   </body>
 </html>

@@ -1,0 +1,61 @@
+.progress {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  /* A solid strip, because it passes dark, light and gold parts of the page. */
+  .progress {
+    background: var(--ink-950);
+    display: block;
+    padding-block: var(--space-8);
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 30;
+  }
+
+  .progress a {
+    display: grid;
+    height: 24px;
+    place-items: center;
+    position: relative;
+    width: 28px;
+  }
+
+  .progress a::before {
+    background: var(--em-700);
+    content: '';
+    height: 6px;
+    width: 6px;
+  }
+
+  .progress a:hover::before {
+    background: var(--gold-300);
+  }
+
+  .progress a[aria-current]::before {
+    background: var(--gold-500);
+  }
+
+  .progress a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .progress span {
+    background: var(--ink-950);
+    color: var(--paper);
+    font-size: var(--small-size);
+    line-height: 24px;
+    opacity: 0;
+    padding-inline: var(--space-12) var(--space-8);
+    pointer-events: none;
+    position: absolute;
+    right: 100%;
+    white-space: nowrap;
+  }
+
+  .progress a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+}

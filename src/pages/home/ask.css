@@ -1,0 +1,83 @@
+.ask-head {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.ask-head p {
+  color: var(--paper-dim);
+}
+
+.ask-stage {
+  align-items: center;
+  display: flex;
+  height: 40vh;
+  isolation: isolate;
+  margin-top: var(--space-24);
+  min-height: 320px;
+  position: relative;
+}
+
+.ask-voice {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.ask-voice canvas {
+  height: 100%;
+  width: 100%;
+}
+
+/* Three rows of dots show below it, and the voice rises from behind it. */
+.ask-form {
+  align-self: end;
+  margin-bottom: 36px;
+}
+
+.ask-form .field {
+  /* A solid sheet, so that no dot ever runs behind words. */
+  background: var(--ink-950);
+  margin-inline: auto;
+  max-width: 880px;
+  padding: var(--space-16);
+}
+
+.ask-form .field-box {
+  min-height: 72px;
+  padding-right: var(--space-12);
+}
+
+.ask-form .field-input {
+  font-size: clamp(17px, 1.7vw, 22px);
+}
+
+.ask-examples {
+  display: grid;
+  margin-top: var(--space-24);
+}
+
+.ask-examples li {
+  border-bottom: 1px solid var(--line);
+  color: var(--paper-dim);
+}
+
+.ask-examples button {
+  color: var(--paper-dim);
+  line-height: 1.35;
+  min-height: 56px;
+  text-align: left;
+  transition: color var(--time-control) var(--ease);
+  width: 100%;
+}
+
+.ask-examples button:hover {
+  color: var(--gold-300);
+}
+
+@media (min-width: 960px) {
+  .ask-examples {
+    column-gap: var(--space-48);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

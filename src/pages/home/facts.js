@@ -1,15 +1,16 @@
-// What the four backing contracts say about their lines. Nothing is read, and no chain code is
-// loaded, until they are deployed.
-import { findAddress } from '../../config/addresses.js';
-import { chain } from '../../config/chain.js';
+// What the four backing contracts say about their lines.
 import { formatPercentBps, formatUsdg } from '../../lib/money.js';
+import { readViews } from './views.js';
 
 const DAY = 86_400;
-const TIMEOUT = 10_000;
 
 /** @typedef {{ limit: string, fee: string, term: string }} Facts */
+/** @typedef {{ limit: bigint, feeBps: number, term: number }} Terms */
 
-/** `limit` is the view with the largest line, or words where the contract has no single number. */
+/**
+ * `limitView` is the view with the largest line. Invite and collateral have no number of their own:
+ * there the largest line is that of the pool, and `limit` says what decides about it.
+ */
 const WAYS = /** @type {const} */ ({
   starter: { contract: 'CluznStarter', limitView: 'maxStarter' },
   invite: { contract: 'CluznInvite', limit: 'What the sponsor locks' },
@@ -18,7 +19,7 @@ const WAYS = /** @type {const} */ ({
 });
 
 /** @param {number} seconds */
-const days = (seconds) => {
+export const days = (seconds) => {
   const count = Math.round(seconds / DAY);
   return `${count} ${count === 1 ? 'day' : 'days'}`;
 };
@@ -30,27 +31,40 @@ export const describeFacts = ({ limit, feeBps, term }) => ({
   term: days(term),
 });
 
+/** @param {string} way */
+function entryOf(way) {
+  if (!Object.hasOwn(WAYS, way)) throw new Error(`Unknown way "${way}"`);
+  return WAYS[/** @type {keyof typeof WAYS} */ (way)];
+}
+
+/** Two parts of the page need the same terms, so each is read once. @type {Map<string, Promise<Terms | null>>} */
+const known = new Map();
+
+/** @param {string} way @returns {Promise<Terms | null>} null before the contract is deployed */
+export async function readTerms(way) {
+  entryOf(way);
+  const terms = known.get(way) ?? load(way);
+  known.set(way, terms);
+  return terms;
+}
+
+/** @param {string} way @returns {Promise<Terms | null>} */
+async function load(way) {
+  const entry = entryOf(way);
+  const own = 'limitView' in entry;
+  const [views, limits] = await Promise.all([
+    readViews(entry.contract, { feeBps: 'uint16', term: 'uint32' }),
+    own
+      ? readViews(entry.contract, { [entry.limitView]: 'uint128' })
+      : readViews('CluznPool', { maxLine: 'uint128' }),
+  ]);
+  if (!views || !limits) return null;
+  return { ...views, limit: Object.values(limits)[0] };
+}
+
 /** @param {string} way @returns {Promise<Facts | null>} null before the contract is deployed */
 export async function readFacts(way) {
-  if (!Object.hasOwn(WAYS, way)) throw new Error(`Unknown way "${way}"`);
-  const entry = WAYS[/** @type {keyof typeof WAYS} */ (way)];
-  const address = findAddress(entry.contract);
-  if (!address) return null;
-
-  const { createPublicClient, http, parseAbi } = await import('viem');
-  const client = createPublicClient({ chain, transport: http(undefined, { timeout: TIMEOUT }) });
-  const abi = parseAbi([
-    'function feeBps() view returns (uint16)',
-    'function term() view returns (uint32)',
-    'function maxStarter() view returns (uint128)',
-    'function seatLine() view returns (uint128)',
-  ]);
-  const [feeBps, term, limit] = await Promise.all([
-    client.readContract({ address, abi, functionName: 'feeBps' }),
-    client.readContract({ address, abi, functionName: 'term' }),
-    'limitView' in entry
-      ? client.readContract({ address, abi, functionName: entry.limitView })
-      : entry.limit,
-  ]);
-  return describeFacts({ limit, feeBps, term });
+  const entry = entryOf(way);
+  const terms = await readTerms(way);
+  return terms && describeFacts('limit' in entry ? { ...terms, limit: entry.limit } : terms);
 }

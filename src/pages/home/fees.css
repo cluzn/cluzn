@@ -1,0 +1,72 @@
+.fees-head {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.fees-head p {
+  color: var(--paper-dim);
+}
+
+/* The stream comes in from the edge of the window and ends where the text column ends. */
+.fees-flow {
+  --edge: max(var(--side), calc((100% - var(--width-max)) / 2));
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr) clamp(116px, 22vw, 260px);
+  /* Without this the canvas would make the row as tall as its own picture. */
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(300px, 34vw, 460px);
+  margin-top: var(--space-48);
+  padding-right: var(--edge);
+}
+
+.fees-stream canvas {
+  height: 100%;
+  width: 100%;
+}
+
+.fees-arms {
+  position: relative;
+}
+
+.fees-arms > div {
+  display: flex;
+  flex-direction: column-reverse;
+  left: 0;
+  position: absolute;
+  top: var(--at);
+  transform: translateY(-50%);
+}
+
+.fees-arms > :nth-child(1) {
+  --at: 17.9%;
+}
+.fees-arms > :nth-child(2) {
+  --at: 57.1%;
+}
+.fees-arms > :nth-child(3) {
+  --at: 89.3%;
+}
+
+.fees-arms dt {
+  color: var(--paper-dim);
+  white-space: nowrap;
+}
+
+.fees-arms dd {
+  font-family: var(--font-mono);
+  font-size: clamp(26px, 3.4vw, 48px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.fees-foot {
+  color: var(--paper-dim);
+  margin-top: var(--space-32);
+}
+
+.fees-foot strong {
+  color: var(--paper);
+  font-weight: var(--weight-semibold);
+  margin-right: var(--space-8);
+}
