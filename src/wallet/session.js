@@ -9,8 +9,12 @@ export const session = {
   /** @returns {Promise<string | null>} the address that is signed in */
   whoAmI: async () => (await api('/api/auth/me')).address,
 
-  /** @param {{ address: `0x${string}`, chainId: number, sign: (message: string) => Promise<string> }} options */
-  async signIn({ address, chainId, sign }) {
+  /**
+   * Asks the wallet for a signature. This can take as long as the visitor likes.
+   *
+   * @param {{ address: `0x${string}`, chainId: number, sign: (message: string) => Promise<string> }} options
+   */
+  async prove({ address, chainId, sign }) {
     const [{ createSiweMessage }, { nonce, issuedAt, expirationTime }] = await Promise.all([
       import('viem/siwe'),
       post('/api/auth/nonce', { address }),
@@ -26,8 +30,11 @@ export const session = {
       issuedAt: new Date(issuedAt),
       expirationTime: new Date(expirationTime),
     });
-    await post('/api/auth/verify', { message, signature: await sign(message) });
+    return { message, signature: await sign(message) };
   },
+
+  /** Opens the session. @param {{ message: string, signature: string }} proof */
+  signIn: (proof) => post('/api/auth/verify', proof),
 
   signOut: () => post('/api/auth/logout'),
   signOutEverywhere: () => post('/api/auth/logout-all'),

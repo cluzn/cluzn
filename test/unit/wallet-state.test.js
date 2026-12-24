@@ -27,11 +27,15 @@ function browser() {
   };
   /** @type {{ tab: object, listener: (event: any) => void }[]} */
   const listeners = [];
-  const cookie = { /** @type {string | null} */ session: null };
+  /** @type {{ session: string | null }} */
+  const cookie = { session: null };
   const server = {
     whoAmI: vi.fn(async () => cookie.session),
-    signIn: vi.fn(async ({ address, sign }) => {
+    prove: vi.fn(async ({ address, sign }) => {
       await sign('message');
+      return { address };
+    }),
+    signIn: vi.fn(async ({ address }) => {
       cookie.session = address.toLowerCase();
     }),
     signOut: vi.fn(async () => {
@@ -175,6 +179,25 @@ describe('the wallet state', () => {
     await wallet.signIn();
     expect(wallet.get().signedIn).toBe(false);
     expect(cookie.session).toBeNull();
+  });
+
+  it('drops a signature of the last account, and does not wait for one that never comes', async () => {
+    const { tab, server, cookie } = browser();
+    const { wallet, client, change } = tab();
+    await wallet.connect();
+    client.signMessage.mockImplementationOnce(async () => {
+      change(on(B));
+      return '0x';
+    });
+    await wallet.signIn();
+    expect(server.signIn).not.toHaveBeenCalled();
+
+    client.signMessage.mockImplementationOnce(() => new Promise(() => {}));
+    void wallet.signIn();
+    await settled();
+    change(on(A));
+    await wallet.signIn();
+    expect(cookie.session).toBe(A.toLowerCase());
   });
 
   it('ends everything when the wallet disconnects by itself', async () => {

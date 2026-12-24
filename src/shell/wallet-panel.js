@@ -67,10 +67,16 @@ export function createWalletPanel() {
     onClick: () => act(leave, 'Disconnecting', wallet.disconnect),
   });
 
+  const close = h(
+    'button',
+    // The focus has to come along, or a keyboard would stay behind in the page.
+    { type: 'button', class: 'wallet-close', 'aria-label': 'Close', autofocus: true },
+    icons.cross(),
+  );
   const element = h(
     'div',
     { class: 'wallet-panel', popover: 'auto', role: 'dialog', 'aria-label': 'Your wallet' },
-    h('div', { class: 'wallet-who' }, mark, full),
+    h('div', { class: 'wallet-who' }, mark, full, close),
     h(
       'div',
       { class: 'wallet-row' },
@@ -83,6 +89,8 @@ export function createWalletPanel() {
     signedIn,
     h('div', { class: 'wallet-row wallet-ends' }, leave.element, everywhere.element),
   );
+
+  close.addEventListener('click', () => element.hidePopover());
 
   const show = () => {
     const { address, status, signedIn: hasSession, connector } = wallet.get();

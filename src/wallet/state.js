@@ -237,16 +237,24 @@ export function createWallet({ load, server, chainId, storage, channel }) {
     },
 
     /** Asks for a signature and opens a session. Throws when it did not work. */
-    signIn() {
-      return inTurn(async () => {
-        const { status, address } = store.get();
-        if (status === 'signedIn') return;
-        if (status !== 'connected' || !address || !client) {
-          throw new Error('A connected wallet on the right network is needed to sign in');
-        }
-        const { signMessage } = client;
-        await server.signIn({ address, chainId, sign: (text) => signMessage(address, text) });
-        if (!same(facts.connection.address, address)) {
+    async signIn() {
+      const { status, address } = store.get();
+      if (status === 'signedIn') return;
+      if (status !== 'connected' || !address || !client) {
+        throw new Error('A connected wallet on the right network is needed to sign in');
+      }
+      const { signMessage } = client;
+      // Not in the queue: a wallet that never answers must not hold up everything after it.
+      const proof = await server.prove({
+        address,
+        chainId,
+        sign: (text) => signMessage(address, text),
+      });
+      const isStillHere = () => same(facts.connection.address, address);
+      await inTurn(async () => {
+        if (!isStillHere()) return;
+        await server.signIn(proof);
+        if (!isStillHere()) {
           // The account changed while the server answered. Its session must not stay open.
           await server.signOut();
           return;
