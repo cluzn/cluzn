@@ -6,7 +6,10 @@ const database = z.string().regex(/^postgres(ql)?:\/\/\S+$/, 'must be a postgres
 /** The API and the worker never run as the owner, who could drop every table. */
 const appDatabase = z
   .string()
-  .regex(/^postgres(ql)?:\/\/cluzn_app:\S+$/, 'must be the postgres:// address of the role cluzn_app');
+  .regex(
+    /^postgres(ql)?:\/\/cluzn_app:\S+$/,
+    'must be the postgres:// address of the role cluzn_app',
+  );
 const web = z.url({ protocol: /^https?$/, error: 'must start with http:// or https://' });
 
 /** @param {string} text */
