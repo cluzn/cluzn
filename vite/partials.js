@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { selectChain } from '../src/config/chain.js';
 import { site } from '../src/config/site.js';
+import { homeMeta } from './home-meta.js';
 import { PAGES, PAGES_DIR } from './pages.js';
 
 const PARTIALS_DIR = 'src/partials';
@@ -27,10 +28,13 @@ export const socialLinks = ({ x, github }) =>
 export function partials() {
   let root = '';
   let network = '';
+  /** @type {string | undefined} */
+  let siteUrl;
   return {
     name: 'cluzn-partials',
     configResolved(config) {
       root = config.root;
+      siteUrl = config.env.VITE_SITE_URL;
       network = selectChain(config.env.VITE_CHAIN).testnet ? 'Testnet' : 'Robinhood Chain';
     },
     configureServer(server) {
@@ -45,7 +49,15 @@ export function partials() {
         const file = relative(join(root, PAGES_DIR), filename).replaceAll('\\', '/');
         const address = Object.keys(PAGES).find((key) => PAGES[key] === file);
         // The name can only be letters and dashes, so an include never leaves the partials folder.
-        return html.replace(/<!-- include: ([a-z-]+) -->/g, (_match, name) => {
+        const withMeta = html.replace('<!-- home-meta -->', () =>
+          homeMeta({
+            title: /<title>([^<]*)</.exec(html)?.[1] ?? '',
+            description: /name="description"\s+content="([^"]*)"/.exec(html)?.[1] ?? '',
+            siteUrl,
+            links: Object.values(site).filter(Boolean),
+          }),
+        );
+        return withMeta.replace(/<!-- include: ([a-z-]+) -->/g, (_match, name) => {
           const partial = readFileSync(join(root, PARTIALS_DIR, `${name}.html`), 'utf8')
             .trim()
             .replaceAll('{{network}}', network)
