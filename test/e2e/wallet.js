@@ -192,7 +192,10 @@ export const test = base.extend(
       await sharedChain.restore(clean);
     },
     /** Set it to true and the network stops answering. */
-    outage: { chain: false },
+    outage: async (
+      /** @type {object} */ {},
+      /** @type {(outage: { chain: boolean }) => Promise<void>} */ use,
+    ) => use({ chain: false }),
     wallet: async (
       /** @type {any} */ { context, chain, outage, reown, relay },
       /** @type {(wallet: TestWallet) => Promise<void>} */ use,
@@ -240,7 +243,10 @@ export const test = base.extend(
       async (/** @type {any} */ { page }, /** @type {(all: string[]) => Promise<void>} */ use) => {
         /** @type {string[]} */
         const all = [];
-        page.on('pageerror', (/** @type {Error} */ error) => all.push(error.message));
+        page.on('pageerror', (/** @type {Error} */ error) => {
+          // The browser itself says this when a test leaves a page before it has finished fading in.
+          if (!error.message.startsWith('Transition was aborted')) all.push(error.message);
+        });
         page.on('console', (/** @type {import('@playwright/test').ConsoleMessage} */ message) => {
           const text = message.text();
           // Reown sends its statistics even with them turned off. Our rules stop that, as they should.

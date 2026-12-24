@@ -16,7 +16,7 @@ node test/contracts/compile.cjs
 node test/contracts/run.cjs
 ```
 
-The browser tests build the site and connect a wallet made for the test. They need `DATABASE_URL_OWNER` in `.env`, use a database of their own and take it away afterwards:
+The app is tested against the same contracts on a chain in the memory of the test (`test/chain/local.js`). It stands at the addresses of mainnet, so the site needs no other settings, and nothing that a test sends can reach the real chain. `npm test` sends every action through the code of the app. The browser tests click through the built site and connect a wallet made for the test. They need `DATABASE_URL_OWNER` in `.env`, use a database of their own and take it away afterwards:
 
 ```
 npm run test:e2e
