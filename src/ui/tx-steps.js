@@ -1,5 +1,6 @@
 import './tx-steps.css';
 import { h } from '../lib/dom.js';
+import { pulse } from '../lib/pulse.js';
 import { icons } from './icons.js';
 
 const WORDS = {
@@ -35,8 +36,17 @@ export function txSteps(initial) {
       ),
     );
 
+  const count = (/** @type {TxStep[]} */ steps) =>
+    steps.filter(({ state }) => state === 'confirmed').length;
+  let confirmed = count(initial.steps);
+  element.append(...initial.steps.map(build));
+
   /** @param {{ steps: TxStep[] }} change */
-  const update = ({ steps }) => element.replaceChildren(...steps.map(build));
-  update(initial);
+  const update = ({ steps }) => {
+    element.replaceChildren(...steps.map(build));
+    const before = confirmed;
+    confirmed = count(steps);
+    if (confirmed > before) pulse();
+  };
   return { element, update };
 }

@@ -1,4 +1,5 @@
 import { $, $$ } from '../lib/dom.js';
+import { onScroll } from '../lib/scroll.js';
 import { setupModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 
@@ -19,7 +20,7 @@ function followScroll(header) {
     last = now;
     header.classList.toggle('is-hidden', down && !header.contains(document.activeElement));
   };
-  window.addEventListener('scroll', update, { passive: true });
+  onScroll(update);
   header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
   update();
 }

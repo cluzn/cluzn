@@ -1,3 +1,5 @@
+import { onScroll } from '../../lib/scroll.js';
+
 /** @param {number} value @param {number} low @param {number} high */
 export const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 
@@ -15,6 +17,7 @@ const SETTLED = 0.0005;
 export function scrub(section, stage, apply) {
   let frame = 0;
   let last = 0;
+  let seen = false;
   /** @type {number | null} */
   let current = null;
 
@@ -40,18 +43,17 @@ export function scrub(section, stage, apply) {
     frame = requestAnimationFrame(tick);
   };
   const observer = new IntersectionObserver(([entry]) => {
-    window.removeEventListener('scroll', wake);
-    if (!entry.isIntersecting) return;
-    window.addEventListener('scroll', wake, { passive: true });
-    wake();
+    seen = entry.isIntersecting;
+    if (seen) wake();
   });
   observer.observe(section);
-  window.addEventListener('resize', wake);
+  const leave = onScroll(() => {
+    if (seen) wake();
+  });
 
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
-    window.removeEventListener('scroll', wake);
-    window.removeEventListener('resize', wake);
+    leave();
   };
 }

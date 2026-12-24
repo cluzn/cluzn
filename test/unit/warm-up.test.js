@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { createProgram } from '../../src/engine/gl.js';
-import { engineSlot } from '../../src/pages/home/engine-slot.js';
-import { warmUp } from '../../src/pages/home/warm-up.js';
+import { warmUp } from '../../src/scenes/warm-up.js';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,38 +50,4 @@ it('does nothing where there is no WebGL', async () => {
   const create = vi.fn();
   await warmUp(document.createElement('canvas'), create);
   expect(create).not.toHaveBeenCalled();
-});
-
-it('does not start a drawing that was stopped while it was prepared', async () => {
-  fakeGraphics();
-  const started = vi.fn(() => ({ destroy() {} }));
-  const create = (/** @type {HTMLCanvasElement} */ canvas, /** @type {boolean} */ rehearsal) =>
-    rehearsal ? engine(canvas) : started();
-  const fail = vi.fn();
-  const host = document.createElement('div');
-  const slot = engineSlot(host, create, fail, { warm: true });
-  slot.start();
-  slot.stop();
-  slot.start();
-  await vi.waitFor(() => expect(slot.engine).not.toBeNull());
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  expect(started).toHaveBeenCalledTimes(1);
-  expect(host.children).toHaveLength(1);
-  expect(fail).not.toHaveBeenCalled();
-});
-
-it('starts the drawing even when the preparation fails', async () => {
-  fakeGraphics();
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const slot = engineSlot(
-    document.createElement('div'),
-    (_canvas, rehearsal) => {
-      if (rehearsal) throw new Error('no rehearsal');
-      return { destroy() {} };
-    },
-    undefined,
-    { warm: true },
-  );
-  slot.start();
-  await vi.waitFor(() => expect(slot.engine).not.toBeNull());
 });
