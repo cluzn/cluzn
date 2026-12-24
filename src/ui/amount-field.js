@@ -9,7 +9,7 @@ import { field } from './field.js';
  * @property {string} symbol
  * @property {number} decimals
  * @property {bigint | null} [balance] the most that can be entered. null: not known, so not checked
- * @property {string} [balanceLabel]
+ * @property {string} [balanceLabel] empty where a balance means nothing
  * @property {string} [hint]
  * @property {boolean} [disabled]
  * @property {(value: bigint | null) => void} [onChange] null while the text is not a usable amount
@@ -46,6 +46,8 @@ export function amountField(initial) {
   let props = { ...initial };
   /** @type {bigint | null} */
   let value = null;
+  /** @type {string | null} */
+  let refusal = null;
 
   const max = h('button', { class: 'amount-max', type: 'button' }, 'Max');
   const symbol = h('span', { class: 'amount-symbol' });
@@ -59,7 +61,7 @@ export function amountField(initial) {
 
   function read() {
     const result = check(base.input.value, props);
-    base.update({ error: result.error });
+    base.update({ error: result.error ?? refusal });
     if (result.value === value) return;
     value = result.value;
     props.onChange?.(value);
@@ -82,9 +84,14 @@ export function amountField(initial) {
     max.setAttribute('aria-label', `Use the most: ${label}`);
     // A dash, because an unknown balance is not a balance of zero.
     const shown = balance === null ? '–' : formatFixed(balance, props.decimals, 2);
-    base.update({ label, hint, disabled, aside: `${balanceLabel} ${shown}` });
+    base.update({ label, hint, disabled, aside: balanceLabel && `${balanceLabel} ${shown}` });
     read();
   };
+  /** A rule of the page on top of the ones above. @param {string | null} text null when it is kept */
+  const fail = (text) => {
+    refusal = text;
+    base.update({ error: check(base.input.value, props).error ?? refusal });
+  };
   update();
-  return { element: base.element, input: base.input, update, value: () => value };
+  return { element: base.element, input: base.input, update, fail, value: () => value };
 }
