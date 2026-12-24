@@ -24,7 +24,7 @@ function toRequest(req, origin, signal) {
 }
 
 /**
- * @param {(request: Request) => Promise<Response>} handle
+ * @param {(request: Request, from: { ip?: string }) => Promise<Response>} handle
  * @param {string} origin
  * @returns {import('node:http').RequestListener}
  */
@@ -33,7 +33,9 @@ export function toNodeListener(handle, origin) {
     const gone = new AbortController();
     res.on('close', () => gone.abort());
     try {
-      const response = await handle(toRequest(req, origin, gone.signal));
+      const response = await handle(toRequest(req, origin, gone.signal), {
+        ip: req.socket.remoteAddress,
+      });
       res.statusCode = response.status;
       for (const [name, value] of response.headers) {
         if (name !== 'set-cookie') res.setHeader(name, value);

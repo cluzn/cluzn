@@ -3,6 +3,10 @@ import { z } from 'zod';
 
 const secret = z.string().regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters');
 const database = z.string().regex(/^postgres(ql)?:\/\/\S+$/, 'must be a postgres:// address');
+/** The API and the worker never run as the owner, who could drop every table. */
+const appDatabase = z
+  .string()
+  .regex(/^postgres(ql)?:\/\/cluzn_app:\S+$/, 'must be the postgres:// address of the role cluzn_app');
 const web = z.url({ protocol: /^https?$/, error: 'must start with http:// or https://' });
 
 /** @param {string} text */
@@ -24,7 +28,7 @@ const wallets = z
 export const apiShape = {
   VITE_CHAIN: z.enum(['testnet', 'mainnet'], { error: 'must be testnet or mainnet' }),
   VITE_SITE_URL: web,
-  DATABASE_URL: database,
+  DATABASE_URL: appDatabase,
   SESSION_SECRET: secret,
   FIELD_KEY: secret,
   RPC_URL: web,
@@ -38,7 +42,7 @@ export const migrationShape = { DATABASE_URL_OWNER: database };
 
 export const workerShape = {
   VITE_CHAIN: apiShape.VITE_CHAIN,
-  DATABASE_URL: database,
+  DATABASE_URL: appDatabase,
   RPC_URL: web,
   AI_GATEWAY_SECRET: secret,
   OLLAMA_URL: web,

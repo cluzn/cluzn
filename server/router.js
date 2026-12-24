@@ -10,6 +10,7 @@ import { HttpError } from './errors.js';
  * @property {URL} url
  * @property {Record<string, string>} params
  * @property {string} requestId
+ * @property {string} ip as the server in front of us saw it, or an empty text
  * @property {() => Promise<unknown>} json reads the body, at most 64 KB
  */
 /** @typedef {(context: Context) => unknown} Handler returns a Response, or a value to send as JSON */
@@ -63,9 +64,14 @@ function decode(params) {
 }
 
 /**
- * @param {{ logError?: (details: { requestId: string, method: string, path: string, error: unknown }) => void }} [options]
+ * @param {object} [options]
+ * @param {(details: { requestId: string, method: string, path: string, error: unknown }) => void} [options.logError]
+ * @param {Record<string, string>} [options.headers] go with every answer, also with errors
  */
-export function createRouter({ logError = (details) => console.error(details) } = {}) {
+export function createRouter({
+  logError = (details) => console.error(details),
+  headers: always = {},
+} = {}) {
   /** @type {Route[]} */
   const routes = [];
 
@@ -110,14 +116,21 @@ export function createRouter({ logError = (details) => console.error(details) } 
       routes.push({ method: method.toUpperCase(), segments: split(pattern), handler });
     },
 
-    /** @param {Request} request @returns {Promise<Response>} */
-    async handle(request) {
+    /** @param {Request} request @param {{ ip?: string | null }} [from] @returns {Promise<Response>} */
+    async handle(request, { ip } = {}) {
       const requestId = randomUUID();
       const url = new URL(request.url);
       let response;
       try {
         const { handler, params } = find(request, url);
-        const context = { request, url, params, requestId, json: () => readJson(request) };
+        const context = {
+          request,
+          url,
+          params,
+          requestId,
+          ip: ip ?? '',
+          json: () => readJson(request),
+        };
         const result = await handler(context);
         response = result instanceof Response ? result : json(result);
       } catch (error) {
@@ -125,6 +138,7 @@ export function createRouter({ logError = (details) => console.error(details) } 
       }
       // A new object, because some responses, such as redirects, have locked headers.
       const headers = new Headers(response.headers);
+      for (const [name, value] of Object.entries(always)) headers.set(name, value);
       headers.set('x-request-id', requestId);
       const { status, statusText } = response;
       const body = request.method === 'HEAD' ? null : response.body;

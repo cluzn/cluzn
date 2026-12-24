@@ -5,7 +5,7 @@ const WALLET = `0x${'a'.repeat(40)}`;
 const complete = {
   VITE_CHAIN: 'testnet',
   VITE_SITE_URL: 'http://localhost:5173',
-  DATABASE_URL: 'postgresql://user:pass@host/db',
+  DATABASE_URL: 'postgresql://cluzn_app:pass@host/db',
   SESSION_SECRET: 'a'.repeat(64),
   FIELD_KEY: 'b'.repeat(64),
   RPC_URL: 'https://rpc.example.com/key',
@@ -29,6 +29,15 @@ describe('readEnv', () => {
     });
     expect(missing).toEqual(['DATABASE_URL']);
     expect(readEnv(workerShape, {}).missing).not.toContain('COMPUTE_API_KEY');
+  });
+
+  it('does not let the owner of the database run the API or the worker', () => {
+    const DATABASE_URL = 'postgresql://neondb_owner:hunter2@host/db';
+    for (const shape of [apiShape, workerShape]) {
+      const { values, invalid } = readEnv(shape, { ...complete, DATABASE_URL });
+      expect(values.DATABASE_URL).toBeUndefined();
+      expect(invalid).toEqual([expect.stringMatching(/^DATABASE_URL must .*cluzn_app$/)]);
+    }
   });
 
   it('prints names and rules, never a value', () => {
