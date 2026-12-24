@@ -1,7 +1,7 @@
 // The only way this site builds elements. Text always becomes a text node, never markup.
 
 /** @typedef {Node | string | number | bigint | boolean | null | undefined} Leaf */
-/** @typedef {Leaf | Child[]} Child */
+/** @typedef {Leaf | (Leaf | Leaf[])[]} Child */
 
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'poster', 'xlink:href']);
 const UNSAFE_PROTOCOLS = new Set(['javascript:', 'vbscript:', 'data:']);
@@ -66,7 +66,7 @@ function applyProp(element, name, value) {
   element.setAttribute(name, value === true ? '' : String(value));
 }
 
-/** @param {Element} parent @param {Child} child */
+/** @param {Element} parent @param {Child | Child[]} child */
 function append(parent, child) {
   if (Array.isArray(child)) for (const item of child) append(parent, item);
   else if (child === null || child === undefined || typeof child === 'boolean') return;
@@ -111,7 +111,9 @@ export const $ = (selector, root = document) => root.querySelector(selector);
  * @param {ParentNode} [root]
  * @returns {HTMLElement[]}
  */
-export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+export const $$ = (selector, root = document) => [
+  .../** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll(selector)),
+];
 
 /**
  * Replaces everything inside `element` with `node`.
