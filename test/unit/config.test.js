@@ -33,7 +33,8 @@ describe('chain', () => {
 describe('addresses', () => {
   it('has nothing deployed yet and says so clearly', async () => {
     for (const name of ['mainnet', 'testnet']) {
-      const { getAddress, isDeployed, chain } = await load(name);
+      const { findAddress, getAddress, isDeployed, chain } = await load(name);
+      expect(findAddress('CluznPool')).toBeNull();
       expect(isDeployed()).toBe(false);
       expect(() => getAddress('CluznPool')).toThrow(
         `CluznPool is not deployed on chain ${chain.id}`,

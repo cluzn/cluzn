@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { $, $$, h, mount, on } from '../../src/lib/dom.js';
+import { $, $$, h, mount, on, svg } from '../../src/lib/dom.js';
 
 const ATTACK = '<img src=x onerror="globalThis.hacked = true"><script>hacked = true</script>';
 
@@ -92,6 +92,17 @@ describe('h builds elements', () => {
     expect(h('select', { value: 'b' }, options)).toHaveProperty('value', 'b');
     expect(h('textarea', { value: ATTACK })).toHaveProperty('value', ATTACK);
     expect(h('input', { type: 'checkbox', checked: true })).toHaveProperty('checked', true);
+  });
+});
+
+describe('svg', () => {
+  it('draws in the SVG namespace and is as strict as h', () => {
+    const drawing = svg('svg', { viewBox: '0 0 1 1' }, svg('title', null, ATTACK));
+    expect(drawing.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(drawing.getAttribute('viewBox')).toBe('0 0 1 1');
+    expect(drawing.querySelector('img, script')).toBeNull();
+    expect(() => svg('script', null, 'hacked = true')).toThrow(TypeError);
+    expect(() => svg('path', { onload: 'hacked = true' })).toThrow(TypeError);
   });
 });
 

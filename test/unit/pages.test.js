@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { resolvePage } from '../../vite/clean-urls.js';
-import { NOT_FOUND, PAGES, PAGES_DIR } from '../../vite/pages.js';
-import { markCurrent } from '../../vite/partials.js';
+import { DEV_PAGES, NOT_FOUND, PAGES, PAGES_DIR } from '../../vite/pages.js';
+import { markCurrent, socialLinks } from '../../vite/partials.js';
 
 describe('resolvePage', () => {
   it.each([
@@ -16,6 +16,7 @@ describe('resolvePage', () => {
     ['/nothing', null],
     ['/constructor', null],
     ['//elsewhere/', null],
+    ['/_ui', null],
     ['/src/lib/dom.js', null],
   ])('%s', (url, result) => expect(resolvePage(url)).toEqual(result));
 });
@@ -25,7 +26,9 @@ describe('pages', () => {
     const files = readdirSync(PAGES_DIR, { recursive: true })
       .map((file) => String(file).replaceAll('\\', '/'))
       .filter((file) => file.endsWith('.html'));
-    expect(files.sort()).toEqual([...Object.values(PAGES), NOT_FOUND].sort());
+    expect(files.sort()).toEqual(
+      [...Object.values(PAGES), ...Object.values(DEV_PAGES), NOT_FOUND].sort(),
+    );
   });
 
   // In production the address is only the file name without .html, so the two have to agree.
@@ -35,12 +38,24 @@ describe('pages', () => {
 
   it('only links to pages that exist', () => {
     const files = [...Object.values(PAGES), NOT_FOUND].map((file) => `${PAGES_DIR}/${file}`);
-    files.push('src/partials/header.html', 'src/partials/footer.html');
+    files.push(...['header', 'footer', 'rail'].map((name) => `src/partials/${name}.html`));
     for (const file of files) {
       for (const [, href] of readFileSync(file, 'utf8').matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
-        expect(PAGES, `${href} in ${file}`).toHaveProperty([href]);
+        const [address, place] = href.split('#');
+        expect(PAGES, `${href} in ${file}`).toHaveProperty([address]);
+        if (!place) continue;
+        const target = readFileSync(`${PAGES_DIR}/${PAGES[address]}`, 'utf8');
+        expect(target, `${href} in ${file}`).toContain(`id="${place}"`);
       }
     }
+  });
+
+  it('leaves out public links that are not known yet', () => {
+    expect(socialLinks({ x: '', github: '' })).toBe('');
+    expect(socialLinks({ x: '', github: 'https://example.com/cluzn' })).toBe(
+      '<li><a href="https://example.com/cluzn" rel="noreferrer">GitHub</a></li>',
+    );
+    expect(socialLinks({ x: 'https://x.com/"><script>', github: 'javascript:1' })).toBe('');
   });
 
   it('marks the current page only', () => {

@@ -5,6 +5,7 @@ import {
   formatPercentBps,
   formatUsdg,
   parseUnitsSafe,
+  toInputText,
 } from '../../src/lib/money.js';
 
 const ONE_CLZN = 10n ** 18n;
@@ -84,6 +85,19 @@ describe('formatUsdg and formatClzn', () => {
     expect(() => formatUsdg(1.5)).toThrow(TypeError);
     // @ts-expect-error
     expect(() => formatCompact(1500, 6)).toThrow(TypeError);
+  });
+});
+
+describe('toInputText', () => {
+  it.each([
+    [0n, 6, '0'],
+    [12_500_000n, 6, '12.5'],
+    [1_234_000_001n, 6, '1234.000001'],
+    [7n, 0, '7'],
+    [10n ** 18n + 1n, 18, '1.000000000000000001'],
+  ])('writes %s so that it reads back the same', (value, decimals, text) => {
+    expect(toInputText(value, decimals)).toBe(text);
+    expect(parseUnitsSafe(text, decimals).value).toBe(value);
   });
 });
 
