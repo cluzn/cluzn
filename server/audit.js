@@ -9,6 +9,7 @@ const ACTIONS = new Set([
   'key.create',
   'key.revoke',
   'spec.upload',
+  'starter.request',
 ]);
 const OPERATOR = /^operator\.[a-z_]+$/;
 /** Names of details that would hold a secret. They are refused, because this table is kept for ever. */

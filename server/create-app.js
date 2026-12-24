@@ -7,6 +7,7 @@ import { createRouter } from './router.js';
 import { addAuthRoutes } from './routes/auth.js';
 import { health } from './routes/health.js';
 import { addPublicRoutes } from './routes/public/index.js';
+import { addStarterRoutes } from './routes/starter.js';
 
 /**
  * What the routes work with. Tests bring their own.
@@ -14,7 +15,7 @@ import { addPublicRoutes } from './routes/public/index.js';
  * @typedef {object} Services
  * @property {import('./db.js').Db} db
  * @property {import('viem').Chain} chain
- * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'isSignedBy'>} reader
+ * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'isSignedBy' | 'controls'>} reader
  * @property {boolean} deployed
  */
 
@@ -36,5 +37,6 @@ export function createApp({ services, origins, ipSecret, secure = true, router: 
   route('GET', '/api/health', { limit: null }, health(services.chain));
   addPublicRoutes(route, services);
   addAuthRoutes(route, services, cookie);
+  addStarterRoutes(route, services);
   return { handle: router.handle, route };
 }

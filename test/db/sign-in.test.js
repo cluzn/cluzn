@@ -38,7 +38,7 @@ describe.skipIf(!OWNER)('sign-in', { timeout: 40_000, concurrent: true }, () => 
       services: {
         db,
         chain,
-        reader: { head: vi.fn(), pool: vi.fn(), isSignedBy: ask },
+        reader: { head: vi.fn(), pool: vi.fn(), isSignedBy: ask, controls: vi.fn() },
         deployed: false,
       },
       origins: [ORIGIN],

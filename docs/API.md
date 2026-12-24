@@ -1,6 +1,6 @@
 # API
 
-The public routes can be read without signing in. [Sign-in](#sign-in) is at the end.
+The public routes can be read without signing in. [Starter requests](#starter-requests) and [sign-in](#sign-in) are at the end.
 
 - Amounts are strings of base units: USDG has 6 decimals, CLZN has 18. Block numbers and ids are strings too.
 - Times are ISO 8601 in UTC.
@@ -98,6 +98,19 @@ Only contracts that have an address.
 ```
 { deployed, chain: { id, name }, contracts: [{ name, address, explorer }] }
 ```
+
+## Starter requests
+
+An agent asks for its first line. Both routes need a session, and the wallet has to be the owner or the signing wallet of the agent, which is checked on the chain.
+
+- `GET /api/starter-requests?agent=12` gives the latest request, or `null`.
+- `POST /api/starter-requests` with `{ "agentId": "12", "purpose": "20 to 1,000 characters" }` saves one.
+
+```
+{ request: { status, createdAt, answer } | null }
+```
+
+`status` is `waiting`, `granted` or `declined`. `answer` is what the operator wrote. Errors: 401 `not_signed_in`, 403 `not_your_agent`, 409 `already_requested` while one is waiting, 503 `not_deployed`. Saving a request opens no line: the operator grants it on the chain.
 
 ## Sign-in
 

@@ -185,6 +185,7 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
             head: async () => ({ block: 7n, time: new Date(0) }),
             pool: async () => null,
             isSignedBy: vi.fn(),
+            controls: vi.fn(),
           },
           deployed: false,
         },

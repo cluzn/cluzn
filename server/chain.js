@@ -1,7 +1,8 @@
 // Reads the chain for the API. The addresses come from src/config/addresses.js and nowhere else.
 import { createPublicClient, fallback, http, verifyMessage } from 'viem';
 import lens from '../abi/CluznLens.json' with { type: 'json' };
-import { findAddress } from '../src/config/addresses.js';
+import registry from '../abi/CluznRegistry.json' with { type: 'json' };
+import { findAddress, getAddress } from '../src/config/addresses.js';
 import { HttpError } from './errors.js';
 
 const TIMEOUT = 4_000;
@@ -41,6 +42,29 @@ export function createChainReader({ chain, urls }) {
         return await client.verifyMessage(signed);
       } catch (error) {
         console.warn(`A signature could not be checked: ${/** @type {Error} */ (error).name}`);
+        throw unavailable();
+      }
+    },
+
+    /**
+     * Whether a wallet is the owner or the signing wallet of an agent.
+     *
+     * @param {`0x${string}`} wallet
+     * @param {bigint} agentId
+     * @returns {Promise<boolean>}
+     */
+    async controls(wallet, agentId) {
+      try {
+        return Boolean(
+          await client.readContract({
+            address: getAddress('CluznRegistry', chain.id),
+            abi: /** @type {import('viem').Abi} */ (registry),
+            functionName: 'controls',
+            args: [wallet, agentId],
+          }),
+        );
+      } catch (error) {
+        console.warn(`An agent could not be checked: ${/** @type {Error} */ (error).name}`);
         throw unavailable();
       }
     },

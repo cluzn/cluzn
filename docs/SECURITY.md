@@ -15,7 +15,7 @@ These other hosts are allowed, and nothing else:
 | `https://rpc.testnet.chain.robinhood.com` | connect | Reads Robinhood Chain testnet from the browser |
 | `https://rpc.mainnet.chain.robinhood.com` | connect | Reads Robinhood Chain mainnet from the browser |
 | `https://api.web3modal.org` | connect, images | Reown AppKit: list of wallets and their icons |
-| `https://rpc.walletconnect.org` | connect | Reown AppKit: account details of the connected wallet |
+| `https://rpc.walletconnect.org` | connect | Reown AppKit: account details of the connected wallet. Also the second address for reading the chain, when the public one does not answer |
 | `wss://relay.walletconnect.org` | connect | WalletConnect: carries the encrypted messages to a phone wallet |
 | `https://verify.walletconnect.org` | frame | WalletConnect: tells the wallet which site is asking |
 
@@ -75,4 +75,4 @@ Errors carry a short code, one sentence and a request id. SQL, file names and se
 
 ## Audit log
 
-`server/audit.js` writes down sign-in, sign-out, key creation and removal, spec uploads and every operator action. It refuses details whose name looks like a secret.
+`server/audit.js` writes down sign-in, sign-out, key creation and removal, spec uploads, starter requests and every operator action. It refuses details whose name looks like a secret.
