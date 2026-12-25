@@ -137,6 +137,14 @@
   .hero-actions {
     animation-delay: 450ms;
   }
+
+  /* On a phone the words are what people wait for. Only the title moves there. */
+  @media (max-width: 899px) {
+    .hero-lead,
+    .hero-actions {
+      animation: none;
+    }
+  }
 }
 
 @keyframes hero-rise {
