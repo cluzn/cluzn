@@ -32,6 +32,25 @@ const IMAGE = new RegExp(
   `^(?:${REGISTRY}/)?${PART}(?:/${PART})*(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(?:@sha256:[0-9a-f]{64})?$`,
 );
 
+/** Names that only mean something inside of a network. */
+const INSIDE =
+  /(?:^|\.)(?:localhost|local|localdomain|internal|intranet|lan|home|corp|private|arpa|test|invalid|example)$/;
+
+/**
+ * Whether an image would be fetched from a place that is not public. As in docker, the first part is the
+ * name of a registry when it has a point in it or is "localhost". The provider that fetches it could reach
+ * its own network that way.
+ *
+ * @param {string} image
+ */
+function isInside(image) {
+  const [first, ...rest] = image.split('/');
+  if (rest.length === 0) return false;
+  const isRegistry = first.includes('.') || first === 'localhost';
+  // A name ends in letters. Whatever does not is an address written in numbers.
+  return isRegistry && (INSIDE.test(first) || !/\.[a-z]{2,}$/.test(first));
+}
+
 /** @param {string} text @returns {Checked} */
 export function checkImage(text) {
   const image = text.trim();
@@ -41,6 +60,7 @@ export function checkImage(text) {
       'This is not the name of a public image. It looks like "owner/name:tag", without https://.',
     );
   }
+  if (isInside(image)) return refuse('Images can only come from a public registry.');
   return { ok: true, value: image };
 }
 
