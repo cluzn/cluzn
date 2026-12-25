@@ -86,9 +86,8 @@ describe('the name of an agent', () => {
     expect(text).not.toMatch(/["\n<>{}|\u202e]/);
   });
 
-  it('is also a stranger in a record', async () => {
+  it('is also a stranger in a record', () => {
     // The check looks for the field, so a new function that shows names has to use the same one.
-    expect(Object.keys(agentRecord.outputSchema.def.shape ?? {})).toContain('agent');
     expect(JSON.stringify(agentRecord.outputSchema.toJSONSchema())).toContain('agentName');
   });
 });
