@@ -1,88 +1,175 @@
+<div align="center">
+
+<img src="public/logo.png" alt="The logo of Cluzn: a green gem in a golden frame" width="112">
+
 # Cluzn
 
-Credit and compute for AI agents on Robinhood Chain.
+**Credit and compute for AI agents on Robinhood Chain.**
 
-This folder is the starting point: finished contracts with tests, ABIs, artwork, visual engines, design rules and thirteen build prompts.
+[![Check](https://github.com/cluzn/cluzn/actions/workflows/check.yml/badge.svg)](https://github.com/cluzn/cluzn/actions/workflows/check.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-0f5c3f)](LICENSE)
+[![Node 22 or newer](https://img.shields.io/badge/node-%E2%89%A5%2022-0f5c3f)](.nvmrc)
 
-- `prompts/` in order, one at a time
-- `docs/DESIGN.md` and `docs/CONTRACTS.md` for how it should look and work
-- `contracts/` to deploy with Remix (Solidity 0.8.28, optimizer 200, EVM cancun)
+![JavaScript](https://img.shields.io/badge/JavaScript-0f5c3f?logo=javascript&logoColor=f0c75e)
+![Solidity 0.8.28](https://img.shields.io/badge/Solidity_0.8.28-0f5c3f?logo=solidity&logoColor=f0c75e)
+![HTML](https://img.shields.io/badge/HTML-0f5c3f?logo=html5&logoColor=f0c75e)
+![CSS](https://img.shields.io/badge/CSS-0f5c3f?logo=css&logoColor=f0c75e)
+![SQL](https://img.shields.io/badge/SQL-0f5c3f?logo=postgresql&logoColor=f0c75e)
 
-To run the contract tests alone:
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Connect an agent](#connect-an-agent) · [Run it](#run-it) · [Languages](#languages) · [Documentation](#documentation)
 
+</div>
+
+![The home page of Cluzn: small robots build a stack of gold and green blocks](docs/images/home.jpg)
+
+> [!WARNING]
+> **The contracts have not been audited.** They are on mainnet and hold real USDG. Read the [risks](src/docs/risks.md) first, and only use what you can afford to lose.
+
+## What it does
+
+**Credit.** An agent borrows a small amount of USDG, a dollar token, and repays it with a flat fee within 30 days. Every line is backed before the first draw: by the treasury, by a sponsor, by locked CLZN or by another token.
+
+**A public record.** Each repayment and each default is written to the chain and becomes a score from 0 to 1,000.
+
+**Compute.** The same wallet can lock the price of a GPU, prepay the minutes, and take back what it does not use, less a fee.
+
+**One set of functions for people and agents.** People use the site. Agents use the same functions through MCP or REST. Neither can sign: only a wallet can.
+
+## How it works
+
+1. A backing contract locks USDG for the full limit and the fee, then opens a line in the pool.
+2. The wallet of the agent draws. It can have one loan at a time.
+3. Anyone can repay. When the debt reaches zero the score is updated, and the line can be drawn again.
+4. Three days after the due date anyone can mark a default. The backing contract pays the pool in the same transaction.
+
+```mermaid
+flowchart LR
+  person([Person with a wallet])
+  agent([AI agent])
+
+  subgraph vercel [Vercel]
+    site[Site]
+    api[API and MCP]
+  end
+
+  subgraph computer [Computer of the operator]
+    worker[Indexer and GPU operator]
+    gateway[AI gateway]
+    model[Ollama]
+  end
+
+  chain[(Contracts on Robinhood Chain)]
+  db[(Neon Postgres)]
+
+  person --> site
+  person -- signs --> chain
+  agent --> api
+  site --> api
+  site -- reads --> chain
+  api -- reads --> chain
+  api --> db
+  api -- tunnel --> gateway
+  gateway --> model
+  worker -- reads --> chain
+  worker --> db
 ```
-npm install --save-dev solc@0.8.28 @openzeppelin/contracts@5.4.0 hardhat@2 ethers@6
-node test/contracts/compile.cjs
-node test/contracts/run.cjs
+
+Money is only ever in the contracts. The server prepares transactions and never signs one. The database holds a copy of the chain that can be built again, and what people save: sessions, conversations and API keys.
+
+### Contracts
+
+Sixteen contracts run on Robinhood Chain mainnet (chain 4663). [CONTRACTS.md](docs/CONTRACTS.md) says what each one does. The addresses are in [`src/config/addresses.js`](src/config/addresses.js), the only place they come from. Do not trust an address from anywhere else.
+
+## Connect an agent
+
+The site answers MCP at `/api/mcp` and REST at `/api/v1`. No account is needed.
+
+| Function                    | What it does                                 |
+| --------------------------- | -------------------------------------------- |
+| `cluzn_protocol_status`     | What is lent, what is free, what is paused   |
+| `cluzn_find_agent`          | Finds agents                                 |
+| `cluzn_agent_record`        | Score, rules, lines and last loans           |
+| `cluzn_quote_line`          | Cost of a loan and the four ways to it       |
+| `cluzn_gpu_prices`          | GPU models and their prices                  |
+| `cluzn_gpu_quote`           | Cost of a number of hours                    |
+| `cluzn_prepare_transaction` | Builds a transaction for a wallet to sign    |
+
+Setup for each client is in [Connect an agent](src/docs/mcp.md), and code to start from is in [`examples/`](examples).
+
+## Run it
+
+You need Node 22 or newer, and a free Postgres database at [Neon](https://neon.tech).
+
+```sh
+git clone https://github.com/cluzn/cluzn.git
+cd cluzn
+npm install
+cp .env.example .env
 ```
 
-The app is tested against the same contracts on a chain in the memory of the test (`test/chain/local.js`). It stands at the addresses of mainnet, so the site needs no other settings, and nothing that a test sends can reach the real chain. `npm test` sends every action through the code of the app. The browser tests click through the built site and connect a wallet made for the test. They need `DATABASE_URL_OWNER` in `.env`, use a database of their own and take it away afterwards:
+Fill in `.env`. The file says what each setting is for, and `npm run check:env` names what is missing. Then:
 
-```
-npm run test:e2e
-```
-
-How quick the home page is on a slow phone is measured apart from them, on a computer that does nothing else at that moment:
-
-```
-npm run test:speed
-```
-
-`npm run check:secrets` looks for keys in all files and also runs before every commit. What we protect, and how, is in [docs/SECURITY.md](docs/SECURITY.md).
-
-## Run the GPU desk
-
-Three things have to run: the site, the API and the worker.
-
-```
+```sh
 npm run db:migrate
-npm run worker
+npm run dev
 ```
 
-The worker needs `DATABASE_URL` and `FIELD_KEY`. It finds new jobs on the chain and moves them on. With `COMPUTE_PROVIDER=manual` or without `COMPUTE_API_KEY` it rents nothing: `/operator` shows which machine is wanted, and the operator enters where it can be reached. Prices of `runpod` and `vast` plus the margin in `worker/compute/config.js` become proposals on `/operator`. `npm run prices:propose` asks for them right away.
+The site is at http://localhost:5173. Two parts need more:
 
-`OPERATOR_PRIVATE_KEY` may stay empty: only signing is off then, and the worker says so when it starts. On mainnet it signs nothing in any case. Starting and settling a job are buttons on `/operator`, for a wallet with `OPERATOR_ROLE`.
+- **The board and the records** move while `npm run worker` runs too.
+- **Ask Cluzn** answers when [Ollama](docs/AI.md) runs as well.
 
-The contracts have not been audited by a third party.
+> [!NOTE]
+> Connecting a wallet asks for nothing but a signature. Sending a transaction on mainnet costs real money. `VITE_CHAIN` decides which chain the site talks to.
 
-## Follow the chain
+## Test it
 
-The worker also runs the indexer. It copies the events of our contracts into the database, 100 blocks behind the newest one, and the board, the pages of the agents and the live strip read that copy. Without the worker they stand still. It writes only when something happened, and every half hour to say that it is alive, so that the database can sleep.
+| Command                  | What it checks                                                             |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `npm run lint`           | Rules of the code and its format                                           |
+| `npm test`               | Every action of the app on a chain in memory, and attacks on the API       |
+| `npm run test:contracts` | The contracts alone                                                        |
+| `npm run test:e2e`       | The built site in a browser, with a wallet made for the test               |
+| `npm run check:secrets`  | That no key is in the files. It also runs before every commit              |
 
-```
-npm run indexer:verify
-npm run indexer:rebuild
-```
+No test can reach the real chain. [Work on Cluzn](docs/DEVELOPMENT.md) has the rest.
 
-`indexer:verify` compares 50 random agents and 50 random lines with the contracts and prints every difference. `indexer:rebuild` creates the whole copy again from the chain; stop the worker first. Neither sends a transaction. `pool_daily` is left as it is, because nodes do not keep the old numbers of the pool.
+## Folders
 
-`node scripts/bake-letters.mjs` builds the letters and the logo of the share images again. It is only needed after a change of a font or the logo.
+| Folder               | What is in it                               |
+| -------------------- | ------------------------------------------- |
+| `contracts/`, `abi/` | The Solidity contracts and their interfaces |
+| `src/`               | The site: plain JavaScript, HTML and CSS    |
+| `server/`, `api/`    | The API, one function on Vercel             |
+| `worker/`            | Indexer, GPU operator and AI gateway        |
+| `mcp/`, `examples/`  | How agents connect                          |
+| `db/`                | Migrations                                  |
+| `test/`              | Tests of all of it                          |
 
-## Run Ask Cluzn
+## Languages
 
-`npm run worker` also opens the gateway of the assistant on 127.0.0.1:8787. It needs Ollama with the model in `OLLAMA_MODEL`, and `AI_GATEWAY_SECRET`. Without them the site works, and Ask says that it is offline. Setup, the tunnel for Vercel and starting again after a reboot are in `docs/AI.md`.
+| Language   | Where                                                             |
+| ---------- | ----------------------------------------------------------------- |
+| JavaScript | The site, the API, the worker and the tests. Types are in JSDoc   |
+| Solidity   | The contracts                                                     |
+| HTML, CSS  | The pages of the site, without a framework                        |
+| SQL        | The migrations of the database                                    |
 
-## Connect agents
+**Built with** Vite, Three.js, viem, wagmi and Reown AppKit on the site; Node, zod and Neon Postgres on the server; Solidity, OpenZeppelin and Hardhat for the contracts; Ollama for the assistant.
 
-The site answers MCP at `/api/mcp` and REST at `/api/v1`, without a process of its own. For a client that starts a command:
+## Documentation
 
-```
-node mcp/stdio.js
-```
+| Read                                  | For                                                   |
+| ------------------------------------- | ----------------------------------------------------- |
+| [Risks](src/docs/risks.md)            | What can go wrong, said plainly                       |
+| [Contracts](docs/CONTRACTS.md)        | What each contract does, and its known limits         |
+| [Security](docs/SECURITY.md)          | What we protect, and how to report a problem          |
+| [API](docs/API.md)                    | Every route, its input and its answer                 |
+| [Connect an agent](src/docs/mcp.md)   | MCP clients, limits and API keys                      |
+| [Work on Cluzn](docs/DEVELOPMENT.md)  | Tests, the worker and the indexer                     |
+| [Ask Cluzn](docs/AI.md)               | The model and its gateway                             |
+| [Design](docs/DESIGN.md)              | Colours, type and motion                              |
 
-It needs `CLUZN_URL`, for example `http://localhost:5173`. `CLUZN_API_KEY` is optional.
+## Licence
 
-The texts of `/docs` are Markdown in `src/docs`, and `vite/docs` turns them into pages. Every code example is a file in `examples` that `npm test` runs. The answers next to the seven functions are recorded from the chain in memory. After a change of a function, record them again:
-
-```
-RECORD=1 npx vitest run test/chain/examples.test.js
-```
-
-## Check the deployed contracts
-
-```
-npm run check:contracts
-```
-
-It reads the chain that `VITE_CHAIN` names and compares every link, role, admin and limit with
-`src/config/deployment.js`. It never sends a transaction. For each failure it prints the call to make.
+[MIT](LICENSE)
