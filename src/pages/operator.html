@@ -18,22 +18,31 @@
         <div class="engraving" data-petals="3"></div>
       </header>
       <div class="container page-body">
+        <!-- include: unaudited -->
         <div class="block" data-slot="access"></div>
-        <section class="block" id="requests">
+        <section class="block" id="requests" hidden>
           <h2 class="heading">Starter requests</h2>
           <div data-slot="requests"></div>
         </section>
-        <section class="block" id="jobs">
-          <h2 class="heading">Machines to start</h2>
+        <section class="block" id="jobs" hidden>
+          <h2 class="heading">Jobs</h2>
           <div data-slot="jobs"></div>
         </section>
-        <section class="block" id="prices">
-          <h2 class="heading">Price proposals</h2>
+        <section class="block" id="prices" hidden>
+          <h2 class="heading">Prices</h2>
           <div data-slot="prices"></div>
         </section>
-        <section class="block" id="coverage">
+        <section class="block" id="coverage" hidden>
           <h2 class="heading">Coverage</h2>
           <div data-slot="coverage"></div>
+        </section>
+        <section class="block" id="fees" hidden>
+          <h2 class="heading">Fees</h2>
+          <div data-slot="fees"></div>
+        </section>
+        <section class="block" id="pause" hidden>
+          <h2 class="heading">Emergency stop</h2>
+          <div data-slot="pause"></div>
         </section>
         <noscript><p>This part of the page needs JavaScript.</p></noscript>
       </div>

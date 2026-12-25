@@ -1,0 +1,38 @@
+.purpose {
+  border-left: 2px solid var(--gold-700);
+  line-height: 1.5;
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  padding-left: var(--space-16);
+  white-space: pre-line;
+}
+
+.part-title {
+  font-size: 24px;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  padding-top: var(--space-16);
+}
+
+.table-actions {
+  display: inline-flex;
+  gap: var(--space-8);
+}
+
+.page-body > section[hidden] {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  #requests .line-list,
+  #jobs .line-list {
+    column-gap: var(--space-24);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #requests .line-card .key-value,
+  #jobs .line-card .key-value {
+    display: block;
+  }
+}
