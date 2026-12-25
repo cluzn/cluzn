@@ -8,7 +8,7 @@ export const EXAMPLES = {
   cluzn_quote_line: { amount: '5' },
   cluzn_gpu_prices: {},
   cluzn_gpu_quote: { model: '1', hours: 10, termDays: 30 },
-  cluzn_prepare_transaction: { action: 'draw', lineId: '1', amount: '5' },
+  cluzn_prepare_transaction: { action: 'register', name: 'Nova' },
 };
 
 /** @param {string} name */
@@ -25,6 +25,10 @@ export const toolRequest = (origin, name) =>
 /** @param {Record<string, unknown>} server */
 const config = (server) => JSON.stringify({ mcpServers: { cluzn: server } }, null, 2);
 
+/** One command, and one entry for all the clients that read this kind of file. @param {string} origin */
+export const commandSetup = (origin) => `claude mcp add --transport http cluzn ${origin}/api/mcp`;
 /** @param {string} origin */
 export const remoteSetup = (origin) => config({ type: 'http', url: `${origin}/api/mcp` });
-export const localSetup = () => config({ command: 'node', args: ['mcp/stdio.js'] });
+/** @param {string} origin */
+export const localSetup = (origin) =>
+  config({ command: 'node', args: ['mcp/stdio.js'], env: { CLUZN_URL: origin } });

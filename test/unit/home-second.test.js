@@ -219,31 +219,48 @@ describe('seven functions', () => {
     expect(JSON.parse(remoteSetup('https://site.test')).mcpServers.cluzn.url).toBe(
       'https://site.test/api/mcp',
     );
-    expect(JSON.parse(localSetup()).mcpServers.cluzn.command).toBe('node');
+    expect(JSON.parse(localSetup('https://site.test')).mcpServers.cluzn).toMatchObject({
+      command: 'node',
+      env: { CLUZN_URL: 'https://site.test' },
+    });
   });
 
-  it('asks once while the API is closed, and never makes an answer up', async () => {
-    const fetch = vi.fn(async () =>
-      Response.json({ error: { code: 'not_found' } }, { status: 404 }),
+  it('shows what the API answers, also when it says no, and asks for it once', async () => {
+    const error = {
+      code: 'not_found',
+      message: 'There is no agent with number 1.',
+      requestId: 'a',
+    };
+    const fetch = vi.fn(async (/** @type {string} */ path) =>
+      path.endsWith('_agent_record')
+        ? Response.json({ error }, { status: 404 })
+        : Response.json({ block: 12 }),
     );
     vi.stubGlobal('fetch', fetch);
     setupTools();
     await settle();
-    $$('[data-tool] h3 button')[3].click();
-    await settle();
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect($('.tool-panel').textContent).toContain('The public API is not open yet.');
-    expect($('.tool-panel').textContent).toContain('cluzn_quote_line');
-    expect($('[data-tools-note]').hidden).toBe(false);
-  });
-
-  it('shows the real answer when there is one', async () => {
-    vi.stubGlobal('fetch', async () => Response.json({ block: 12 }));
-    setupTools();
-    await settle();
     await settle();
     expect($('.tool-panel').textContent).toContain('"block": 12');
-    expect($('[data-tools-note]').hidden).toBe(true);
+    const [first, , record] = $$('[data-tool] h3 button');
+    for (const control of [record, first, record]) {
+      control.click();
+      await settle();
+    }
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect($('.tool-panel').textContent).toContain('"There is no agent with number 1."');
+  });
+
+  it('asks again after a failure that will pass', async () => {
+    const fetch = vi.fn(async () =>
+      Response.json({ error: { code: 'x', message: 'Later.', requestId: 'a' } }, { status: 503 }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    setupTools();
+    await settle();
+    expect($('.tool-panel').textContent).toContain('Later.');
+    $$('[data-tool] h3 button')[0].click();
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
 

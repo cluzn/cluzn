@@ -3,16 +3,20 @@ import { ApiError, api } from '../../lib/http.js';
 import { copyButton } from '../../ui/copy-button.js';
 import { tabs } from '../../ui/tabs.js';
 import { whenNear } from './near.js';
-import { EXAMPLES, localSetup, remoteSetup, toolPath, toolRequest } from './tools-data.js';
-
-const NOT_OPEN = 'The public API is not open yet. Once it is, the real answer appears here.';
+import {
+  EXAMPLES,
+  commandSetup,
+  localSetup,
+  remoteSetup,
+  toolPath,
+  toolRequest,
+} from './tools-data.js';
 
 export function setupTools() {
   const section = $('[data-tools]');
   const place = $('[data-tools-panel]');
   const setup = $('[data-tools-setup]');
-  const note = $('[data-tools-note]');
-  if (!section || !place || !setup || !note) return;
+  if (!section || !place || !setup) return;
   const { origin } = window.location;
   const items = $$('[data-tool]', section);
   const names = items.map((item) => item.dataset.tool ?? '');
@@ -40,7 +44,6 @@ export function setupTools() {
   let near = false;
   /** Answers that arrived. Asking again would only cost the visitor's hourly limit. @type {Map<string, string>} */
   const answers = new Map();
-  let closed = false;
 
   /** @param {number} index */
   function choose(index) {
@@ -56,8 +59,8 @@ export function setupTools() {
 
   /** @param {string} name */
   async function ask(name) {
-    if (!near || closed || answers.has(name)) {
-      answer.textContent = closed ? NOT_OPEN : (answers.get(name) ?? '');
+    if (!near || answers.has(name)) {
+      answer.textContent = answers.get(name) ?? '';
       return;
     }
     answer.textContent = 'Asking…';
@@ -68,13 +71,18 @@ export function setupTools() {
         null,
         2,
       );
-      answers.set(name, text);
-      if (note) note.hidden = true;
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      closed = error.status === 404 && answers.size === 0;
-      text = closed ? NOT_OPEN : error.message;
+      const { status, code, message, requestId } = error;
+      // The API itself said no, for example because there is no agent yet. That is its real answer.
+      const isAnswer = status >= 400 && status < 500 && status !== 429 && requestId !== null;
+      text = isAnswer ? JSON.stringify({ error: { code, message, requestId } }, null, 2) : message;
+      if (!isAnswer) {
+        if (names[now] === name) answer.textContent = text;
+        return;
+      }
     }
+    answers.set(name, text);
     if (names[now] === name) answer.textContent = text;
   }
 
@@ -87,13 +95,19 @@ export function setupTools() {
     tabs({
       label: 'Setup',
       items: [
+        ['command', 'Claude Code', commandSetup(origin), 'One command in your terminal.'],
         [
           'remote',
           'Remote',
           remoteSetup(origin),
           'For any client that can reach a server by address.',
         ],
-        ['local', 'Local', localSetup(), 'Runs on your own computer, from a copy of the code.'],
+        [
+          'local',
+          'Local',
+          localSetup(origin),
+          'Runs on your own computer, from a copy of the code.',
+        ],
       ].map(([id, label, text, words]) => ({
         id,
         label,
