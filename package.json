@@ -45,6 +45,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@openzeppelin/contracts": "5.4.0",
     "@playwright/test": "^1.66.1",
     "eslint": "^10.17.0",
@@ -55,5 +56,17 @@
     "solc": "0.8.28",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "es-toolkit": "^1.53.1",
+    "@reown/appkit": {
+      "semver": "^7.8.6"
+    },
+    "hardhat": {
+      "cookie": "^0.7.2",
+      "diff": "^8.0.3",
+      "serialize-javascript": "^7.1.6",
+      "tmp": "^0.2.7"
+    }
   }
 }
