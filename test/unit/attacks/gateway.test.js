@@ -71,19 +71,23 @@ describe('100 open questions', () => {
     await done;
   });
 
-  it('of 100 visitors are refused above the queue, and leave nothing behind', { timeout: 30_000 }, async () => {
-    const { refused, stop, done, url, seen } = await flood(100, (i) => `visitor ${i}`);
-    // One is answered and ten wait.
-    await expect.poll(() => refused.length, PATIENT).toBe(89);
-    expect(new Set(refused)).toEqual(new Set(['busy']));
-    expect(seen).toHaveLength(1);
-    stop.abort();
-    await done;
-    await expect
-      .poll(
-        async () => (await fetch(`${url}/health`, { headers: sign(SECRET, '') })).json(),
-        PATIENT,
-      )
-      .toMatchObject({ waiting: 0 });
-  });
+  it(
+    'of 100 visitors are refused above the queue, and leave nothing behind',
+    { timeout: 30_000 },
+    async () => {
+      const { refused, stop, done, url, seen } = await flood(100, (i) => `visitor ${i}`);
+      // One is answered and ten wait.
+      await expect.poll(() => refused.length, PATIENT).toBe(89);
+      expect(new Set(refused)).toEqual(new Set(['busy']));
+      expect(seen).toHaveLength(1);
+      stop.abort();
+      await done;
+      await expect
+        .poll(
+          async () => (await fetch(`${url}/health`, { headers: sign(SECRET, '') })).json(),
+          PATIENT,
+        )
+        .toMatchObject({ waiting: 0 });
+    },
+  );
 });
