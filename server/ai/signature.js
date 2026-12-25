@@ -29,6 +29,8 @@ export function createVerifier(secret, clock = Date.now) {
   /** When each nonce can be forgotten. Only real requests get in, so nobody can fill it up.
    * @type {Map<string, number>} */
   const seen = new Map();
+  // What was here before the start is not remembered, so nothing that was signed before it counts.
+  const start = clock();
   /**
    * @param {Record<string, string | string[] | undefined>} headers
    * @param {string} body
@@ -41,7 +43,7 @@ export function createVerifier(secret, clock = Date.now) {
     if (!/^\d{1,16}$/.test(time) || !/^[0-9a-f]{32}$/.test(nonce)) return false;
     if (!/^[0-9a-f]{64}$/.test(signature)) return false;
     const now = clock();
-    if (Math.abs(now - Number(time)) > MAX_AGE) return false;
+    if (Math.abs(now - Number(time)) > MAX_AGE || Number(time) < start) return false;
     if (!timingSafeEqual(Buffer.from(signature, 'hex'), mac(secret, time, nonce, body)))
       return false;
     for (const [old, until] of seen) if (until < now) seen.delete(old);
