@@ -1,7 +1,8 @@
 // Every call to our own API goes through here, so that each one has a time limit and one error shape.
 
 const TIMEOUT = 12_000;
-const RETRY_DELAY = 300;
+/** A server that is just starting needs about a second. */
+const RETRY_DELAYS = [300, 1500];
 const RETRY_STATUS = new Set([502, 503, 504]);
 
 export class ApiError extends Error {
@@ -50,7 +51,7 @@ export async function readAnswer(response) {
 /**
  * @param {string} path starts with a single slash. Other sites are refused, because cookies go along.
  * @param {{ method?: string, body?: unknown, signal?: AbortSignal, timeout?: number }} [options]
- *   timeout covers the whole call, including the one retry that a GET gets.
+ *   timeout covers the whole call, including the two retries that a GET gets.
  * @returns {Promise<any>}
  */
 export async function api(path, { method = 'GET', body, signal, timeout = TIMEOUT } = {}) {
@@ -86,14 +87,16 @@ export async function api(path, { method = 'GET', body, signal, timeout = TIMEOU
     }
   };
 
-  try {
-    return await attempt();
-  } catch (error) {
-    const passing =
-      error instanceof ApiError && (error.code === 'network' || RETRY_STATUS.has(error.status));
-    // Only reads are repeated. A second POST could do the same thing twice.
-    if (verb !== 'GET' || !passing) throw error;
-    await wait(RETRY_DELAY);
-    return attempt();
+  // Only reads are repeated. A second POST could do the same thing twice.
+  for (const delay of verb === 'GET' ? RETRY_DELAYS : []) {
+    try {
+      return await attempt();
+    } catch (error) {
+      const passing =
+        error instanceof ApiError && (error.code === 'network' || RETRY_STATUS.has(error.status));
+      if (!passing) throw error;
+      await wait(delay);
+    }
   }
+  return attempt();
 }

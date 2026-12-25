@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import { PAGE_HEADERS } from './server/headers.js';
+import { whileApiStarts } from './vite/api-proxy.js';
 import { cleanUrls } from './vite/clean-urls.js';
 import { docs } from './vite/docs/index.js';
 import { meta } from './vite/meta.js';
@@ -9,7 +10,7 @@ import { partials } from './vite/partials.js';
 export default defineConfig(({ mode }) => {
   // Set API_PORT in .env when something else on this computer already uses 3001.
   const { API_PORT = '3001' } = loadEnv(mode, import.meta.dirname, 'API_PORT');
-  const proxy = { '/api': { target: `http://127.0.0.1:${API_PORT}` } };
+  const proxy = { '/api': { target: `http://127.0.0.1:${API_PORT}`, configure: whileApiStarts } };
 
   return {
     // Unknown addresses are a 404 here, never a copy of the home page.

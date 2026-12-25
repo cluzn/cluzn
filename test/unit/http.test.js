@@ -1,5 +1,7 @@
+import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../src/lib/http.js';
+import { whileApiStarts } from '../../vite/api-proxy.js';
 
 /** @param {unknown} data @param {number} [status] */
 const answer = (data, status = 200) => new Response(JSON.stringify(data), { status });
@@ -20,7 +22,10 @@ const never = (/** @type {string} */ _path, /** @type {RequestInit} */ { signal 
     signal?.addEventListener('abort', () => reject(signal.reason));
   });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 describe('api', () => {
   it('sends and reads JSON, with BigInt as text', async () => {
@@ -46,10 +51,26 @@ describe('api', () => {
     expect(fake).toHaveBeenCalledTimes(2);
   });
 
-  it('gives up after one repeat', async () => {
-    const fake = stubFetch(() => answer({}, 503), offline);
-    await expect(api('/api/x')).rejects.toMatchObject({ code: 'network' });
+  it('gives up after two repeats, and leaves an API that starts the time for it', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const fake = stubFetch(() => answer({}, 503), offline, offline);
+    const failed = expect(api('/api/x')).rejects.toMatchObject({ code: 'network' });
+    await vi.advanceTimersByTimeAsync(1000);
     expect(fake).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1000);
+    await failed;
+    expect(fake).toHaveBeenCalledTimes(3);
+  });
+
+  it('gets words it can read and repeat from the dev server while the API starts', () => {
+    const proxy = new EventEmitter();
+    whileApiStarts(proxy);
+    const response = { headersSent: false, writeHead: vi.fn(), end: vi.fn() };
+    proxy.emit('error', new Error('refused'), {}, response);
+    expect(response.writeHead.mock.calls[0][0]).toBe(503);
+    expect(JSON.parse(response.end.mock.calls[0][0]).error.code).toBe('starting');
+    // A socket has no writeHead.
+    expect(() => proxy.emit('error', new Error('refused'), {}, {})).not.toThrow();
   });
 
   it.each([
