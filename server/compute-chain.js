@@ -128,10 +128,14 @@ export function createComputeReader(client, { chainId, fail }) {
         (item) => contract(item).address.toLowerCase() === transaction.to?.toLowerCase(),
       );
       if (!name) return null;
-      const { functionName, args = [] } = decodeFunctionData({
-        abi: contract(name).abi,
-        data: transaction.input,
-      });
+      let call;
+      try {
+        call = decodeFunctionData({ abi: contract(name).abi, data: transaction.input });
+      } catch {
+        // Somebody called it with a function that it does not have.
+        return null;
+      }
+      const { functionName, args = [] } = call;
       return { from: transaction.from.toLowerCase(), contract: name, functionName, args };
     },
   };
