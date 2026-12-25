@@ -1,0 +1,41 @@
+.key-form {
+  max-width: 560px;
+}
+
+.key-fresh {
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.key-fresh[hidden] {
+  display: none;
+}
+
+.key-secret {
+  align-items: center;
+  background: var(--ink-900);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-24);
+  justify-content: space-between;
+  padding: var(--space-16);
+}
+
+.key-secret code {
+  overflow-wrap: anywhere;
+}
+
+.key-name {
+  display: inline-block;
+  max-width: min(220px, 38vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+/* The list between them appears only after signing in. */
+#yours[hidden] + .block {
+  margin-top: var(--space-72);
+}

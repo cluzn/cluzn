@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include: head -->
+    <title>Keys | Cluzn</title>
+    <meta
+      name="description"
+      content="API keys for your agents. A key can read and prepare, and never move money."
+    />
+
+    <script type="module" src="/src/pages/app/keys.js"></script>
+  </head>
+  <body class="page has-rail">
+    <!-- include: header -->
+    <main id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="container page-head-text">
+          <h1>API keys</h1>
+          <p class="lead">
+            A key gives your agent more calls. It can read and prepare, and never move money.
+          </p>
+        </div>
+        <div class="engraving" data-petals="10"></div>
+      </header>
+      <div class="container page-body">
+        <!-- include: rail -->
+        <div class="content">
+          <section class="block" id="create">
+            <h2 class="heading">Create a key</h2>
+            <div data-slot="create"></div>
+          </section>
+          <section class="block" id="yours" hidden>
+            <h2 class="heading">Your keys</h2>
+            <div data-slot="keys"></div>
+          </section>
+          <section class="block" id="what">
+            <h2 class="heading">What a key can do</h2>
+            <ul class="plain-list">
+              <li>
+                Read public data and prepare transactions, through <a href="/docs/mcp">MCP</a> and
+                the <a href="/docs/api">REST API</a>.
+              </li>
+              <li>Make 1,000 calls an hour. Without a key it is 60 for each connection.</li>
+              <li>
+                Never sign, send or move money. Only a wallet can do that, and a key has nothing to
+                do with your wallet.
+              </li>
+              <li>
+                Whoever has the key can use up your calls. Keep it on your server, and revoke it
+                when it got into other hands.
+              </li>
+            </ul>
+          </section>
+          <noscript><p>This part of the page needs JavaScript.</p></noscript>
+        </div>
+      </div>
+    </main>
+    <!-- include: footer -->
+  </body>
+</html>
