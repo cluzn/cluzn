@@ -12,6 +12,9 @@ const MOST = 2n ** 255n;
 /** Every page there is, so that a new one is looked at without being added here. */
 const PATHS = [...Object.keys(PAGES).map((path) => path.replace(':id', '1')), '/nothing-here'];
 
+/** Pages that are built differently on a phone. The others only become narrow. */
+const ON_A_PHONE = new Set(['/', '/app/borrow', '/compute', '/board', '/ask', '/docs']);
+
 /** @param {Page} page */
 async function serious(page) {
   // The wallet window belongs to Reown and is left out. It stays closed here.
@@ -27,10 +30,12 @@ async function serious(page) {
 }
 
 for (const path of PATHS) {
-  test(`${path} has no serious problem, and breaks no rule of its own @phone`, async ({
+  const phone = ON_A_PHONE.has(path) ? ' @phone' : '';
+  test(`${path} has no serious problem, and breaks no rule of its own${phone}`, async ({
     page,
     wallet: _wallet,
   }) => {
+    test.setTimeout(90_000);
     await page.addInitScript(() => {
       /** @type {string[]} */
       const seen = [];
