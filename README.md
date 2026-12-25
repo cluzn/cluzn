@@ -22,6 +22,19 @@ The app is tested against the same contracts on a chain in the memory of the tes
 npm run test:e2e
 ```
 
+## Run the GPU desk
+
+Three things have to run: the site, the API and the worker.
+
+```
+npm run db:migrate
+npm run worker
+```
+
+The worker needs `DATABASE_URL` and `FIELD_KEY`. It finds new jobs on the chain and moves them on. With `COMPUTE_PROVIDER=manual` or without `COMPUTE_API_KEY` it rents nothing: `/operator` shows which machine is wanted, and the operator enters where it can be reached. Prices of `runpod` and `vast` plus the margin in `worker/compute/config.js` become proposals on `/operator`. `npm run prices:propose` asks for them right away.
+
+On mainnet the worker signs nothing. Starting and settling a job are buttons on `/operator`, for a wallet with `OPERATOR_ROLE`.
+
 The contracts have not been audited by a third party.
 
 ## Check the deployed contracts

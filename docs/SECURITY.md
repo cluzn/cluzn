@@ -66,6 +66,17 @@ IP addresses are never stored. The counter holds an HMAC of the address, made wi
 
 Errors carry a short code, one sentence and a request id. SQL, file names and settings stay in the server log, and connection strings are removed there too.
 
+## Machines
+
+- Settings of a machine are only as private as they need to be: an image name and a public key. Private keys are refused in the browser and on the server.
+- Where a machine can be reached is encrypted with `FIELD_KEY` (AES-256-GCM, bound to its job) and removed when the job ends. Only the buyer gets it, after the server asked the chain who that is.
+- The worker runs on a computer of the operator. It stops a machine first and settles afterwards, never for more minutes than were held or passed. A watchdog asks only the provider and the chain, so it also stops machines while the database is down.
+- `worker/compute/signer.js` signs on a test network only. On mainnet it is always off, whatever `.env` says: start and settle wait on `/operator` for the connected wallet, which needs `OPERATOR_ROLE`.
+
+## The console
+
+`/operator` is a normal page without anything secret in it. Its data comes from routes that check the session against `ADMIN_WALLETS` each time. Every action on the chain is signed by the connected wallet, and the contracts check its role once more. Pausing everything asks for a typed word, and cannot be undone by the same wallet.
+
 ## The database
 
 - The API and the worker sign in as `cluzn_app`. It can read and write rows, but cannot create, change or drop a table. It can only add to `audit_log` and `chain_events`.

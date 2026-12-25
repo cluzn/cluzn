@@ -1,6 +1,6 @@
 # API
 
-The public routes can be read without signing in. [Starter requests](#starter-requests) and [sign-in](#sign-in) are at the end.
+The public routes can be read without signing in. [Machines](#machines), [starter requests](#starter-requests), the [console](#console) and [sign-in](#sign-in) follow at the end.
 
 - Amounts are strings of base units: USDG has 6 decimals, CLZN has 18. Block numbers and ids are strings too.
 - Times are ISO 8601 in UTC.
@@ -16,6 +16,8 @@ The public routes can be read without signing in. [Starter requests](#starter-re
 | `GET /api/public/agents` | `page`, `sort`, `search` | 30 + 60 |
 | `GET /api/public/agents/:id` | | 30 + 60 |
 | `GET /api/public/gpus` | | 60 + 300 |
+| `GET /api/public/gpus/history` | | 60 + 300 |
+| `GET /api/public/machines` | | 60 + 300 |
 | `GET /api/public/pool` | | 30 + 60 |
 | `GET /api/public/pool/history` | `days` | 3600 + 86400 |
 | `GET /api/public/contracts` | | 60 + 300 |
@@ -76,6 +78,14 @@ The newest 20, newest first.
 { deployed, gpus: [{ id, name, pricePerHour, updatedAt, enabled }], terms: [{ days, premiumBps }] }
 ```
 
+History: the last 30 days, one price for each GPU and day. Empty until the indexer runs.
+
+```
+{ days: [{ id, day, pricePerHour }] }
+```
+
+`GET /api/public/machines` answers `{ started }`: `automatically` only while a worker with a provider has reported a short time ago, and `by_hand` in every other case.
+
 ## Pool
 
 Read from the chain, all numbers from the same block. `pool` is `null` before the contracts are deployed.
@@ -99,6 +109,21 @@ Only contracts that have an address.
 { deployed, chain: { id, name }, contracts: [{ name, address, explorer }] }
 ```
 
+## Machines
+
+All three need a session. Times are milliseconds.
+
+- `POST /api/compute/specs` with `{ image, sshKey, salt }` saves the settings of a machine and answers `{ specHash }`, the keccak256 of their canonical JSON. The browser works out the same hash and stops when they differ. Errors: 400 `private_key`, `bad_key`, `bad_image`. Something that looks like a private key is refused and written down nowhere.
+- `GET /api/compute/jobs/:id` answers only to the buyer of the order, which is checked on the chain. Everybody else gets the same 404 as for a job that does not exist.
+- `POST /api/compute/jobs/:id/stop` asks for a running machine to be stopped. The buyer pays until this moment.
+
+```
+{ machine: { state, problem, stopRequestedAt, stoppedAt, minutesUsed,
+    connection: { host, port, user } | null } | null }
+```
+
+`connection` is only there while the job runs. `state` is `requested`, `provisioning`, `ready`, `started`, `stopping`, `settled`, `failed` or `cancelled`.
+
 ## Starter requests
 
 An agent asks for its first line. Both routes need a session, and the wallet has to be the owner or the signing wallet of the agent, which is checked on the chain.
@@ -111,6 +136,24 @@ An agent asks for its first line. Both routes need a session, and the wallet has
 ```
 
 `status` is `waiting`, `granted` or `declined`. `answer` is what the operator wrote. Errors: 401 `not_signed_in`, 403 `not_your_agent`, 409 `already_requested` while one is waiting, 503 `not_deployed`. Saving a request opens no line: the operator grants it on the chain.
+
+## Console
+
+Only for sessions of a wallet in `ADMIN_WALLETS`, checked for every request: 401 `not_signed_in`, 403 `not_operator`. Everything that changes something is written to the audit log.
+
+| Route | Body | What it does |
+| --- | --- | --- |
+| `GET /api/operator` | | Requests, price proposals, jobs, the worker and its last check |
+| `POST /api/operator/starter-requests/:id/decline` | `{ answer }` | Declines, with a reason that the agent reads |
+| `POST /api/operator/starter-requests/:id/granted` | | Closes a request whose line is already on the chain |
+| `POST /api/operator/proposals/:id/dismiss` | | Drops a proposed price |
+| `POST /api/operator/jobs/:id/connection` | `{ host, port, user }` | Where a machine started by hand can be reached |
+| `POST /api/operator/jobs/:id/stop` | | Ends a running machine |
+| `POST /api/operator/jobs/:id/stopped` | | Says that a machine started by hand is off |
+| `POST /api/operator/jobs/:id/retry` | | Tries a failed job again |
+| `POST /api/operator/transactions` | `{ hash }` | Writes down what the wallet of the operator sent |
+
+The server sends no transaction. It reads the one with this hash from the chain, and accepts it only when this wallet sent it and it is one of the actions of the console.
 
 ## Sign-in
 
