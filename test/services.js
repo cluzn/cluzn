@@ -22,6 +22,8 @@ export const fakeServices = (services) => ({
   chain: selectChain('testnet'),
   reader: fakeReader(),
   deployed: false,
+  client: /** @type {any} */ ({}),
+  gateway: null,
   operators: [],
   crypto: null,
   readProfile: async () => null,

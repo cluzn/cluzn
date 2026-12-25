@@ -14,6 +14,8 @@ export const LIMITS = Object.freeze({
   outside: { seconds: 60, perIp: 20, perUser: 20, open: false },
   auth: { seconds: 600, perIp: 30, perUser: 30, open: false },
   ai: { seconds: 60, perIp: 6, perUser: 10, open: false },
+  /** Questions a day: without signing in, and signed in. */
+  aiDay: { seconds: 86_400, perIp: 5, perUser: 50, open: false },
   write: { seconds: 60, perIp: 30, perUser: 30, open: false },
 });
 
@@ -43,7 +45,9 @@ export function createLimiter({ sql, random = Math.random, clock = Date.now }) {
           throw new HttpError(
             429,
             'too_many_requests',
-            `Too many requests. Try again in ${wait} s.`,
+            seconds > 3_600
+              ? `These were all ${most} questions for today. The next ones are possible after midnight UTC.`
+              : `Too many requests. Try again in ${wait} s.`,
             {
               'retry-after': String(wait),
             },

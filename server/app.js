@@ -2,7 +2,8 @@
 import { randomBytes } from 'node:crypto';
 import { isDeployed } from '../src/config/addresses.js';
 import { selectChain } from '../src/config/chain.js';
-import { createChainReader } from './chain.js';
+import { createGateway } from './ai/gateway.js';
+import { createChainClient, createChainReader } from './chain.js';
 import { createApp } from './create-app.js';
 import { createDb } from './db.js';
 import { apiShape, readEnv, reportEnv } from './env.js';
@@ -34,10 +35,15 @@ function appFromEnvironment(source) {
         : { sql: notConfigured, tx: notConfigured },
       chain,
       reader: createChainReader({ chain, urls }),
+      client: createChainClient({ chain, urls, batch: true }),
       deployed: isDeployed(chain.id),
       readProfile: createProfileReader(),
       operators: values.ADMIN_WALLETS ?? [],
       crypto: values.FIELD_KEY ? createFieldCrypto(values.FIELD_KEY) : null,
+      gateway:
+        values.AI_GATEWAY_URL && values.AI_GATEWAY_SECRET
+          ? createGateway({ url: values.AI_GATEWAY_URL, secret: values.AI_GATEWAY_SECRET })
+          : null,
     },
     origins: [...(values.VITE_SITE_URL ? [new URL(values.VITE_SITE_URL).origin] : []), ...previews],
     // Good enough on one computer. On Vercel every instance would count with its own secret, and the

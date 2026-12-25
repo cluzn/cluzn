@@ -36,11 +36,13 @@ function reported(database, at, silent) {
   return Date.now() - at > silent ? 'down' : 'working';
 }
 
+const ASSISTANT = /** @type {const} */ ({ ready: 'working', starting: 'starting', offline: 'down' });
+
 /** @param {import('../../create-app.js').Services} services */
 export const status =
-  ({ db, chain, reader, deployed }) =>
+  ({ db, chain, reader, deployed, gateway }) =>
   async () => {
-    const [database, rpc, contracts] = await Promise.all([
+    const [database, rpc, contracts, mind] = await Promise.all([
       look(() =>
         Promise.all([
           indexerState(db.sql, chain.id),
@@ -50,6 +52,7 @@ export const status =
       ),
       look(() => reader.head()),
       look(() => reader.contracts()),
+      gateway ? gateway.health() : null,
     ]);
     const [copy, worker, answer] = database.value ?? [null, null, null];
     const behind =
@@ -69,11 +72,10 @@ export const status =
         behind,
         updatedAt: copy?.updated_at ?? null,
       },
-      // Until it has answered once there is nothing to check.
+      // Without its settings it was never switched on, which is not a failure.
       ai: {
-        state:
-          database.state === 'down' ? 'unknown' : answer ? database.state : 'not_started',
-        model: answer?.model ?? null,
+        state: mind ? ASSISTANT[mind.state] : 'not_started',
+        model: mind?.model ?? answer?.model ?? null,
         lastAnswerAt: answer?.created_at ?? null,
       },
       operator: {

@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { migrate } from '../../db/migrate.js';
-import { createChainReader } from '../../server/chain.js';
+import { createChainClient, createChainReader } from '../../server/chain.js';
 import { createApp } from '../../server/create-app.js';
 import { createDb } from '../../server/db.js';
 import { createFieldCrypto } from '../../server/field-crypto.js';
@@ -59,6 +59,8 @@ export default async function start() {
           db,
           chain,
           reader: createChainReader({ chain, urls: [`http://127.0.0.1:${port}`] }),
+          client: createChainClient({ chain, urls: [`http://127.0.0.1:${port}`], batch: true }),
+          gateway: null,
           deployed: true,
           operators: [privateKeyToAccount(operator).address.toLowerCase()],
           crypto: createFieldCrypto(fieldKey),

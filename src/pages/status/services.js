@@ -1,7 +1,7 @@
 // Turns GET /api/public/status into the words of the page. Kept apart from the drawing, for the tests.
 import { describe } from '../../lib/time.js';
 
-/** @typedef {'Working' | 'Slow' | 'Down' | 'Not started' | 'Not known' | 'Checking'} Word */
+/** @typedef {'Working' | 'Slow' | 'Down' | 'Not started' | 'Starting' | 'Not known' | 'Checking'} Word */
 /** @typedef {{ name: string, job: string, word: Word, detail: string }} Service */
 
 /** @type {Record<string, Word>} */
@@ -10,6 +10,7 @@ const WORDS = {
   slow: 'Slow',
   down: 'Down',
   not_started: 'Not started',
+  starting: 'Starting',
 };
 /** How old the newest block may be. A chain that stands still is not working, whatever its node says. */
 const BLOCK_OLD = 60_000;

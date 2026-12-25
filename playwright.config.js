@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Tests the built site with a wallet of its own (test/e2e/wallet.js). Reown and the chain are answered
 // by the tests, so no result depends on another service.
+// The API of the tests reads the addresses of mainnet, like the site. The chain behind them is in memory.
+process.env.VITE_CHAIN = 'mainnet';
+
 export default defineConfig({
   testDir: 'test/e2e',
   // Starts the site and an API with a database of its own, and takes both away again.

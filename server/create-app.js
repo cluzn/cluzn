@@ -4,6 +4,7 @@ import { createGuard } from './guard.js';
 import { API_HEADERS } from './headers.js';
 import { createLimiter } from './limits.js';
 import { createRouter } from './router.js';
+import { addAiRoutes } from './routes/ai.js';
 import { addAuthRoutes } from './routes/auth.js';
 import { addComputeRoutes } from './routes/compute.js';
 import { health } from './routes/health.js';
@@ -20,10 +21,12 @@ import { addStarterRoutes } from './routes/starter.js';
  * @property {import('./db.js').Db} db
  * @property {import('viem').Chain} chain
  * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'score' | 'contracts' | 'isSignedBy' | 'controls' | 'job' | 'order' | 'starterLine' | 'sent'>} reader
+ * @property {import('viem').PublicClient} client asks the chain for the functions in server/tools
  * @property {boolean} deployed
  * @property {import('./profile.js').ReadProfile} readProfile fetches what an owner wrote about an agent
  * @property {readonly string[]} operators wallets that may open /operator, in lower case
  * @property {import('./field-crypto.js').FieldCrypto | null} crypto null without FIELD_KEY
+ * @property {import('./ai/gateway.js').Gateway | null} gateway the way to the model, null without its settings
  */
 
 /**
@@ -48,5 +51,6 @@ export function createApp({ services, origins, ipSecret, secure = true, router: 
   addStarterRoutes(route, services);
   addComputeRoutes(route, services);
   addOperatorRoutes(route, services);
+  addAiRoutes(route, services);
   return { handle: router.handle, route };
 }

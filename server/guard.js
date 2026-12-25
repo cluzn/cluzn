@@ -28,6 +28,8 @@ import { check, readQuery } from './validate.js';
  * @property {any} params
  * @property {any} query
  * @property {any} body
+ * @property {(kind: keyof typeof import('./limits.js').LIMITS) => Promise<void>} limitMore counts for a second
+ *   limit: for the user when somebody is signed in, otherwise for the connection
  */
 
 const SAFE = new Set(['GET', 'HEAD']);
@@ -90,6 +92,10 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
           params: rules.params ? check(rules.params, params, 'path') : {},
           query: check(rules.query ?? NOTHING, readQuery(url.searchParams), 'query'),
           body: rules.body ? check(rules.body, await readBody(), 'body') : undefined,
+          limitMore: async (/** @type {keyof typeof import('./limits.js').LIMITS} */ kind) => {
+            if (session) await limit(kind, { userId: session.userId });
+            else if (ipSecret) await limit(kind, { ipHash: hashIp(ipSecret, ip) });
+          },
         };
         const answer = await handler(visit);
         if (!rules.cache || answer instanceof Response) return answer;
