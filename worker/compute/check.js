@@ -22,15 +22,18 @@ export function compare({ machines, rows, jobs, automatic }) {
   for (const { id, jobId } of machines) {
     const job = jobs.find((item) => item.id === jobId);
     if (!job) add(jobId, `Machine ${id} runs for a job that is not on the chain.`);
-    else if (!OPEN.has(job.status)) add(jobId, `Machine ${id} still runs, but the job is ${job.status}.`);
+    else if (!OPEN.has(job.status))
+      add(jobId, `Machine ${id} still runs, but the job is ${job.status}.`);
     if (machines.some((other) => other.jobId === jobId && other.id < id)) {
       add(jobId, `Machine ${id} is a second one for the same job.`);
     }
   }
   for (const job of jobs) {
     const row = rows.find(({ jobId }) => jobId === job.id);
-    if (OPEN.has(job.status) && !row) add(job.id, `The job is ${job.status}, but not in the database.`);
-    if (row && !OPEN.has(job.status)) add(job.id, `The job is ${job.status}, but the database says ${row.state}.`);
+    if (OPEN.has(job.status) && !row)
+      add(job.id, `The job is ${job.status}, but not in the database.`);
+    if (row && !OPEN.has(job.status))
+      add(job.id, `The job is ${job.status}, but the database says ${row.state}.`);
     if (row && job.status === 'running' && !['started', 'stopping'].includes(row.state)) {
       add(job.id, `The job runs on the chain, but the database says ${row.state}.`);
     }

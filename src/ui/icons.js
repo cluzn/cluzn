@@ -39,6 +39,8 @@ export const icons = {
     ),
 
   // One outline per line status, so that they differ without colour.
+  requested: () => icon(line('M2.75 2.75h10.5v10.5H2.75z'), line('M8 5v3.25l2 1.5')),
+  running: () => icon(line('M2.75 2.75h10.5v10.5H2.75z'), line('M6.25 5 11 8l-4.75 3z', solid)),
   open: () => icon(line('M2.75 2.75h10.5v10.5H2.75z')),
   drawn: () => icon(line('M2.75 2.75h10.5v10.5H2.75z'), line('M2.75 8h10.5v5.25H2.75z', solid)),
   dueSoon: () => icon(line('M8 1.75 14.25 8 8 14.25 1.75 8z'), line('M8 5v3.25l2 1.5')),

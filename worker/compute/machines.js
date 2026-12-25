@@ -116,7 +116,9 @@ export function createMachines({
           'The machine did not answer in time. An image needs Debian or Ubuntu inside, or an SSH server of its own.',
         );
       }
-      const { state, connection } = await provider.status(/** @type {string} */ (machine.providerId));
+      const { state, connection } = await provider.status(
+        /** @type {string} */ (machine.providerId),
+      );
       if (state === 'starting') return null;
       if (state !== 'running' || !connection) {
         if (!(await takeDown(machine))) return null;
@@ -139,7 +141,9 @@ export function createMachines({
         return failed('Nobody confirmed the start on the chain in time.');
       }
       // Looked at again, because a start that waited for a signature can be hours old.
-      const { state, connection } = await provider.status(/** @type {string} */ (machine.providerId));
+      const { state, connection } = await provider.status(
+        /** @type {string} */ (machine.providerId),
+      );
       if (state !== 'running' || !connection || !(await probe(connection))) {
         return { state: 'provisioning', readyAt: null, provisioningAt: now() };
       }
@@ -154,9 +158,7 @@ export function createMachines({
       const provider = providerOf(machine);
       if (!provider) return null;
       const { state } =
-        machine.providerId === null
-          ? { state: 'gone' }
-          : await provider.status(machine.providerId);
+        machine.providerId === null ? { state: 'gone' } : await provider.status(machine.providerId);
       if (state === 'running' || state === 'starting') {
         const seen = machine.seenAt ?? job.startedAt;
         return state === 'running' && time - seen >= MINUTE ? { seenAt: time } : null;

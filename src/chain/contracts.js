@@ -2,11 +2,13 @@
 import { erc20Abi } from 'viem';
 import collateral from '../../abi/CluznCollateral.json' with { type: 'json' };
 import compute from '../../abi/CluznCompute.json' with { type: 'json' };
+import guard from '../../abi/CluznGuard.json' with { type: 'json' };
 import invite from '../../abi/CluznInvite.json' with { type: 'json' };
 import lens from '../../abi/CluznLens.json' with { type: 'json' };
 import pool from '../../abi/CluznPool.json' with { type: 'json' };
 import priceBook from '../../abi/CluznPriceBook.json' with { type: 'json' };
 import registry from '../../abi/CluznRegistry.json' with { type: 'json' };
+import router from '../../abi/CluznRouter.json' with { type: 'json' };
 import seats from '../../abi/CluznSeats.json' with { type: 'json' };
 import staking from '../../abi/CluznStaking.json' with { type: 'json' };
 import starter from '../../abi/CluznStarter.json' with { type: 'json' };
@@ -15,11 +17,13 @@ import { getAddress } from '../config/addresses.js';
 const ABIS = {
   CluznCollateral: collateral,
   CluznCompute: compute,
+  CluznGuard: guard,
   CluznInvite: invite,
   CluznLens: lens,
   CluznPool: pool,
   CluznPriceBook: priceBook,
   CluznRegistry: registry,
+  CluznRouter: router,
   CluznSeats: seats,
   CluznStaking: staking,
   CluznStarter: starter,

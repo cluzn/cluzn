@@ -1,5 +1,6 @@
 // Everything the app can send, as steps for runSteps() in src/wallet/tx.js. Each function returns the
 // steps in the order they have to happen. Amounts are exact, and so is every permission to take tokens.
+import { formatMinutes } from '../domain/compute.js';
 import { CLZN_DECIMALS, USDG_DECIMALS, formatExact, formatUsdg } from '../lib/money.js';
 import { PlainError } from '../wallet/errors.js';
 import { SKIP, allow } from '../wallet/tx.js';
@@ -185,3 +186,66 @@ export const claim = () => [
     },
   },
 ];
+
+// ------------------------------------------------------------------------------------ compute
+
+/**
+ * @param {{ gpuId: bigint, minutes: number, days: number, most: bigint, what: string }} order most: the buyer
+ *   never pays more than this, whatever happens to the price on the way
+ * @returns {Step[]}
+ */
+export const buyMinutes = ({ gpuId, minutes, days, most, what }) => [
+  allowUsdg(most, 'CluznCompute'),
+  send(`Buy ${what}`, 'CluznCompute', 'buy', gpuId, minutes, BigInt(days), most),
+];
+
+/** Asks for a machine. The settings must be saved before. @param {{ orderId: bigint, minutes: number, specHash: Hex }} job @returns {Step} */
+export const requestJob = ({ orderId, minutes, specHash }) =>
+  send(
+    `Ask for ${formatMinutes(minutes)} from order ${orderId}`,
+    'CluznCompute',
+    'requestJob',
+    orderId,
+    minutes,
+    specHash,
+  );
+
+/** Before the start, or when nobody settled in time. @param {bigint} jobId @param {string} label @returns {Step[]} */
+export const cancelJob = (jobId, label) => [send(label, 'CluznCompute', 'cancelJob', jobId)];
+
+/** @param {bigint} orderId @returns {Step[]} */
+export const refundOrder = (orderId) => [
+  send(`Refund order ${orderId}`, 'CluznCompute', 'refund', orderId),
+];
+
+// ----------------------------------------------------------------------------------- operator
+
+/** @param {bigint} agentId @param {bigint} limit @returns {Step[]} */
+export const grantStarter = (agentId, limit) => [
+  send(`Grant a line of ${formatUsdg(limit)}`, 'CluznStarter', 'grant', agentId, limit),
+];
+
+/** @param {{ gpuId: bigint, name: string, price: bigint, enabled: boolean }} gpu @returns {Step[]} */
+export const setPrice = ({ gpuId, name, price, enabled }) => [
+  send(`Set the price of ${name}`, 'CluznCompute', 'setPrice', gpuId, price, enabled),
+];
+
+/** @param {string} name @param {bigint} price @returns {Step[]} */
+export const addGpu = (name, price) => [send(`Add ${name}`, 'CluznCompute', 'addGpu', name, price)];
+
+/** @param {bigint} jobId @returns {Step[]} */
+export const startJob = (jobId) => [send(`Start job ${jobId}`, 'CluznCompute', 'startJob', jobId)];
+
+/** @param {bigint} jobId @param {number} minutes @returns {Step[]} */
+export const settleJob = (jobId, minutes) => [
+  send(`Settle job ${jobId}`, 'CluznCompute', 'settleJob', jobId, minutes),
+];
+
+/** @returns {Step[]} */
+export const sweepFees = () => [send('Move the loan fees', 'CluznPool', 'sweepFees')];
+/** @returns {Step[]} */
+export const sweepRevenue = () => [send('Move the GPU revenue', 'CluznCompute', 'sweepRevenue')];
+/** @returns {Step[]} */
+export const distribute = () => [send('Pay out the fees', 'CluznRouter', 'distribute')];
+/** @returns {Step[]} */
+export const pauseAll = () => [send('Pause everything', 'CluznGuard', 'pauseAll')];

@@ -15,6 +15,57 @@ export const PRICE_MAX_AGE = 86_400_000;
 export const MAX_STEP_BPS = 2_500;
 export const PRICE_COOLDOWN = 3_600_000;
 
+/** The lowest and the highest price that setPrice takes after this one. @param {bigint} current */
+export function priceRange(current) {
+  const step = (current * BigInt(MAX_STEP_BPS)) / 10_000n;
+  return { least: current - step, most: current + step };
+}
+
+/** The most a buyer pays: the total they saw, and at most 1% more if the price changes on the way.
+ * @param {bigint} cost */
+export const mostFor = (cost) => cost + cost / 100n;
+
+/** The operator has a day after the end of a job to settle it. Then the buyer takes the minutes back. */
+export const SETTLE_WINDOW = 86_400;
+
+/**
+ * What a refund pays, as CluznCompute.refund counts it.
+ *
+ * @param {{ paid: bigint, released: bigint }} order
+ * @param {number} feeBps
+ */
+export function refundOf({ paid, released }, feeBps) {
+  const left = paid - released;
+  const fee = (left * BigInt(feeBps)) / 10_000n;
+  return { back: left - fee, fee };
+}
+
+/**
+ * Where a running job stands. Times are seconds.
+ *
+ * @param {{ startedAt: number, minutesHeld: number }} job
+ * @param {number} now
+ */
+export function runningTime({ startedAt, minutesHeld }, now) {
+  const endsAt = startedAt + minutesHeld * 60;
+  return {
+    endsAt,
+    isOver: now >= endsAt,
+    /** The contract asks for a time later than this, not for this one. */
+    canTakeBack: now > endsAt + SETTLE_WINDOW,
+  };
+}
+
+/** "90 minutes", "2 hours", "2 hours 5 minutes". @param {number} minutes */
+export function formatMinutes(minutes) {
+  const say = (/** @type {number} */ value, /** @type {string} */ unit) =>
+    `${value.toLocaleString('en-US')} ${unit}${value === 1 ? '' : 's'}`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return say(rest, 'minute');
+  return rest === 0 ? say(hours, 'hour') : `${say(hours, 'hour')} ${say(rest, 'minute')}`;
+}
+
 /**
  * @param {bigint} pricePerHour base units of USDG
  * @param {number} minutes

@@ -42,7 +42,9 @@ export function createWatchdog({ provider, readJob, now = Date.now }) {
         stopped.push(machine.jobId);
       } catch (error) {
         // One that cannot be stopped must not keep the others running. The next round tries again.
-        console.warn(`Job ${machine.jobId} is over its limit: ${/** @type {Error} */ (error).message}`);
+        console.warn(
+          `Job ${machine.jobId} is over its limit: ${/** @type {Error} */ (error).message}`,
+        );
       }
     }
     for (const jobId of limits.keys()) {

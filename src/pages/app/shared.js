@@ -53,7 +53,7 @@ export function walletButton(initial) {
 /** Says at the top of the page when the numbers below are old. */
 export function setupConnectionNotice() {
   const place = h('div', { class: 'app-connection' });
-  $('.content')?.prepend(place);
+  ($('.content') ?? $('.page-body'))?.prepend(place);
   connection.subscribe(
     (state) => state,
     ({ failing, readAt }) => {

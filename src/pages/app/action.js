@@ -28,6 +28,7 @@ import { runSteps } from '../../wallet/transactions.js';
  * @property {Node[]} [fields] what can still be chosen
  * @property {boolean} [danger]
  * @property {() => Review | null} review null while a field has no usable value
+ * @property {(hash: `0x${string}`) => void} [afterwards] called once it is confirmed. It handles its own failures.
  */
 
 const NETWORK_FEE = 'Paid in ETH. Your wallet shows it.';
@@ -38,7 +39,7 @@ const explorerLink = (hash) =>
   h('a', { href: transactionLink(hash), target: '_blank', rel: 'noreferrer' }, 'View on explorer');
 
 /** @param {Action} action @returns {{ refresh: () => void, element: HTMLElement }} refresh: call it when a field changed */
-export function openAction({ title, fields = [], danger = false, review }) {
+export function openAction({ title, fields = [], danger = false, review, afterwards }) {
   let isOpen = true;
   const facts = keyValue({ rows: [] });
   const note = h('p', { class: 'action-note' });
@@ -92,6 +93,7 @@ export function openAction({ title, fields = [], danger = false, review }) {
       onChange: (steps) => progress.update({ steps }),
     });
     const done = status === 'confirmed';
+    if (done && hash) afterwards?.(hash);
     if (!isOpen) {
       toast({
         tone: done ? 'done' : status === 'failed' ? 'bad' : 'info',
