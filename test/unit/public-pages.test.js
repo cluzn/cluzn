@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 // What the board, the agent page and the status page make of the answers of the API.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { getAddress } from '../../src/config/addresses.js';
 import { scoreOf } from '../../src/domain/score.js';
 import { sayHappening } from '../../src/pages/agent/history.js';
 import { readHappenings, readRecord } from '../../src/pages/agent/record.js';
 import { rulesOf, shownScore, whyThisScore } from '../../src/pages/agent/why.js';
 import { START, readAgents, readQuery, writeQuery } from '../../src/pages/board/agents.js';
 import { allServices, readContracts, readServices } from '../../src/pages/status/services.js';
+
+// The addresses of mainnet, because testnet has none.
+vi.mock('../../src/config/chain.js', async (load) => {
+  const real = /** @type {any} */ (await load());
+  return { ...real, chain: real.selectChain('mainnet') };
+});
 
 const ME = `0x${'ab'.repeat(20)}`;
 const TX = `0x${'cd'.repeat(32)}`;
@@ -209,8 +216,15 @@ describe('the status page', () => {
       { name: 'CluznPool', word: 'Running', note: '' },
       { name: 'CluznToken', word: 'Running', note: 'Cannot be paused' },
     ]);
-    expect(readContracts({ contracts: { list: [{ state: 'running', address: 'x' }] } })).toEqual(
-      [],
-    );
+  });
+
+  it('shows only our own addresses, whatever the answer says', () => {
+    const [pool, token] = readContracts(status);
+    expect(pool.address).toBe(getAddress('CluznPool', 4663));
+    expect(token.address).toBe(getAddress('CluznToken', 4663));
+    for (const name of ['CluznPool2', 'constructor', '__proto__', undefined, 7, null]) {
+      const list = [{ name, state: 'running', address: ME }];
+      expect(readContracts({ contracts: { list } }), String(name)).toEqual([]);
+    }
   });
 });

@@ -1,4 +1,5 @@
 // What the assistant did, as a quiet list. Every step opens and shows exactly what it got.
+import { addressOf } from '../../config/addresses.js';
 import { addressLink } from '../../config/chain.js';
 import { h } from '../../lib/dom.js';
 import { formatDate } from '../../lib/time.js';
@@ -7,13 +8,16 @@ import { icons } from '../../ui/icons.js';
 /** @typedef {{ id: number, name: string, input: Record<string, any>, did: string, brief: string, result: any }} Step */
 
 /** @param {any} source */
-const sourceOf = ({ contract, address, block, database, time }) =>
-  contract
-    ? [
-        h('a', { href: addressLink(address), target: '_blank', rel: 'noreferrer' }, contract),
-        ` at block ${Number(block).toLocaleString('en-US')}`,
-      ]
-    : [database, time ? `, last changed ${formatDate(Date.parse(time))}` : ''];
+function sourceOf({ contract, block, database, time }) {
+  if (!contract) return [database, time ? `, last changed ${formatDate(Date.parse(time))}` : ''];
+  const address = addressOf(contract);
+  return [
+    address
+      ? h('a', { href: addressLink(address), target: '_blank', rel: 'noreferrer' }, contract)
+      : contract,
+    ` at block ${Number(block).toLocaleString('en-US')}`,
+  ];
+}
 
 /** @param {Step} step */
 function stepRow({ name, input, did, brief, result }) {

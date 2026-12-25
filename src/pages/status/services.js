@@ -1,5 +1,6 @@
 // Turns GET /api/public/status into the words of the page. Kept apart from the drawing, for the tests.
 import { describe } from '../../lib/time.js';
+import { addressOf } from '../../config/addresses.js';
 
 /** @typedef {'Working' | 'Slow' | 'Down' | 'Not started' | 'Starting' | 'Not known' | 'Checking'} Word */
 /** @typedef {{ name: string, job: string, word: Word, detail: string }} Service */
@@ -116,9 +117,11 @@ const CONTRACT_WORDS = {
 
 /** @param {any} answer @returns {{ name: string, address: string, word: string, note: string }[]} */
 export const readContracts = ({ contracts }) =>
+  // The state comes from the answer, the address only from our own list.
   (Array.isArray(contracts?.list) ? contracts.list : []).flatMap((/** @type {any} */ item) => {
     const word = CONTRACT_WORDS[item?.state];
-    if (!word || !/^0x[0-9a-f]{40}$/i.test(item.address ?? '')) return [];
+    const address = addressOf(item?.name);
+    if (!word || !address) return [];
     const note = item.state === 'always_on' ? 'Cannot be paused' : '';
-    return [{ name: String(item.name), address: item.address, word, note }];
+    return [{ name: String(item.name), address, word, note }];
   });

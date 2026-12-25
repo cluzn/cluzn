@@ -81,6 +81,16 @@ export function getAddress(name, chainId = chain.id) {
   return address;
 }
 
+/**
+ * The address behind a name that came from somewhere else, for example from an answer of the API. What such
+ * an answer says about the address itself is never used.
+ *
+ * @param {unknown} name
+ * @returns {`0x${string}` | null} null for a name that is not ours
+ */
+export const addressOf = (name) =>
+  listAddresses(chain.id).find((item) => item.name === name)?.address ?? null;
+
 /** The contracts that are deployed. @param {number} chainId */
 export const listAddresses = (chainId) =>
   Object.entries(addressesOn(chainId)).flatMap(([name, address]) =>
