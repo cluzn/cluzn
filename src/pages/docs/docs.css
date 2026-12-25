@@ -98,6 +98,14 @@
   white-space: nowrap;
 }
 
+/* Three columns of words fit on a phone. */
+@media (max-width: 767px) {
+  .docs-table :is(th, td) {
+    min-width: 5.5em;
+    padding-right: var(--space-12);
+  }
+}
+
 /* A whole address does not fit beside two other columns here, so it takes two lines. */
 @media (max-width: 767px), (min-width: 960px) and (max-width: 1199px) {
   .docs-table a code {
@@ -105,6 +113,12 @@
     min-width: 22ch;
     text-decoration: underline;
     white-space: normal;
+  }
+}
+
+@media (max-width: 767px) {
+  .docs-table a code {
+    min-width: 11ch;
   }
 }
 
