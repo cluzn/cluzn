@@ -7,7 +7,7 @@ import { button } from '../../ui/button.js';
 import { icons } from '../../ui/icons.js';
 import { table } from '../../ui/table.js';
 import { openAction } from '../app/action.js';
-import { WAY_NAMES } from '../app/line-card.js';
+import { WAY_NAMES } from '../app/way-names.js';
 import { keyed } from '../app/shared.js';
 import { writeDown } from './console-api.js';
 

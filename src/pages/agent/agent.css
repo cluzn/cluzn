@@ -1,0 +1,130 @@
+.agent-name {
+  overflow-wrap: anywhere;
+}
+
+.agent-profile {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.agent-profile:empty {
+  display: none;
+}
+
+.agent-older {
+  justify-self: start;
+}
+
+.why {
+  border-collapse: collapse;
+  line-height: 1.4;
+  text-align: left;
+  width: 100%;
+}
+
+.why tr {
+  border-top: 1px solid var(--line);
+  column-gap: var(--space-16);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 14px;
+}
+
+.why th {
+  font-weight: var(--weight-regular);
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.why td:nth-child(2) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.why-points {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+}
+
+.why tfoot tr {
+  border-bottom: 1px solid var(--line);
+  border-top: 2px solid var(--gold-500);
+}
+
+.why tfoot th,
+.why tfoot .why-points {
+  color: var(--gold-300);
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+}
+
+.why tfoot td:nth-child(2) {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .why tr {
+    grid-template-columns: minmax(0, 1fr) 160px 96px;
+  }
+
+  .why td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .why-points {
+    grid-column: 3;
+  }
+}
+
+.history {
+  width: 100%;
+}
+
+.history li {
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  column-gap: var(--space-16);
+  display: grid;
+  font-size: 15px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: var(--space-12);
+}
+
+.history li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.history-what {
+  font-weight: var(--weight-medium);
+}
+
+.history li[data-kind='defaulted'] .history-what {
+  color: var(--bad);
+}
+
+.history li[data-kind='repaid_on_time'] .history-what {
+  color: var(--gold-300);
+}
+
+.history-amount {
+  text-align: right;
+}
+
+.history-link {
+  align-items: center;
+  display: inline-flex;
+  justify-self: end;
+  min-height: 32px;
+}
+
+@media (min-width: 860px) {
+  .history li {
+    grid-template-columns: minmax(0, 1fr) 160px 190px 130px;
+  }
+
+  .history-when {
+    text-align: right;
+  }
+}

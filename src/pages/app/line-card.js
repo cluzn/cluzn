@@ -22,18 +22,13 @@ import { statusMark } from '../../ui/status-mark.js';
 import { table } from '../../ui/table.js';
 import { openAction } from './action.js';
 import { account, keyed, least, sameAccount, walletButton } from './shared.js';
+import { WAY_NAMES } from './way-names.js';
 
 /** @typedef {import('../../chain/reads.js').OwnLine} Line */
 /** @typedef {import('../../chain/reads.js').Pool} Pool */
 
 const date = (/** @type {number} */ seconds) => formatDate(fromChainSeconds(seconds));
 const DAYS = `${GRACE / 86_400} days`;
-export const WAY_NAMES = {
-  starter: 'Starter',
-  invite: 'Invite',
-  seat: 'Seat',
-  collateral: 'Collateral',
-};
 
 /** @param {NonNullable<Line['backing']>} backing */
 const backingText = ({ amount, decimals, symbol }) =>
