@@ -103,12 +103,21 @@ export function setupWays() {
     async () => {
       const { createNetwork } = await import('../../scenes/network.js');
       await document.fonts.ready;
-      return (stage, place) => createNetwork(stage, { ...place, onAnchors });
+      return (stage, place) =>
+        createNetwork(stage, {
+          ...place,
+          // While the scene is being prepared it stands nowhere, and has nothing to say.
+          onAnchors: (/** @type {Anchor[]} */ anchors) => stage.isConnected && onAnchors(anchors),
+        });
     },
     {
       settings: place,
       onStart: (engine) => engine.setFocus(held ? now : null),
-      onFail: () => section.classList.remove('is-wired'),
+      onFail() {
+        section.classList.remove('is-wired');
+        section.classList.add('is-row');
+        for (const button of buttons) button.style.transform = '';
+      },
     },
   );
   show(0);
