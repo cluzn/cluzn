@@ -2,6 +2,7 @@
 // Vercel, because it holds the keys.
 import { existsSync } from 'node:fs';
 import { readEnv, reportEnv, workerShape } from '../server/env.js';
+import { startAssistant } from './ai/start.js';
 import { EVERY } from './compute/config.js';
 import { startCompute } from './compute/start.js';
 import { POLL } from './indexer/config.js';
@@ -37,6 +38,7 @@ function indexerPart() {
 const stops = startParts([
   { name: 'Indexer', start: indexerPart },
   { name: 'Machines', start: computePart },
+  { name: 'Assistant', start: () => startAssistant(env.values) },
 ]);
 if (stops.length === 0) process.exitCode = 1;
 for (const signal of ['SIGINT', 'SIGTERM']) {
