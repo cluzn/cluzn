@@ -22,6 +22,14 @@ The app is tested against the same contracts on a chain in the memory of the tes
 npm run test:e2e
 ```
 
+How quick the home page is on a slow phone is measured apart from them, on a computer that does nothing else at that moment:
+
+```
+npm run test:speed
+```
+
+`npm run check:secrets` looks for keys in all files and also runs before every commit. What we protect, and how, is in [docs/SECURITY.md](docs/SECURITY.md).
+
 ## Run the GPU desk
 
 Three things have to run: the site, the API and the worker.

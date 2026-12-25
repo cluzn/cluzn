@@ -12,7 +12,7 @@ const shared = readonly(`
 
 const browser = readonly(`
   BroadcastChannel CustomEvent Element HTMLDialogElement WebGL2RenderingContext KeyboardEvent MouseEvent getComputedStyle getSelection HTMLElement HTMLCanvasElement Image IntersectionObserver
-  MutationObserver Node ResizeObserver SVGElement cancelAnimationFrame document history localStorage
+  MutationObserver Node PerformanceObserver ResizeObserver SVGElement cancelAnimationFrame document history localStorage
   location matchMedia navigator requestAnimationFrame sessionStorage window
 `);
 
@@ -75,7 +75,7 @@ export default [
   },
   {
     // Browser tests hand functions over to the page.
-    files: ['test/{unit,e2e}/**/*.js'],
+    files: ['test/{unit,e2e,speed}/**/*.js'],
     languageOptions: { globals: { ...shared, ...browser, ...node } },
   },
   {

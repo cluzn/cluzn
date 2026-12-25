@@ -11,7 +11,7 @@ export default defineConfig({
   globalSetup: './test/e2e/site.js',
   timeout: 40_000,
   expect: { timeout: 12_000 },
-  // Every page draws its 3D scenes without a graphics card here. More at once run out of memory.
+  // Every page draws 3D scenes, and all of them share one graphics card. More at once get in each other's way.
   workers: 2,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
