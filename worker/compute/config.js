@@ -13,6 +13,19 @@ export const START_PATIENCE = 30 * MINUTE;
 /** How long a rented machine that answers may wait for its start on the chain. It costs money. */
 export const READY_PATIENCE = 6 * HOUR;
 
+/** Until a machine starts on the chain we pay for it and the buyer does not. So nobody may ask for that
+ * without an end. All of these are for 24 hours, and only for machines that are rented by themselves. */
+export const MOST = Object.freeze({
+  /** Machines of one buyer that are being prepared at the same time. */
+  preparing: 2,
+  /** Machines of one buyer that were rented and never started. */
+  failed: 3,
+  /** The same for all buyers together, because a new wallet costs nothing. */
+  failedInAll: 20,
+  /** Machines that one buyer may start. Each one costs us more than its first minutes bring in. */
+  started: 24,
+});
+
 /** The disk of a machine in GB. */
 export const DISK = 40;
 

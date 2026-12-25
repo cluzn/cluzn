@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import {
   addCheck,
   addMachine,
+  countRented,
   findMachine,
   findSpec,
   latestCheck,
@@ -59,6 +60,7 @@ export function createComputeService({
       find: (jobId) => findMachine(sql, jobId),
       save: (machine) => saveMachine(sql, machine),
       spec: (hash) => findSpec(sql, hash),
+      rented: (buyer, since) => countRented(sql, { buyer, since }),
     },
     readJob: reader.job,
     providers: { manual, ...(provider && { [provider.name]: provider }) },

@@ -2,10 +2,11 @@
 // the provider, does the one thing that is next, and saves it. Whatever breaks in between, the next call
 // finds out where it stands and goes on. Nothing is charged before a machine answers, and nothing is
 // settled before it is stopped.
-import { START_PATIENCE, READY_PATIENCE } from './config.js';
+import { MOST, READY_PATIENCE, START_PATIENCE } from './config.js';
 import { Refusal } from './provider.js';
 
 const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
 /** The state changes this often at most in one call. */
 const MOST_STEPS = 6;
 /** Something was signed, so the chain has to be asked again. */
@@ -14,9 +15,10 @@ const SIGNED = Symbol('signed');
 /** @typedef {import('../../server/repo/machines.js').Machine} Machine */
 /** @typedef {import('../../server/compute-chain.js').ChainJob} ChainJob */
 /** @typedef {import('./provider.js').Provider} Provider */
+/** @typedef {{ preparing: number, failed: number, failedInAll: number, started: number }} Rented how many machines were rented since a time, see MOST in config.js */
 /**
  * @typedef {object} Parts
- * @property {{ find: (jobId: bigint) => Promise<Machine | null>, save: (machine: Machine) => Promise<Machine | null>, spec: (hash: string) => Promise<{ image: string, sshKey: string, wallet: string } | null> }} store
+ * @property {{ find: (jobId: bigint) => Promise<Machine | null>, save: (machine: Machine) => Promise<Machine | null>, spec: (hash: string) => Promise<{ image: string, sshKey: string, wallet: string } | null>, rented: (buyer: string, since: number) => Promise<Rented> }} store
  * @property {(id: bigint) => Promise<ChainJob | null>} readJob
  * @property {Partial<Record<Provider['name'], Provider>>} providers
  * @property {Provider['name']} active the provider for new machines
@@ -90,6 +92,32 @@ export function createMachines({
       const provider = providers[active];
       if (!provider?.sells(machine.gpuName)) {
         return failed(`No ${machine.gpuName} can be rented right now.`);
+      }
+      if (provider.automatic) {
+        const rented = await store.rented(machine.buyer, now() - DAY);
+        if (rented.failed >= MOST.failed) {
+          return failed(
+            `${MOST.failed} machines of this wallet did not start today. Cancel this job to get the minutes back, and try it with another image tomorrow.`,
+          );
+        }
+        if (rented.failedInAll >= MOST.failedInAll) {
+          return waits(
+            machine,
+            'Many machines did not start today. The operator has to look at it first.',
+          );
+        }
+        if (rented.started >= MOST.started) {
+          return waits(
+            machine,
+            `This wallet has started ${MOST.started} machines today. This one follows tomorrow.`,
+          );
+        }
+        if (rented.preparing >= MOST.preparing) {
+          return waits(
+            machine,
+            'Two other machines of this wallet are being prepared. This one is next.',
+          );
+        }
       }
       return { state: 'provisioning', provider: active, provisioningAt: now(), problem: null };
     },
@@ -196,6 +224,9 @@ export function createMachines({
       return (await takeDown(machine)) ? { stoppedAt: now(), connection: null } : null;
     },
   };
+
+  /** Says why nothing happens, once. @param {Machine} machine @param {string} problem */
+  const waits = (machine, problem) => (machine.problem === problem ? null : { problem });
 
   /** @param {string} problem @returns {Partial<Machine>} */
   const failed = (problem) => ({ state: 'failed', problem });

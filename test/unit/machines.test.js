@@ -85,6 +85,7 @@ function world({ automatic = true, signs = true } = {}) {
   const spec = { image: 'ubuntu', sshKey: 'ssh-ed25519 AAAA', wallet: BUYER };
   const specs = new Map([['0x01', spec]]);
   const probe = { answer: true };
+  const rentedToday = { preparing: 0, failed: 0, failedInAll: 0, started: 0 };
 
   /** @type {import('../../worker/compute/provider.js').Provider} */
   const provider = {
@@ -144,6 +145,7 @@ function world({ automatic = true, signs = true } = {}) {
         return { ...row };
       }),
       spec: guard('spec', async (hash) => specs.get(hash) ?? null),
+      rented: async () => ({ ...rentedToday }),
     },
     readJob: guard('readJob', async () => ({ ...job })),
     providers: { [provider.name]: provider },
@@ -162,6 +164,7 @@ function world({ automatic = true, signs = true } = {}) {
     chain,
     specs,
     probe,
+    rentedToday,
     provider,
     signer,
     row: () => row,
@@ -285,6 +288,42 @@ describe('a machine', () => {
       expect(await w.go(2)).toMatchObject({ state: 'cancelled', connection: null });
       expect(w.rented).toEqual([]);
     }
+  });
+});
+
+describe('a buyer who never pays', () => {
+  it('gets no more machines after three that did not start', async () => {
+    const w = world();
+    w.rentedToday.failed = 3;
+    expect(await w.go()).toMatchObject({ state: 'failed', provider: null });
+    expect(w.row().problem).toMatch(/^3 machines of this wallet/);
+    expect(w.everRented.count).toBe(0);
+  });
+
+  it('waits behind their own machines, and starts once there is room', async () => {
+    const w = world();
+    w.rentedToday.preparing = 2;
+    expect(await w.go()).toMatchObject({ state: 'requested', provider: null });
+    const { version } = w.row();
+    await w.go();
+    expect(w.row().version).toBe(version);
+    w.rentedToday.preparing = 1;
+    expect(await w.go()).toMatchObject({ state: 'started', problem: null });
+  });
+
+  it('cannot go on with new wallets, or with many short jobs', async () => {
+    for (const limit of [{ failedInAll: 20 }, { started: 24 }]) {
+      const w = world();
+      Object.assign(w.rentedToday, limit);
+      expect(await w.go()).toMatchObject({ state: 'requested', problem: expect.any(String) });
+      expect(w.everRented.count).toBe(0);
+    }
+  });
+
+  it('is not held up when the operator rents by hand', async () => {
+    const w = world({ automatic: false, signs: false });
+    Object.assign(w.rentedToday, { preparing: 9, failed: 9, failedInAll: 99, started: 99 });
+    expect(await w.go()).toMatchObject({ state: 'provisioning' });
   });
 });
 

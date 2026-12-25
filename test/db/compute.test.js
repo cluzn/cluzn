@@ -1,6 +1,7 @@
 // The settings, the connections and the rows of machines, over HTTP with a database.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  countRented,
   findMachine,
   findSpec,
   placeOf,
@@ -146,6 +147,36 @@ describe.skipIf(!OWNER)('machines', { timeout: 60_000, concurrent: true }, () =>
     });
     expect(await saveMachine(db.sql, { ...old, state: 'failed', problem: 'x' })).toBeNull();
     expect(await findMachine(db.sql, 5n)).toMatchObject({ state: 'provisioning' });
+  });
+
+  it('are counted for each buyer and for all, but not those that were rented by hand', async () => {
+    const buyer = `0x${'7e'.repeat(20)}`;
+    const other = `0x${'7f'.repeat(20)}`;
+    const [now, old] = [Date.now(), Date.now() - 2 * 86_400_000];
+    const rented = { buyer, provider: 'runpod', provisioningAt: now };
+    /** @type {[bigint, object][]} */
+    const rows = [
+      [101n, { ...rented, state: 'provisioning' }],
+      [102n, { ...rented, state: 'failed', problem: 'x' }],
+      [103n, { ...rented, state: 'cancelled' }],
+      [104n, { ...rented, state: 'cancelled', provisioningAt: old }],
+      [105n, { ...rented, state: 'cancelled', provider: 'manual' }],
+      [106n, { ...rented, state: 'settled', startedAt: now }],
+      [107n, { ...rented, state: 'failed', problem: 'x', buyer: other }],
+      // Cancelled before anything was rented for it.
+      [108n, { buyer, state: 'cancelled' }],
+    ];
+    for (const [id, changes] of rows) {
+      await machine(id, changes);
+      const who = 'buyer' in changes ? changes.buyer : buyer;
+      // The buyer of a machine never changes, so saving does not touch it.
+      await db.sql`UPDATE machines SET buyer = ${who} WHERE job_id = ${id}`;
+    }
+    const since = Date.now() - 86_400_000;
+    const counted = await countRented(db.sql, { buyer, since });
+    expect(counted).toMatchObject({ preparing: 1, failed: 2, started: 1 });
+    expect(counted.failedInAll).toBeGreaterThanOrEqual(3);
+    expect(await countRented(db.sql, { buyer: other, since })).toMatchObject({ failed: 1 });
   });
 
   // One after the other: both are about the same row.

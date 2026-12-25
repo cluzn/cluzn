@@ -116,6 +116,8 @@ function waitingPart(job, { waiting }) {
   const text = {
     ready: 'The machine answers. The operator confirms its start on the chain next.',
     provisioning: 'The machine is being prepared.',
+    // Why it has to wait, for example behind other machines of the same wallet.
+    requested: details?.problem ?? undefined,
   }[details?.state ?? ''];
   return [
     keyValue({

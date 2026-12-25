@@ -114,6 +114,25 @@ export const listFinished = async (sql, most) =>
   ).map(read);
 
 /**
+ * How many machines were rented since a time. One that the operator tries again no longer counts as failed.
+ *
+ * @param {Sql} sql @param {{ buyer: string, since: number }} options
+ * @returns {Promise<{ preparing: number, failed: number, failedInAll: number, started: number }>}
+ */
+export async function countRented(sql, { buyer, since }) {
+  const lost = part`started_at IS NULL AND state IN ('failed', 'cancelled') AND provisioning_at > ${fromTime(since)}::timestamptz`;
+  const [row] = await sql`
+    SELECT
+      (count(*) FILTER (WHERE buyer = ${buyer} AND state IN ('provisioning', 'ready')))::int AS preparing,
+      (count(*) FILTER (WHERE buyer = ${buyer} AND ${lost}))::int AS failed,
+      (count(*) FILTER (WHERE ${lost}))::int AS "failedInAll",
+      (count(*) FILTER (WHERE buyer = ${buyer} AND started_at > ${fromTime(since)}::timestamptz))::int
+        AS started
+    FROM machines WHERE provider <> 'manual'`;
+  return row;
+}
+
+/**
  * Saves a changed row, if nobody else changed it since it was read. Null when somebody did: then it has
  * to be read again.
  *
