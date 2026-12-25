@@ -3,6 +3,7 @@
 // is decided here.
 import { TOOLS, findTool, runTool } from '../tools/index.js';
 import { check, findTokens } from './check.js';
+import { isMeant } from './meant.js';
 import { FUNCTIONS, SYSTEM, harmless } from './prompt.js';
 
 export const MOST_ROUNDS = 6;
@@ -86,14 +87,27 @@ function withoutGuess(input, words, steps) {
 const keyOf = (name, input) =>
   `${name} ${JSON.stringify(Object.entries(input).sort(([a], [b]) => (a < b ? -1 : 1)))}`;
 
+/** Whether the model has read a text that a stranger chose. @param {Step[]} steps */
+const readStrangers = (steps) =>
+  steps.some(({ result }) => /"agentName":/.test(JSON.stringify(result)));
+
+/** The one agent that a search was about. Of several with nearly the same name nobody knows which one was
+ * meant, and anybody can register another. @param {Step[]} steps */
+const onlyFound = (steps) =>
+  steps.flatMap(({ name, result }) =>
+    name === 'cluzn_find_agent' && result.ok && result.total === 1 ? [result.agents[0].id] : [],
+  );
+
 /**
  * Whether the user named the amounts of a transaction. A name that a stranger chose can talk the model
- * into anything, but it cannot put its own amount, line or address into a transaction.
+ * into anything, but it cannot put its own amount, line or address into a transaction, and it cannot turn
+ * one action into another.
  *
  * @param {Record<string, any>} input @param {string} words everything the user wrote @param {Step[]} steps
  */
 function wasAsked(input, words, steps) {
-  const agent = foundIds(steps).has(input.agentId) ? undefined : input.agentId;
+  if (readStrangers(steps) && !isMeant(input.action, words)) return false;
+  const agent = onlyFound(steps).includes(input.agentId) ? undefined : input.agentId;
   const named = [input.amount, input.tokenAmount, input.hours, input.lineId, agent].filter(
     (value) => value !== undefined,
   );
@@ -251,7 +265,7 @@ export async function* think({ question, before = [], context, gateway, signal }
       if (tool.name === 'cluzn_prepare_transaction' && !wasAsked(values, words, steps)) {
         results.push(
           Promise.resolve(
-            'Not prepared, because the user did not name these values. Ask the user which amount, name or wallet they want.',
+            'Not prepared, because the user did not name this action or one of its values. Ask the user what they want to do, with which amount, and for an agent its number.',
           ),
         );
         continue;
