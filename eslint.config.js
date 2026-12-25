@@ -6,7 +6,7 @@ const readonly = (names) =>
 
 const shared = readonly(`
   AbortController AbortSignal Blob DOMException Event EventTarget FormData Headers Request Response
-  ReadableStream TextDecoder TextEncoder URL URLSearchParams clearInterval clearTimeout console crypto
+  ReadableStream TextDecoder TextEncoder URL URLSearchParams atob btoa clearInterval clearTimeout console crypto
   fetch performance queueMicrotask setInterval setTimeout structuredClone
 `);
 

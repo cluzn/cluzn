@@ -10,6 +10,7 @@ import { createLimiter } from '../../server/limits.js';
 import { countRequest, forgetOldWindows } from '../../server/repo/limits.js';
 import { selectChain } from '../../src/config/chain.js';
 import { OWNER, connect, createTestDatabase } from './setup.js';
+import { fakeReader, fakeServices } from '../services.js';
 
 const chain = selectChain('testnet');
 const FOLDER = 'db/migrations';
@@ -178,17 +179,14 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
     /** @param {string} path */
     const get = async (path, ip = '203.0.113.9') => {
       const { handle } = createApp({
-        services: {
+        services: fakeServices({
           db,
           chain,
-          reader: {
+          reader: fakeReader({
             head: async () => ({ block: 7n, time: new Date(0) }),
             pool: async () => null,
-            isSignedBy: vi.fn(),
-            controls: vi.fn(),
-          },
-          deployed: false,
-        },
+          }),
+        }),
         origins: ['http://localhost:5173'],
         ipSecret: 'secret',
       });

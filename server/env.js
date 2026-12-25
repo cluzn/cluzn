@@ -46,7 +46,9 @@ export const migrationShape = { DATABASE_URL_OWNER: database };
 export const workerShape = {
   VITE_CHAIN: apiShape.VITE_CHAIN,
   DATABASE_URL: appDatabase,
+  FIELD_KEY: secret,
   RPC_URL: web,
+  RPC_URL_FALLBACK: web.optional(),
   AI_GATEWAY_SECRET: secret,
   OLLAMA_URL: web,
   OLLAMA_MODEL: z.string(),

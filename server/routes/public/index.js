@@ -2,7 +2,7 @@
 import { agent, agentParams, agents, agentsQuery } from './agents.js';
 import { contracts } from './contracts.js';
 import { events } from './events.js';
-import { gpus } from './gpus.js';
+import { gpuHistory, gpus, machines } from './gpus.js';
 import { history, historyQuery, pool } from './pool.js';
 import { status } from './status.js';
 
@@ -32,6 +32,8 @@ export function addPublicRoutes(route, services) {
     agent(services),
   );
   route('GET', '/api/public/gpus', { ...read, cache: CALM }, gpus(services));
+  route('GET', '/api/public/gpus/history', { ...read, cache: CALM }, gpuHistory(services));
+  route('GET', '/api/public/machines', { ...read, cache: CALM }, machines(services));
   route('GET', '/api/public/pool', { ...read, cache: LIVE }, pool(services));
   route(
     'GET',

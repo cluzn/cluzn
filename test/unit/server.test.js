@@ -10,7 +10,7 @@ import { compile, part, withoutSecrets } from '../../server/db.js';
 import { HttpError } from '../../server/errors.js';
 import { API_HEADERS, PAGE_HEADERS } from '../../server/headers.js';
 import { createLimiter } from '../../server/limits.js';
-import { selectChain } from '../../src/config/chain.js';
+import { fakeServices } from '../services.js';
 
 const SITE = 'https://cluzn.example';
 
@@ -18,12 +18,7 @@ const SITE = 'https://cluzn.example';
 function start({ sql = vi.fn(async () => [{ count: 1, wait: 60 }]), ipSecret = 'secret' } = {}) {
   const logError = vi.fn();
   const { handle, route } = createApp({
-    services: {
-      db: { sql, tx: vi.fn() },
-      chain: selectChain('testnet'),
-      reader: { head: vi.fn(), pool: vi.fn(), isSignedBy: vi.fn(), controls: vi.fn() },
-      deployed: false,
-    },
+    services: fakeServices({ db: { sql, tx: vi.fn() } }),
     origins: [SITE],
     ipSecret,
     router: { logError },

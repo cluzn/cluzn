@@ -1,6 +1,6 @@
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { createSiweMessage } from 'viem/siwe';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../../db/migrate.js';
 import { createChainReader } from '../../server/chain.js';
 import { createApp } from '../../server/create-app.js';
@@ -8,6 +8,7 @@ import { createDb } from '../../server/db.js';
 import { selectChain } from '../../src/config/chain.js';
 import { SIGN_IN_STATEMENT } from '../../src/config/sign-in.js';
 import { OWNER, createTestDatabase } from './setup.js';
+import { fakeReader, fakeServices } from '../services.js';
 
 const ORIGIN = 'http://localhost:5173';
 const chain = selectChain('testnet');
@@ -35,12 +36,7 @@ describe.skipIf(!OWNER)('sign-in', { timeout: 40_000, concurrent: true }, () => 
     await migrate(place.ownerUrl);
     db = createDb(await place.appUrl());
     app = createApp({
-      services: {
-        db,
-        chain,
-        reader: { head: vi.fn(), pool: vi.fn(), isSignedBy: ask, controls: vi.fn() },
-        deployed: false,
-      },
+      services: fakeServices({ db, chain, reader: fakeReader({ isSignedBy: ask }) }),
       origins: [ORIGIN],
       ipSecret: 'secret',
       secure: false,

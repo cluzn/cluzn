@@ -4,8 +4,8 @@ import { newToken, sha256 } from '../../server/auth/cookie.js';
 import { createApp } from '../../server/create-app.js';
 import { createDb } from '../../server/db.js';
 import { addSession } from '../../server/repo/auth.js';
-import { selectChain } from '../../src/config/chain.js';
 import { OWNER, createTestDatabase } from './setup.js';
+import { fakeReader, fakeServices } from '../services.js';
 
 const ORIGIN = 'http://localhost:5173';
 const ALICE = `0x${'a1'.repeat(20)}`;
@@ -44,12 +44,7 @@ describe.skipIf(!OWNER)('starter requests', { timeout: 30_000 }, () => {
   /** @param {string | null} wallet @param {string} path @param {unknown} [body] @param {boolean} [deployed] */
   async function ask(wallet, path, body, deployed = true) {
     const { handle } = createApp({
-      services: {
-        db,
-        chain: selectChain('testnet'),
-        reader: { head: vi.fn(), pool: vi.fn(), isSignedBy: vi.fn(), controls },
-        deployed,
-      },
+      services: fakeServices({ db, reader: fakeReader({ controls }), deployed }),
       origins: [ORIGIN],
       ipSecret: 'secret',
       secure: false,

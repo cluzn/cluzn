@@ -7,6 +7,7 @@ import { createApp } from './create-app.js';
 import { createDb } from './db.js';
 import { apiShape, readEnv, reportEnv } from './env.js';
 import { HttpError } from './errors.js';
+import { createFieldCrypto } from './field-crypto.js';
 
 const notConfigured = async () => {
   throw new HttpError(503, 'not_configured', 'This server has no database yet.');
@@ -33,6 +34,8 @@ function appFromEnvironment(source) {
       chain,
       reader: createChainReader({ chain, urls }),
       deployed: isDeployed(chain.id),
+      operators: values.ADMIN_WALLETS ?? [],
+      crypto: values.FIELD_KEY ? createFieldCrypto(values.FIELD_KEY) : null,
     },
     origins: [...(values.VITE_SITE_URL ? [new URL(values.VITE_SITE_URL).origin] : []), ...previews],
     // Good enough on one computer. On Vercel every instance would count with its own secret, and the

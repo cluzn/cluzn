@@ -5,7 +5,9 @@ import { API_HEADERS } from './headers.js';
 import { createLimiter } from './limits.js';
 import { createRouter } from './router.js';
 import { addAuthRoutes } from './routes/auth.js';
+import { addComputeRoutes } from './routes/compute.js';
 import { health } from './routes/health.js';
+import { addOperatorRoutes } from './routes/operator.js';
 import { addPublicRoutes } from './routes/public/index.js';
 import { addStarterRoutes } from './routes/starter.js';
 
@@ -15,8 +17,10 @@ import { addStarterRoutes } from './routes/starter.js';
  * @typedef {object} Services
  * @property {import('./db.js').Db} db
  * @property {import('viem').Chain} chain
- * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'isSignedBy' | 'controls'>} reader
+ * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'isSignedBy' | 'controls' | 'job' | 'order' | 'starterLine' | 'sent'>} reader
  * @property {boolean} deployed
+ * @property {readonly string[]} operators wallets that may open /operator, in lower case
+ * @property {import('./field-crypto.js').FieldCrypto | null} crypto null without FIELD_KEY
  */
 
 /**
@@ -38,5 +42,7 @@ export function createApp({ services, origins, ipSecret, secure = true, router: 
   addPublicRoutes(route, services);
   addAuthRoutes(route, services, cookie);
   addStarterRoutes(route, services);
+  addComputeRoutes(route, services);
+  addOperatorRoutes(route, services);
   return { handle: router.handle, route };
 }

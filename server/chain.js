@@ -3,6 +3,7 @@ import { createPublicClient, fallback, http, verifyMessage } from 'viem';
 import lens from '../abi/CluznLens.json' with { type: 'json' };
 import registry from '../abi/CluznRegistry.json' with { type: 'json' };
 import { findAddress, getAddress } from '../src/config/addresses.js';
+import { createComputeReader } from './compute-chain.js';
 import { HttpError } from './errors.js';
 
 const TIMEOUT = 4_000;
@@ -13,14 +14,26 @@ const unavailable = () =>
   });
 
 /** @param {{ chain: import('viem').Chain, urls: string[] }} options urls: the first one that answers is used */
-export function createChainReader({ chain, urls }) {
+export function createChainClient({ chain, urls }) {
   // Without an address of our own the public one of the chain has to do.
   const transports = (urls.length > 0 ? urls : [undefined]).map((url) =>
     http(url, { timeout: TIMEOUT, retryCount: 0 }),
   );
-  const client = createPublicClient({ chain, transport: fallback(transports, { retryCount: 0 }) });
+  return createPublicClient({ chain, transport: fallback(transports, { retryCount: 0 }) });
+}
+
+/** @param {{ chain: import('viem').Chain, urls: string[], client?: import('viem').PublicClient }} options client: tests bring their own */
+export function createChainReader({ chain, urls, client = createChainClient({ chain, urls }) }) {
+  /** viem writes the address of the RPC into its messages, and that contains our key.
+   * @param {string} what @param {unknown} error @returns {never} */
+  const fail = (what, error) => {
+    console.warn(`${what} could not be read: ${/** @type {Error} */ (error).name}`);
+    throw unavailable();
+  };
 
   return {
+    ...createComputeReader(client, { chainId: chain.id, fail }),
+
     /** The newest block, and when it was made. */
     async head() {
       const { number, timestamp } = await client.getBlock();
@@ -83,9 +96,7 @@ export function createChainReader({ chain, urls }) {
         });
         return { ...readPoolView(view), block: blockNumber };
       } catch (error) {
-        // viem writes the address of the RPC into its messages, and that contains our key.
-        console.warn(`The pool could not be read: ${/** @type {Error} */ (error).name}`);
-        throw unavailable();
+        return fail('The pool', error);
       }
     },
   };
