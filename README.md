@@ -54,6 +54,22 @@ npm run indexer:rebuild
 
 `npm run worker` also opens the gateway of the assistant on 127.0.0.1:8787. It needs Ollama with the model in `OLLAMA_MODEL`, and `AI_GATEWAY_SECRET`. Without them the site works, and Ask says that it is offline. Setup, the tunnel for Vercel and starting again after a reboot are in `docs/AI.md`.
 
+## Connect agents
+
+The site answers MCP at `/api/mcp` and REST at `/api/v1`, without a process of its own. For a client that starts a command:
+
+```
+node mcp/stdio.js
+```
+
+It needs `CLUZN_URL`, for example `http://localhost:5173`. `CLUZN_API_KEY` is optional.
+
+The texts of `/docs` are Markdown in `src/docs`, and `vite/docs` turns them into pages. Every code example is a file in `examples` that `npm test` runs. The answers next to the seven functions are recorded from the chain in memory. After a change of a function, record them again:
+
+```
+RECORD=1 npx vitest run test/chain/examples.test.js
+```
+
 ## Check the deployed contracts
 
 ```

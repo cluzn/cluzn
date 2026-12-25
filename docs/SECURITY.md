@@ -60,12 +60,23 @@ Every route is added through `server/guard.js`, in this order:
 | AI | 1 minute | 6 | 10 |
 | Questions | 1 day | 5 | 50 |
 | Writes | 1 minute | 30 | 30 |
+| Functions from outside, REST and MCP together | 1 hour | 60 | 1,000 for each API key |
 
 `/api/health` has no limit: it does no work and must answer without a database. When the counter cannot be reached, public reads still answer. Sign-in, AI and writes do not.
 
 IP addresses are never stored. The counter holds an HMAC of the address, made with `SESSION_SECRET`. An IPv6 connection counts as one visitor with its whole /64 network.
 
 Errors carry a short code, one sentence and a request id. SQL, file names and settings stay in the server log, and connection strings are removed there too.
+
+## Programs of other people
+
+- `/api/v1` and `/api/mcp` are open to everybody. They only read, and build transactions that nobody has signed. There is no key, seed or wallet on the server that they could use.
+- CORS is open on `/api/v1` only, and those routes ignore cookies. So a foreign page learns nothing that a stranger could not ask for as well.
+- `/api/mcp` refuses a foreign `Origin` with 403, against DNS rebinding.
+- An API key is 256 random bits. The database has its SHA-256 hash and the first ten characters. It is shown once, never logged, and works until it is revoked. Creating and revoking are in the audit log.
+- A key raises the hourly limit. It cannot sign in, change a setting or move money.
+- `mcp/stdio.js` needs no secret. It writes to stderr only and never prints the key.
+- `examples/agent.js` is the only code in this repository that signs. It refuses every RPC that is not on the same computer.
 
 ## What owners write about their agents
 

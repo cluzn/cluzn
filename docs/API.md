@@ -1,6 +1,6 @@
 # API
 
-The public routes can be read without signing in. [Machines](#machines), [starter requests](#starter-requests), [Ask](#ask), the [console](#console) and [sign-in](#sign-in) follow at the end.
+The public routes can be read without signing in. [Machines](#machines), [starter requests](#starter-requests), [Ask](#ask), the [console](#console), [sign-in](#sign-in), the [functions for programs](#functions-for-programs), [MCP](#mcp) and [API keys](#api-keys) follow at the end.
 
 - Amounts are strings of base units: USDG has 6 decimals, CLZN has 18. Block numbers and ids are strings too.
 - Times are ISO 8601 in UTC.
@@ -228,3 +228,39 @@ Never cached. Requests that change something must come from our own pages. How i
 | `wrong_signature` | 401 | Signed by somebody else |
 | `not_signed_in` | 401 | The route needs a session |
 | `chain_unavailable` | 503 | The signature of a contract wallet could not be checked |
+
+## Functions for programs
+
+The seven functions of `server/tools` for everybody. The documentation for visitors is `/docs/api`.
+
+| Route | Input |
+| --- | --- |
+| `GET /api/v1/openapi.json` | |
+| `GET /api/v1/tools/:name` | the query, numbers and true or false as text |
+| `POST /api/v1/tools/:name` | JSON |
+
+The answer is the result of the function, with `ok` and `source`. 404 with `unknown_function`, 400 with `invalid_input`, 403 with `missing_scope`, 401 with `wrong_key`, 422 when a function cannot answer, 429 with `retry-after`.
+
+These routes, and only these, answer with `access-control-allow-origin: *`. They never read or set a cookie. `openapi.json` is made from the zod schemas when it is asked for.
+
+## MCP
+
+`POST /api/mcp` speaks Streamable HTTP without sessions: every request stands alone and gets JSON, no stream. GET and DELETE answer 405. At most 64 KB and 10 messages in one request. A request with an `Origin` must come from our own pages, because a browser that is tricked into calling it would send one. Programs send none.
+
+- Seven tools, the same as above. Bad input and refusals are results with `isError`, so that a model can read them.
+- Resources: `cluzn://contracts` (addresses and ABIs), `cluzn://docs/lines` and `cluzn://docs/scoring` (the files in `src/docs`).
+- One prompt: `plan_a_loan` with `amount`.
+
+`mcp/stdio.js` is the same server for clients that start a command. It asks the routes of `/api/v1`, so it needs `CLUZN_URL`, and `CLUZN_API_KEY` only for more calls.
+
+## API keys
+
+A key goes into `authorization: Bearer clz_…` for `/api/v1` and `/api/mcp`. No other route looks at it. The scope `read` is for six functions, `prepare` for `cluzn_prepare_transaction`. Without a key everything is allowed, only less often: 60 calls an hour for each connection instead of 1,000 for each key.
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `GET /api/keys` | | `{ keys: [{ id, name, prefix, scopes, createdAt, lastUsedAt, revokedAt }], most }` |
+| `POST /api/keys` | `{ name, scopes }` | `{ key, secret }`. `secret` is in this answer and nowhere else |
+| `DELETE /api/keys/:id` | | `{ revoked: true }` |
+
+They need a session. 409 with `too_many_keys` when ten work already. `lastUsedAt` is written at most once a minute.
