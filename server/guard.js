@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { sha256 } from './auth/cookie.js';
 import { hashIp } from './client-ip.js';
 import { HttpError } from './errors.js';
+import { readKey } from './keys.js';
 import { findSession } from './repo/auth.js';
 import { json } from './router.js';
 import { check, readQuery } from './validate.js';
@@ -14,6 +15,9 @@ import { check, readQuery } from './validate.js';
  * @property {{ fresh: number, stale: number }} [cache] seconds in which Vercel answers by itself, and in
  *   which it may still send the old answer while it fetches a new one
  * @property {'required' | 'optional'} [session] who is signed in. Never together with a cache.
+ * @property {boolean} [open] for programs from anywhere: any origin may ask, there may be an API key, and
+ *   cookies are not looked at. The handler calls `spend` for everything that counts
+ * @property {boolean} [cors] pages of any site may read the answer. Only for open routes
  * @property {import('zod').ZodType} [params]
  * @property {import('zod').ZodType} [query]
  * @property {import('zod').ZodType} [body]
@@ -28,6 +32,8 @@ import { check, readQuery } from './validate.js';
  * @property {any} params
  * @property {any} query
  * @property {any} body
+ * @property {import('./keys.js').Key | null} key only on open routes
+ * @property {() => Promise<void>} spend counts one call for the hour, for the key or else for the connection
  * @property {(kind: keyof typeof import('./limits.js').LIMITS) => Promise<void>} limitMore counts for a second
  *   limit: for the user when somebody is signed in, otherwise for the connection
  */
@@ -64,13 +70,19 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
     if (rules.cache && rules.session) {
       throw new Error(`${pattern}: an answer for one person must never be in a shared cache`);
     }
+    if (rules.cors && !rules.open) {
+      throw new Error(`${pattern}: other sites may only read what is open to everybody`);
+    }
+    if (rules.open && rules.session) {
+      throw new Error(`${pattern}: a route for everybody must not look at a session`);
+    }
     router.route(
       method,
       pattern,
       async ({ request, url, params, requestId, ip, json: readBody }) => {
         // Browsers send the origin with everything that changes something. SameSite cookies are the other half.
         const origin = request.headers.get('origin') ?? '';
-        if (!SAFE.has(request.method) && !own.has(origin)) {
+        if (!rules.open && !SAFE.has(request.method) && !own.has(origin)) {
           throw new HttpError(403, 'wrong_origin', 'This can only be done from our own site.');
         }
         if (rules.limit) {
@@ -79,6 +91,7 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
           }
           await limit(rules.limit, { ipHash: hashIp(ipSecret, ip) });
         }
+        const key = rules.open ? await readKey(request, sql) : null;
         const session = rules.session ? await readSession(request) : null;
         if (rules.session === 'required' && !session) {
           throw new HttpError(401, 'not_signed_in', 'Sign in with your wallet first.');
@@ -92,6 +105,11 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
           params: rules.params ? check(rules.params, params, 'path') : {},
           query: check(rules.query ?? NOTHING, readQuery(url.searchParams), 'query'),
           body: rules.body ? check(rules.body, await readBody(), 'body') : undefined,
+          key,
+          spend: async () => {
+            if (key) await limit('tools', { keyId: key.id });
+            else if (ipSecret) await limit('tools', { ipHash: hashIp(ipSecret, ip) });
+          },
           limitMore: async (/** @type {keyof typeof import('./limits.js').LIMITS} */ kind) => {
             if (session) await limit(kind, { userId: session.userId });
             else if (ipSecret) await limit(kind, { ipHash: hashIp(ipSecret, ip) });
@@ -106,6 +124,7 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
           },
         });
       },
+      { cors: rules.cors },
     );
   };
 }

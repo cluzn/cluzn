@@ -14,7 +14,13 @@ import { HttpError } from './errors.js';
  * @property {() => Promise<unknown>} json reads the body, at most 64 KB
  */
 /** @typedef {(context: Context) => unknown} Handler returns a Response, or a value to send as JSON */
-/** @typedef {{ method: string, segments: string[], handler: Handler }} Route */
+/** @typedef {{ method: string, segments: string[], handler: Handler, cors: boolean }} Route */
+
+/** Any page may read these answers. Cookies are never part of it: browsers refuse them together with `*`. */
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-expose-headers': 'retry-after, x-request-id',
+};
 
 /**
  * @param {unknown} data
@@ -75,15 +81,21 @@ export function createRouter({
   /** @type {Route[]} */
   const routes = [];
 
-  /** @param {Request} request @param {URL} url */
-  const find = (request, url) => {
+  /** What fits the address, whatever the method. @param {URL} url */
+  const fitting = (url) => {
     const path = split(url.pathname);
+    return routes.flatMap((route) => {
+      const params = match(route.segments, path);
+      return params ? [{ route, params }] : [];
+    });
+  };
+
+  /** @param {Request} request @param {ReturnType<typeof fitting>} fits */
+  const find = (request, fits) => {
     // HEAD asks what GET would answer, without the body.
     const method = request.method === 'HEAD' ? 'GET' : request.method;
     const allowed = new Set();
-    for (const route of routes) {
-      const params = match(route.segments, path);
-      if (!params) continue;
+    for (const { route, params } of fits) {
       if (route.method === method) return { handler: route.handler, params: decode(params) };
       allowed.add(route.method);
       if (route.method === 'GET') allowed.add('HEAD');
@@ -93,6 +105,17 @@ export function createRouter({
       allow: [...allowed].join(', '),
     });
   };
+
+  /** The question of a browser before it lets a page of somebody else ask. @param {ReturnType<typeof fitting>} fits */
+  const preflight = (fits) =>
+    new Response(null, {
+      status: 204,
+      headers: {
+        'access-control-allow-methods': fits.map(({ route }) => route.method).join(', '),
+        'access-control-allow-headers': 'authorization, content-type',
+        'access-control-max-age': '86400',
+      },
+    });
 
   /** @param {unknown} error @param {Request} request @param {URL} url @param {string} requestId */
   const toResponse = (error, request, url, requestId) => {
@@ -111,34 +134,42 @@ export function createRouter({
      * @param {string} method
      * @param {string} pattern for example /api/public/agents/:id
      * @param {Handler} handler
+     * @param {{ cors?: boolean }} [options] cors: pages of any site may ask
      */
-    route(method, pattern, handler) {
-      routes.push({ method: method.toUpperCase(), segments: split(pattern), handler });
+    route(method, pattern, handler, { cors = false } = {}) {
+      routes.push({ method: method.toUpperCase(), segments: split(pattern), handler, cors });
     },
 
     /** @param {Request} request @param {{ ip?: string | null }} [from] @returns {Promise<Response>} */
     async handle(request, { ip } = {}) {
       const requestId = randomUUID();
       const url = new URL(request.url);
+      const fits = fitting(url);
+      const cors = fits.length > 0 && fits.every(({ route }) => route.cors);
       let response;
       try {
-        const { handler, params } = find(request, url);
-        const context = {
-          request,
-          url,
-          params,
-          requestId,
-          ip: ip ?? '',
-          json: () => readJson(request),
-        };
-        const result = await handler(context);
-        response = result instanceof Response ? result : json(result);
+        if (cors && request.method === 'OPTIONS') response = preflight(fits);
+        else {
+          const { handler, params } = find(request, fits);
+          const context = {
+            request,
+            url,
+            params,
+            requestId,
+            ip: ip ?? '',
+            json: () => readJson(request),
+          };
+          const result = await handler(context);
+          response = result instanceof Response ? result : json(result);
+        }
       } catch (error) {
         response = toResponse(error, request, url, requestId);
       }
       // A new object, because some responses, such as redirects, have locked headers.
       const headers = new Headers(response.headers);
-      for (const [name, value] of Object.entries(always)) headers.set(name, value);
+      for (const [name, value] of Object.entries({ ...always, ...(cors && CORS) })) {
+        headers.set(name, value);
+      }
       headers.set('x-request-id', requestId);
       const { status, statusText } = response;
       const body = request.method === 'HEAD' ? null : response.body;

@@ -17,7 +17,21 @@ export const LIMITS = Object.freeze({
   /** Questions a day: without signing in, and signed in. */
   aiDay: { seconds: 86_400, perIp: 5, perUser: 50, open: false },
   write: { seconds: 60, perIp: 30, perUser: 30, open: false },
+  /** Calls of the seven functions from outside: without a key for each connection, with one for the key. */
+  tools: { seconds: 3_600, perIp: 60, perUser: 60, perKey: 1_000, open: true },
 });
+
+/** @param {keyof typeof LIMITS} kind @param {number} most @param {number} wait seconds @param {boolean} hasKey */
+function refusal(kind, most, wait, hasKey) {
+  if (kind === 'aiDay') {
+    return `These were all ${most} questions for today. The next ones are possible after midnight UTC.`;
+  }
+  if (kind === 'tools') {
+    const minutes = Math.ceil(wait / 60);
+    return `These were all ${most.toLocaleString('en-US')} calls for this hour. The next ones are possible in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.${hasKey ? '' : ` With a free API key from /app/keys you have ${LIMITS.tools.perKey.toLocaleString('en-US')} an hour.`}`;
+  }
+  return `Too many requests. Try again in ${wait} s.`;
+}
 
 /** One request in this many also clears away old counters. */
 const CLEAN_EVERY = 500;
@@ -29,14 +43,15 @@ export function createLimiter({ sql, random = Math.random, clock = Date.now }) {
   let restUntil = 0;
   /**
    * @param {keyof typeof LIMITS} kind
-   * @param {{ ipHash?: string, userId?: string }} visitor
+   * @param {{ ipHash?: string, userId?: string, keyId?: string }} visitor
    */
-  return async function limit(kind, { ipHash, userId }) {
+  return async function limit(kind, { ipHash, userId, keyId }) {
     const { seconds, perIp, perUser, open } = LIMITS[kind];
     if (open && clock() < restUntil) return;
     const asked = [];
     if (ipHash) asked.push({ bucket: `${kind}:ip:${ipHash}`, most: perIp });
     if (userId) asked.push({ bucket: `${kind}:user:${userId}`, most: perUser });
+    if (keyId) asked.push({ bucket: `${kind}:key:${keyId}`, most: LIMITS.tools.perKey });
     try {
       await Promise.all(
         asked.map(async ({ bucket, most }) => {
@@ -45,12 +60,8 @@ export function createLimiter({ sql, random = Math.random, clock = Date.now }) {
           throw new HttpError(
             429,
             'too_many_requests',
-            seconds > 3_600
-              ? `These were all ${most} questions for today. The next ones are possible after midnight UTC.`
-              : `Too many requests. Try again in ${wait} s.`,
-            {
-              'retry-after': String(wait),
-            },
+            refusal(kind, most, wait, keyId !== undefined),
+            { 'retry-after': String(wait) },
           );
         }),
       );

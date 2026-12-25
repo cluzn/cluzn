@@ -51,8 +51,8 @@ export async function startConsole() {
       reader.sent.mockResolvedValue(null);
     },
 
-    /** @param {string | null} wallet @param {string} path @param {unknown} [body] @param {object} [services] */
-    async ask(wallet, path, body, services = {}) {
+    /** @param {string | null} wallet @param {string} path @param {unknown} [body] @param {object} [services] @param {{ method?: string, key?: string }} [how] */
+    async ask(wallet, path, body, services = {}, { method, key } = {}) {
       const { handle } = createApp({
         services: fakeServices({
           db,
@@ -69,11 +69,12 @@ export async function startConsole() {
       visits += 1;
       const response = await handle(
         new Request(`${ORIGIN}/api${path}`, {
-          method: body === undefined ? 'GET' : 'POST',
+          method: method ?? (body === undefined ? 'GET' : 'POST'),
           headers: {
             origin: ORIGIN,
             'content-type': 'application/json',
             cookie: wallet ? cookies[wallet] : '',
+            ...(key && { authorization: `Bearer ${key}` }),
           },
           body: body === undefined ? undefined : JSON.stringify(body),
         }),
