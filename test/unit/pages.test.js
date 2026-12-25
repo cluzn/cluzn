@@ -77,15 +77,14 @@ describe('pages', () => {
     expect(githubLink({ github: 'javascript:1' })).toBe('');
   });
 
-  it('links to GitHub with its mark in the header and the footer', () => {
+  it('links to GitHub with nothing but its mark in the header and the footer', () => {
     const github = 'https://example.com/cluzn';
-    const header = githubLink({ github });
-    expect(header).toContain(`href="${github}"`);
-    expect(header).toContain('aria-label="Cluzn on GitHub"');
-    expect(header).toContain('<svg');
-    expect(socialLinks({ x: '', github })).toMatch(
-      /^<li><a href="[^"]+"[^>]*><svg.+<\/svg>GitHub<\/a><\/li>$/,
-    );
+    for (const html of [githubLink({ github }), socialLinks({ x: '', github })]) {
+      expect(html).toContain(`href="${github}"`);
+      expect(html).toContain('aria-label="Cluzn on GitHub"');
+      expect(html).toContain('<svg');
+      expect(html.replace(/<[^>]+>/g, '')).toBe('');
+    }
   });
 
   it('marks the current page only', () => {

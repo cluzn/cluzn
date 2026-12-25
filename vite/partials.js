@@ -39,10 +39,11 @@ export const githubLink = ({ github }) =>
 export const socialLinks = ({ x, github }) =>
   Object.entries({ X: x, GitHub: github })
     .filter(([, url]) => isAddress(url))
-    .map(([name, url]) => {
-      const mark = name === 'GitHub' ? GITHUB_MARK : '';
-      return `<li><a href="${url}" rel="noreferrer">${mark}${name}</a></li>`;
-    })
+    .map(([name, url]) =>
+      name === 'GitHub'
+        ? `<li><a class="footer-github" href="${url}" rel="noreferrer" aria-label="Cluzn on GitHub">${GITHUB_MARK}</a></li>`
+        : `<li><a href="${url}" rel="noreferrer">${name}</a></li>`,
+    )
     .join('');
 
 /** @returns {import('vite').Plugin} */

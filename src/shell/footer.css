@@ -54,9 +54,9 @@
   text-decoration: none;
 }
 
-.footer-columns .github-mark {
-  flex: none;
-  margin-right: var(--space-8);
+/* The mark is small, so the link around it is wider than what it shows. */
+.footer-columns .footer-github {
+  min-width: 44px;
 }
 
 .footer-columns a:hover {
