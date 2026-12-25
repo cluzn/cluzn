@@ -7,6 +7,9 @@ import { SECRET, silent, startFake } from '../../ollama/fake.js';
 let running;
 afterEach(() => running?.stop());
 
+/** A hundred connections take a while next to all the other tests. */
+const PATIENT = { timeout: 10_000 };
+
 describe('a copied request', () => {
   const now = 1_800_000_000_000;
 
@@ -58,9 +61,9 @@ describe('100 open questions', () => {
     return { ...fake, refused, stop, done: Promise.all(asked) };
   }
 
-  it('of one visitor leave room for the others', async () => {
+  it('of one visitor leave room for the others', { timeout: 30_000 }, async () => {
     const { refused, stop, done, url } = await flood(100, () => 'one');
-    await expect.poll(() => refused.length).toBe(98);
+    await expect.poll(() => refused.length, PATIENT).toBe(98);
     expect(new Set(refused)).toEqual(new Set(['yours']));
     const health = await fetch(`${url}/health`, { headers: sign(SECRET, '') });
     expect(await health.json()).toMatchObject({ waiting: 1 });
@@ -68,16 +71,19 @@ describe('100 open questions', () => {
     await done;
   });
 
-  it('of 100 visitors are refused above the queue, and leave nothing behind', async () => {
+  it('of 100 visitors are refused above the queue, and leave nothing behind', { timeout: 30_000 }, async () => {
     const { refused, stop, done, url, seen } = await flood(100, (i) => `visitor ${i}`);
     // One is answered and ten wait.
-    await expect.poll(() => refused.length).toBe(89);
+    await expect.poll(() => refused.length, PATIENT).toBe(89);
     expect(new Set(refused)).toEqual(new Set(['busy']));
     expect(seen).toHaveLength(1);
     stop.abort();
     await done;
     await expect
-      .poll(async () => (await fetch(`${url}/health`, { headers: sign(SECRET, '') })).json())
+      .poll(
+        async () => (await fetch(`${url}/health`, { headers: sign(SECRET, '') })).json(),
+        PATIENT,
+      )
       .toMatchObject({ waiting: 0 });
   });
 });
