@@ -30,6 +30,8 @@ const chatShape = (/** @type {Limits} */ limits) =>
       .min(1)
       .max(limits.messages),
     tools: z.array(z.record(z.string(), z.unknown())).max(20),
+    // Who asks, as the API tells them apart. It is part of what the API signed.
+    visitor: z.string().max(64).optional(),
   });
 
 /** @param {import('node:http').IncomingMessage} request @param {number} most @returns {Promise<string | null>} null: too much */
@@ -62,6 +64,8 @@ export function createAiGateway({
   const verify = createVerifier(secret, clock);
   const queue = createQueue(limits.queue);
   const shape = chatShape(limits);
+  /** Questions of each visitor that wait or run. @type {Map<string, number>} */
+  const open = new Map();
   /** The model has read what comes before every question. Before that the first answer would take minutes. */
   let warm = false;
 
@@ -94,7 +98,11 @@ export function createAiGateway({
     } catch {
       return answer(response, 400, { error: 'invalid' });
     }
+    const { visitor = '', ...round } = request;
+    const own = open.get(visitor) ?? 0;
+    if (visitor !== '' && own >= limits.each) return answer(response, 429, { error: 'yours' });
     if (queue.isFull()) return answer(response, 503, { error: 'busy' });
+    open.set(visitor, own + 1);
     const gone = new AbortController();
     response.on('close', () => gone.abort());
     response.writeHead(200, {
@@ -115,7 +123,7 @@ export function createAiGateway({
           // The time counts from here and not from the queue.
           limit = AbortSignal.timeout(limits.time);
           const signal = AbortSignal.any([gone.signal, limit]);
-          for await (const { message, done } of ollama.chat(request, signal)) {
+          for await (const { message, done } of ollama.chat(round, signal)) {
             // Only what the API needs. How fast this computer is stays here.
             write({ message, done: done === true });
           }
@@ -134,6 +142,9 @@ export function createAiGateway({
       write({ error: code });
     } finally {
       clearInterval(beat);
+      const left = (open.get(visitor) ?? 1) - 1;
+      if (left > 0) open.set(visitor, left);
+      else open.delete(visitor);
     }
     response.end();
   };

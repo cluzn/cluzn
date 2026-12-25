@@ -31,6 +31,7 @@ const STARTING = new HttpError(
 /** @type {Record<GatewayError['code'], string>} */
 const TROUBLE = {
   offline: 'Ask Cluzn went offline while it was answering.',
+  yours: 'Your last questions are still being answered. Wait for one of them, then ask again.',
   busy: 'Too many questions are waiting right now. Try again in a few minutes.',
   timeout: 'This answer took too long. Ask something smaller.',
   broken: 'The answer broke off. Please ask again.',
@@ -67,7 +68,7 @@ export function addAiRoutes(route, services) {
     'POST',
     '/api/ai/ask',
     { limit: 'ai', session: 'optional', body: askBody },
-    async ({ request, session, body, requestId, limitMore }) => {
+    async ({ request, session, visitor, body, requestId, limitMore }) => {
       const { question, threadId = null } = body;
       const health = gateway ? await gateway.health() : null;
       if (!gateway || !health || health.state === 'offline') throw OFFLINE;
@@ -85,6 +86,8 @@ export function addAiRoutes(route, services) {
         const start = performance.now();
         const limit = AbortSignal.timeout(LONGEST);
         const signal = AbortSignal.any([gone, limit]);
+        /** @type {Pick<typeof gateway, 'chat'>} */
+        const named = { chat: (round, until) => gateway.chat({ ...round, visitor }, until) };
         const context = createContext(
           services,
           /** @type {`0x${string}` | null} */ (session?.wallet ?? null),
@@ -92,7 +95,13 @@ export function addAiRoutes(route, services) {
         /** @type {import('../ai/agent.js').Step[]} */
         const steps = [];
         try {
-          for await (const event of think({ question, before, context, gateway, signal })) {
+          for await (const event of think({
+            question,
+            before,
+            context,
+            gateway: named,
+            signal,
+          })) {
             if (event.type === 'step') steps.push(event.step);
             if (event.type !== 'done') {
               yield event;

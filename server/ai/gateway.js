@@ -21,7 +21,8 @@ const SILENCE = 45_000;
 /** @typedef {{ state: 'ready' | 'starting' | 'offline', model: string | null }} Health */
 
 export class GatewayError extends Error {
-  /** @param {'offline' | 'busy' | 'timeout' | 'broken'} code */
+  /** @param {'offline' | 'busy' | 'yours' | 'timeout' | 'broken'} code yours: this visitor already
+   *   has as many questions waiting as one may have */
   constructor(code) {
     super(`The gateway: ${code}`);
     this.name = 'GatewayError';
@@ -31,7 +32,7 @@ export class GatewayError extends Error {
 
 /** What the gateway may say went wrong. @param {unknown} code */
 const known = (code) =>
-  code === 'busy' || code === 'timeout' || code === 'offline' ? code : 'broken';
+  code === 'busy' || code === 'yours' || code === 'timeout' || code === 'offline' ? code : 'broken';
 
 /** @param {{ url: string, secret: string, fetch?: typeof fetch }} options */
 export function createGateway({ url, secret, fetch: send = fetch }) {
@@ -56,7 +57,7 @@ export function createGateway({ url, secret, fetch: send = fetch }) {
     },
 
     /**
-     * @param {{ messages: Message[], tools: object[] }} request
+     * @param {{ messages: Message[], tools: object[], visitor?: string }} request
      * @param {AbortSignal} [signal]
      * @returns {AsyncGenerator<Piece>}
      */

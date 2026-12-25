@@ -11,6 +11,8 @@ export const LIMITS = Object.freeze({
   messages: 60,
   /** Questions that may wait while one is answered. */
   queue: 10,
+  /** Questions of one visitor at the same time, so that nobody can fill the queue alone. */
+  each: 2,
   /** Milliseconds for one round of the model. */
   time: 90_000,
   /** Tokens of one round. */

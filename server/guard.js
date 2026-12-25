@@ -28,6 +28,8 @@ import { check, readQuery } from './validate.js';
  * @property {Request} request
  * @property {string} origin the page a changing request came from, always one of our own
  * @property {Session | null} session
+ * @property {string} visitor who asks, as something that can be compared but not read: the user, or else the
+ *   connection. Empty on a route without a limit
  * @property {string} requestId
  * @property {any} params
  * @property {any} query
@@ -85,12 +87,11 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
         if (!rules.open && !SAFE.has(request.method) && !own.has(origin)) {
           throw new HttpError(403, 'wrong_origin', 'This can only be done from our own site.');
         }
-        if (rules.limit) {
-          if (!ipSecret) {
-            throw new HttpError(503, 'not_configured', 'This server is not set up completely yet.');
-          }
-          await limit(rules.limit, { ipHash: hashIp(ipSecret, ip) });
+        if (rules.limit && !ipSecret) {
+          throw new HttpError(503, 'not_configured', 'This server is not set up completely yet.');
         }
+        const ipHash = ipSecret ? hashIp(ipSecret, ip) : '';
+        if (rules.limit) await limit(rules.limit, { ipHash });
         const key = rules.open ? await readKey(request, sql) : null;
         const session = rules.session ? await readSession(request) : null;
         if (rules.session === 'required' && !session) {
@@ -101,6 +102,7 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
           request,
           origin,
           session,
+          visitor: session ? sha256(`user:${session.userId}`).slice(0, 32) : ipHash,
           requestId,
           params: rules.params ? check(rules.params, params, 'path') : {},
           query: check(rules.query ?? NOTHING, readQuery(url.searchParams), 'query'),
@@ -108,11 +110,11 @@ export function createGuard({ router, origins, ipSecret, limit, sql, cookie }) {
           key,
           spend: async () => {
             if (key) await limit('tools', { keyId: key.id });
-            else if (ipSecret) await limit('tools', { ipHash: hashIp(ipSecret, ip) });
+            else if (ipHash) await limit('tools', { ipHash });
           },
           limitMore: async (/** @type {keyof typeof import('./limits.js').LIMITS} */ kind) => {
             if (session) await limit(kind, { userId: session.userId });
-            else if (ipSecret) await limit(kind, { ipHash: hashIp(ipSecret, ip) });
+            else if (ipHash) await limit(kind, { ipHash });
           },
         };
         const answer = await handler(visit);
