@@ -57,6 +57,7 @@ export function openStart({ order, gpuName, waiting }) {
   const salt = newSalt();
   const most = order.minutes.left;
   let image = 'pytorch';
+  let warned = false;
 
   const time = field({
     label: 'Minutes to hold',
@@ -89,11 +90,16 @@ export function openStart({ order, gpuName, waiting }) {
     rows: 3,
     attributes: { autocomplete: 'off', autocapitalize: 'none', spellcheck: false },
     onInput(text) {
-      if (looksPrivate(text)) {
+      const wasPrivate = looksPrivate(text);
+      // Emptying the field can count as another change, and that must not take the warning away.
+      if (wasPrivate) warned = true;
+      else if (text.trim() !== '') warned = false;
+      if (wasPrivate) {
         // Gone from the screen and from the memory of the page at once.
         key.input.value = '';
-        key.update({ error: PRIVATE_WARNING });
-      } else {
+      }
+      if (warned) key.update({ error: PRIVATE_WARNING });
+      else {
         const checked = checkSshKey(text);
         key.update({ error: checked.ok || checked.reason === 'empty' ? null : checked.message });
       }

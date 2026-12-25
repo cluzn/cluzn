@@ -1,10 +1,13 @@
 // The built site on port 4173, with an API that has a test database. Port 3001 stays free for work.
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { migrate } from '../../db/migrate.js';
 import { createChainReader } from '../../server/chain.js';
 import { createApp } from '../../server/create-app.js';
 import { createDb } from '../../server/db.js';
+import { createFieldCrypto } from '../../server/field-crypto.js';
 import { toNodeListener } from '../../server/node-adapter.js';
 import { selectChain } from '../../src/config/chain.js';
 import { OWNER, createTestDatabase } from '../db/setup.js';
@@ -38,21 +41,42 @@ export default async function start() {
   try {
     await migrate(place.ownerUrl);
     const chain = selectChain('mainnet');
-    // Nobody answers here. A signature of an ordinary wallet can be checked without asking.
-    const reader = createChainReader({ chain, urls: ['http://127.0.0.1:9'] });
-    const { handle } = createApp({
-      services: {
-        db: createDb(await place.appUrl()),
-        chain,
-        // The chain of a test lives in the process of that test, so the API cannot ask it.
-        reader: { ...reader, controls: async () => true },
-        deployed: true,
-      },
-      origins: [SITE],
-      ipSecret: 'test',
-      secure: false,
+    const url = await place.appUrl();
+    const db = createDb(url);
+    const fieldKey = randomBytes(32).toString('hex');
+    // A wallet that may open /operator. Its key is made for this run and goes to the tests, together
+    // with what a worker needs that runs inside of one.
+    const operator = generatePrivateKey();
+    Object.assign(process.env, {
+      TEST_OPERATOR_KEY: operator,
+      TEST_DATABASE_URL: url,
+      TEST_FIELD_KEY: fieldKey,
     });
-    server = createServer(toNodeListener(handle, `http://127.0.0.1:${API_PORT}`));
+    /** @param {string} port where the test answers for its chain */
+    const appFor = (port) =>
+      createApp({
+        services: {
+          db,
+          chain,
+          reader: createChainReader({ chain, urls: [`http://127.0.0.1:${port}`] }),
+          deployed: true,
+          operators: [privateKeyToAccount(operator).address.toLowerCase()],
+          crypto: createFieldCrypto(fieldKey),
+        },
+        origins: [SITE],
+        ipSecret: 'test',
+        secure: false,
+      }).handle;
+    /** Every test has a chain of its own, and says where. @type {Map<string, ReturnType<typeof appFor>>} */
+    const apps = new Map();
+    server = createServer(
+      toNodeListener((request, context) => {
+        const port = request.headers.get('x-test-chain') ?? '9';
+        const handle = apps.get(port) ?? appFor(port);
+        apps.set(port, handle);
+        return handle(request, context);
+      }, `http://127.0.0.1:${API_PORT}`),
+    );
     await new Promise((resolve) => server?.listen(API_PORT, '127.0.0.1', () => resolve(null)));
     await siteAnswers();
   } catch (error) {

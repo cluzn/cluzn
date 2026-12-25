@@ -1,5 +1,7 @@
 // A wallet for tests: an EIP-1193 provider in the page, whose answers come from here. The keys are made
 // for one test and never had anything on them.
+import { createServer } from 'node:http';
+import { text } from 'node:stream/consumers';
 import { test as base, expect } from '@playwright/test';
 import { numberToHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
@@ -183,6 +185,26 @@ export const test = base.extend(
       ) => use(await startLocalChain()),
       { scope: 'worker' },
     ],
+    /** Where the chain answers over HTTP, for the API. @type {any} */
+    chainPort: [
+      async (
+        /** @type {any} */ { sharedChain },
+        /** @type {(port: string) => Promise<void>} */ use,
+      ) => {
+        const server = createServer(async (request, response) => {
+          const body = JSON.parse(await text(request));
+          const answer = Array.isArray(body)
+            ? await Promise.all(body.map((call) => chainAnswer(sharedChain, call)))
+            : await chainAnswer(sharedChain, body);
+          response.setHeader('content-type', 'application/json');
+          response.end(JSON.stringify(answer));
+        });
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(null)));
+        await use(String(/** @type {import('node:net').AddressInfo} */ (server.address()).port));
+        server.close();
+      },
+      { scope: 'worker' },
+    ],
     chain: async (
       /** @type {any} */ { sharedChain },
       /** @type {(chain: import('../chain/local.js').LocalChain) => Promise<void>} */ use,
@@ -197,7 +219,7 @@ export const test = base.extend(
       /** @type {(outage: { chain: boolean }) => Promise<void>} */ use,
     ) => use({ chain: false }),
     wallet: async (
-      /** @type {any} */ { context, chain, outage, reown, relay },
+      /** @type {any} */ { context, chain, chainPort, outage, reown, relay },
       /** @type {(wallet: TestWallet) => Promise<void>} */ use,
     ) => {
       const wallet = new TestWallet(context, chain);
@@ -222,14 +244,21 @@ export const test = base.extend(
             const json = Array.isArray(body)
               ? await Promise.all(body.map((call) => chainAnswer(chain, call)))
               : await chainAnswer(chain, body);
-            const text = JSON.stringify(json);
-            return route.fulfill({ body: text, contentType: 'application/json', headers });
+            return route.fulfill({
+              body: JSON.stringify(json),
+              contentType: 'application/json',
+              headers,
+            });
           }
           if (reown && url.hostname === 'api.web3modal.org') {
             return route.fulfill({ json: { data: [], count: 0, features: [] }, headers });
           }
           return route.abort();
         },
+      );
+      // The API asks this very chain, so it is told where to find it.
+      await context.route('**/api/**', (/** @type {any} */ route) =>
+        route.continue({ headers: { ...route.request().headers(), 'x-test-chain': chainPort } }),
       );
       if (!relay) {
         await context.routeWebSocket(/walletconnect/, (/** @type {any} */ socket) =>
