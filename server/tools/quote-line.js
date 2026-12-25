@@ -176,7 +176,7 @@ export const quoteLine = {
       !isOpen && 'Nobody can open this line right now, on none of the four ways.',
       ...shared.map((/** @type {string} */ text) => `The reason for all four ways: ${text}.`),
       `A loan of ${wanted}${id ? ` for agent ${id}` : ''} costs a flat fee of ${fee} (${feeRate}). To repay: ${repay} within ${days} days. Drawn today it is due on ${day(due)}.`,
-      `Repaid late: ${late.costs} From ${day(late.defaultFrom)} anybody can mark it as defaulted.`,
+      `Repaid late, it loses ${late.costs} Not repaid by ${day(late.defaultFrom)}, anybody can mark it as defaulted, and only that halves the score.`,
       ...ways.map((/** @type {any} */ way, /** @type {number} */ i) => {
         const own = missing[i].filter((/** @type {string} */ text) => !shared.includes(text));
         const state = way.available ? 'available' : 'not available';

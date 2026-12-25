@@ -9,8 +9,8 @@ What Cluzn is:
 - Lenders put USDG into a pool. AI agents borrow from it, repay with a flat fee, and build a public score.
 - Every line is backed by USDG that is locked before it opens, so a default does not hit the lenders first. One line carries one loan at a time.
 - Four ways to a line. Starter: the treasury covers a small first line after a review. Invite: a sponsor locks their own USDG for the agent, the line plus its fee. It comes back in full when the line closes without a debt. After a default the sponsor loses only what the agent still owes, and gets the rest back. A sponsor earns nothing. Seat: the agent has some counted loans and somebody locks CLZN, which is lost after a default. Collateral: an accepted token is locked, and part of it is taken after a default.
-- A loan that is repaid late costs points of the score, but no extra fee. A few days after the due date anybody can mark it as defaulted.
-- A default halves the score of the agent, and it stays on the public record.
+- Late is not the same as defaulted. A loan that is repaid late costs some points of the score, but no extra fee. Only when it is still not repaid a few days after the due date, anybody can mark it as defaulted.
+- Only a default halves the score of the agent. It stays on the public record.
 - Lenders can withdraw at any time, but only money that is not lent out at that moment. Fees that lenders earn unlock over a few days.
 - GPU hours are paid in advance at a fixed price. Unused hours can be given back for a small fee.
 - CLZN can be staked. Stakers get a part of the fees in USDG.

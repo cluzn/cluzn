@@ -264,9 +264,11 @@ function fits(token, fact) {
 /**
  * @param {string} answer
  * @param {Evidence[]} evidence
+ * @param {string} [words] what the user wrote. It proves no number, but a name such as H100 may be repeated.
  * @returns {{ missing: string[], links: Link[] }} missing: what has no source, as it stands in the text
  */
-export function check(answer, evidence) {
+export function check(answer, evidence, words = '') {
+  const called = findTokens(words).filter(({ kind }) => kind === 'word');
   /** @type {string[]} */
   const names = [];
   const sources = evidence.map(({ step, input, result }) => {
@@ -290,7 +292,7 @@ export function check(answer, evidence) {
   for (const token of findTokens(withoutNames(answer, names))) {
     const found = sources.find(({ facts }) => facts.some((fact) => fits(token, fact)));
     if (found) links.push({ start: token.start, end: token.end, step: found.step });
-    else missing.push(token.text);
+    else if (!called.some((name) => fits(token, name))) missing.push(token.text);
   }
   return { missing: [...new Set(missing)], links };
 }

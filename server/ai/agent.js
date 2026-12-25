@@ -135,9 +135,14 @@ export async function* think({ question, before = [], context, gateway, signal }
     ]),
     {
       role: 'user',
-      content: context.account
-        ? `${harmless(question)}\n(My wallet is ${context.account}.)`
-        : harmless(question),
+      content: [
+        harmless(question),
+        context.account && `(My wallet is ${context.account}.)`,
+        // Said again here, because small models forget it over the length of the instructions.
+        '(Answer in the language and script of this question.)',
+      ]
+        .filter(Boolean)
+        .join('\n'),
     },
   ];
   /** @type {Step[]} */
@@ -172,7 +177,7 @@ export async function* think({ question, before = [], context, gateway, signal }
       const evidence = steps.map(({ id, input, result }) => ({ step: id, input, result }));
       if (context.account)
         evidence.push({ step: 0, input: {}, result: { account: context.account } });
-      const { missing, links } = check(text, evidence);
+      const { missing, links } = check(text, evidence, words);
       // Small models sometimes write what they would call and do not do it.
       const talksAboutFunctions = /cluzn_[a-z]/i.test(text);
       if (text.trim() !== '' && missing.length === 0 && !talksAboutFunctions) {

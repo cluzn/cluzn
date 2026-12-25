@@ -71,6 +71,12 @@ describe('numbers with a source', () => {
     expect(missing(text)).toEqual([value]);
   });
 
+  it('may be part of a name that the user wrote, but the user proves no number', () => {
+    const words = 'What does an H100 cost for 7 hours?';
+    expect(check('No H100 is for sale.', evidence, words).missing).toEqual([]);
+    expect(check('An H100 costs 7 USDG.', evidence, words).missing).toEqual(['7 USDG']);
+  });
+
   it('are linked to the step they come from', () => {
     const text = 'You repay 25.50 USDG. The pool takes 1,000 USDG.';
     const { links } = check(text, evidence);
