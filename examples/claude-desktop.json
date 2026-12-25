@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cluzn": {
+      "command": "node",
+      "args": ["/path/to/cluzn/mcp/stdio.js"],
+      "env": { "CLUZN_URL": "http://localhost:5173" }
+    }
+  }
+}

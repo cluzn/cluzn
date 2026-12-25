@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "query": "Atlas",
+  "agents": [
+    {
+      "id": "1",
+      "agentName": "Atlas",
+      "owner": "0x1111111111111111111111111111111111111111",
+      "score": 55,
+      "active": true
+    }
+  ],
+  "total": 1,
+  "source": [
+    {
+      "database": "Copy of the chain",
+      "block": "145824587",
+      "time": "2026-12-27T07:50:46.000Z"
+    }
+  ]
+}

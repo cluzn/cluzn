@@ -1,0 +1,238 @@
+.docs-text > :is(h2, h3) {
+  scroll-margin-top: calc(var(--header-height) + var(--space-24));
+}
+
+.docs-text > h2 {
+  margin-top: var(--space-72);
+}
+
+.docs-text > h2:first-child {
+  margin-top: 0;
+}
+
+.docs-text :is(h2, h3) a {
+  color: inherit;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color var(--time-control) var(--ease);
+}
+
+.docs-text :is(h2, h3) a:hover {
+  text-decoration-color: var(--gold-500);
+}
+
+.docs-text :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+.docs-text h3 code {
+  font-size: 0.92em;
+}
+
+.docs-text > :is(p, ul, ol, .code, .docs-table) + :is(p, ul, ol, .code, .docs-table) {
+  margin-top: var(--space-24);
+}
+
+.code {
+  background: var(--ink-900);
+  border: 1px solid var(--line);
+}
+
+.code-head {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-inline: var(--space-16) var(--space-8);
+}
+
+.code-head p {
+  color: var(--paper-dim);
+  font-size: var(--small-size);
+}
+
+.docs-text .code pre {
+  background: none;
+  border: 0;
+  max-height: 560px;
+  overflow: auto;
+  scrollbar-color: var(--line) transparent;
+}
+
+.docs-table {
+  overflow-x: auto;
+  scrollbar-color: var(--line) transparent;
+}
+
+.docs-table table {
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+  width: 100%;
+}
+
+.docs-table :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  min-width: 9em;
+  padding: var(--space-12) var(--space-24) var(--space-12) 0;
+  vertical-align: top;
+}
+
+.docs-table tr > :last-child {
+  padding-right: 0;
+}
+
+.docs-table thead th {
+  color: var(--paper-dim);
+  font-size: var(--small-size);
+  font-weight: var(--weight-medium);
+}
+
+.docs-table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.docs-table code {
+  white-space: nowrap;
+}
+
+.docs-end {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-72);
+  padding-top: var(--space-24);
+}
+
+.docs-text .docs-near {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-48);
+  margin-bottom: var(--space-24);
+  max-width: none;
+  padding: 0;
+}
+
+.docs-text .docs-near li {
+  display: grid;
+  margin: 0;
+}
+
+.docs-near li:last-child:not(:first-child) {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* The menu */
+.docs-search .docs-results {
+  display: block;
+}
+
+.docs-search [role='status']:empty {
+  display: none;
+}
+
+.docs-search [role='status'] {
+  margin-top: var(--space-8);
+}
+
+.docs-results li {
+  border-bottom: 1px solid var(--line);
+  padding-block: var(--space-12);
+}
+
+.docs-search .docs-results a {
+  line-height: 1.35;
+  min-height: 0;
+  padding-block: var(--space-4);
+}
+
+.docs-results p {
+  overflow-wrap: anywhere;
+}
+
+.docs-menu summary {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.docs-menu summary::after {
+  border: solid var(--gold-500);
+  border-width: 0 2px 2px 0;
+  content: '';
+  height: 8px;
+  margin-right: var(--space-4);
+  transform: rotate(45deg);
+  width: 8px;
+}
+
+.docs-menu[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.docs-nav ul {
+  display: block;
+}
+
+.docs-nav .docs-pages > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.docs-nav a[aria-current] {
+  color: var(--paper);
+}
+
+.docs-nav a[aria-current='page'] {
+  font-weight: var(--weight-medium);
+}
+
+.docs-nav .docs-parts {
+  padding-bottom: var(--space-12);
+}
+
+.docs-nav .docs-parts li {
+  border: 0;
+}
+
+.docs-nav .docs-parts a {
+  border-left: 2px solid var(--line);
+  font-size: 15px;
+  line-height: 1.3;
+  min-height: 36px;
+  padding: var(--space-4) 0 var(--space-4) var(--space-12);
+}
+
+.docs-nav .docs-parts a[aria-current] {
+  border-color: var(--gold-500);
+}
+
+@media (min-width: 960px) {
+  .with-contents.docs {
+    column-gap: var(--space-72);
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .docs-nav {
+    max-height: calc(100vh - var(--header-height) - var(--space-48));
+    overflow-y: auto;
+    scrollbar-color: var(--line) transparent;
+    scrollbar-width: thin;
+  }
+
+  .docs-menu {
+    margin-top: var(--space-16);
+  }
+
+  .docs-menu summary {
+    display: none;
+  }
+
+  /* Open also before the script has run. */
+  .docs-menu::details-content {
+    content-visibility: visible;
+  }
+}

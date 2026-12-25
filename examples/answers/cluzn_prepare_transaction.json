@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "action": "draw",
+  "arguments": { "amount": "5", "lineId": "1" },
+  "title": "Draw USDG",
+  "summary": {
+    "leaves": "Nothing now",
+    "returns": "5.00 USDG",
+    "fee": "0.10 USDG, paid when you repay",
+    "contract": "CluznPool",
+    "note": "Repay 5.10 USDG by 26 Jan 2027. Only the wallet that signs for agent 1 can draw. If it is never repaid: The sponsor loses what is owed, and can take back the rest."
+  },
+  "transaction": {
+    "to": "0x10b398d500d425ACC65817ed72E6bD66f77E90B0",
+    "data": "0x6e2088b4000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000004c4b40",
+    "value": "0",
+    "chainId": 4663
+  },
+  "approvals": [],
+  "simulation": { "state": "works", "reason": null },
+  "signed": false,
+  "source": [
+    {
+      "contract": "CluznPool",
+      "address": "0x10b398d500d425ACC65817ed72E6bD66f77E90B0",
+      "block": "145824587"
+    }
+  ]
+}

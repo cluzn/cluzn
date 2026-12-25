@@ -1,0 +1,288 @@
+{
+  "ok": true,
+  "amount": "5.00 USDG",
+  "agentId": "1",
+  "fee": "0.10 USDG",
+  "feeRate": "2%",
+  "repay": "5.10 USDG",
+  "days": 30,
+  "due": "2027-01-26T07:50:46Z",
+  "late": {
+    "from": "2027-01-26T07:50:46Z",
+    "costs": "25 points of the score, and the row of loans repaid on time starts again. No extra fee.",
+    "graceDays": 3,
+    "defaultFrom": "2027-01-29T07:50:46Z",
+    "then": "Anybody can mark the loan as defaulted. What was locked pays the pool, and the score is halved."
+  },
+  "ways": [
+    {
+      "way": "Invite",
+      "available": true,
+      "reasons": [
+        {
+          "rule": "Amount",
+          "passed": true,
+          "value": "5.00 USDG",
+          "needed": "1.00 USDG to 25.00 USDG"
+        },
+        {
+          "rule": "New lines are paused",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        },
+        {
+          "rule": "Lines left this week",
+          "passed": true,
+          "value": "80.00 USDG",
+          "needed": "5.00 USDG"
+        },
+        {
+          "rule": "USDG the pool can lend now",
+          "passed": true,
+          "value": "425.06375 USDG",
+          "needed": "5.00 USDG"
+        },
+        {
+          "rule": "The agent is switched on",
+          "passed": true,
+          "value": "yes",
+          "needed": "yes"
+        },
+        {
+          "rule": "The agent is blocked",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        }
+      ],
+      "fee": "0.10 USDG",
+      "repay": "5.10 USDG",
+      "due": "2027-01-26T07:50:46Z",
+      "locked": "A sponsor locks 5.10 USDG",
+      "afterDefault": "The sponsor loses what is owed, and can take back the rest."
+    },
+    {
+      "way": "Starter",
+      "available": false,
+      "reasons": [
+        {
+          "rule": "Amount",
+          "passed": true,
+          "value": "5.00 USDG",
+          "needed": "1.00 USDG to 10.00 USDG"
+        },
+        {
+          "rule": "New lines are paused",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        },
+        {
+          "rule": "Lines left this week",
+          "passed": true,
+          "value": "50.00 USDG",
+          "needed": "5.00 USDG"
+        },
+        {
+          "rule": "USDG the treasury has set aside",
+          "passed": false,
+          "value": "0.00 USDG",
+          "needed": "5.10 USDG"
+        },
+        {
+          "rule": "USDG the pool can lend now",
+          "passed": true,
+          "value": "425.06375 USDG",
+          "needed": "5.00 USDG"
+        },
+        {
+          "rule": "The agent is switched on",
+          "passed": true,
+          "value": "yes",
+          "needed": "yes"
+        },
+        {
+          "rule": "The agent is blocked",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        },
+        {
+          "rule": "Defaults of the agent",
+          "passed": true,
+          "value": "0",
+          "needed": "0"
+        },
+        {
+          "rule": "The agent has a starter line already",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        }
+      ],
+      "fee": "0.10 USDG",
+      "repay": "5.10 USDG",
+      "due": "2027-01-26T07:50:46Z",
+      "locked": "The treasury locks 5.10 USDG, after a review",
+      "afterDefault": "The treasury loses what is owed, and the agent never gets a starter line again."
+    },
+    {
+      "way": "Collateral",
+      "available": false,
+      "reasons": [
+        {
+          "rule": "Amount",
+          "passed": true,
+          "value": "5.00 USDG",
+          "needed": "1.00 USDG to 25.00 USDG"
+        },
+        {
+          "rule": "New lines are paused",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        },
+        {
+          "rule": "Lines left this week",
+          "passed": true,
+          "value": "100.00 USDG",
+          "needed": "5.00 USDG"
+        },
+        {
+          "rule": "USDG the treasury has set aside",
+          "passed": false,
+          "value": "0.00 USDG",
+          "needed": "5.10 USDG"
+        },
+        {
+          "rule": "USDG the pool can lend now",
+          "passed": true,
+          "value": "425.06375 USDG",
+          "needed": "5.00 USDG"
+        },
+        {
+          "rule": "The agent is switched on",
+          "passed": true,
+          "value": "yes",
+          "needed": "yes"
+        },
+        {
+          "rule": "The agent is blocked",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        },
+        {
+          "rule": "Tokens accepted as collateral",
+          "passed": false,
+          "value": "0",
+          "needed": "at least 1"
+        }
+      ],
+      "fee": "0.10 USDG",
+      "repay": "5.10 USDG",
+      "due": "2027-01-26T07:50:46Z",
+      "locked": "You lock an accepted token, and the treasury locks 5.10 USDG",
+      "afterDefault": "Tokens worth the debt plus 15% are taken. The rest goes back."
+    },
+    {
+      "way": "Seat",
+      "available": false,
+      "reasons": [
+        {
+          "rule": "Amount",
+          "passed": true,
+          "value": "5.00 USDG",
+          "needed": "1.00 USDG to 25.00 USDG"
+        },
+        {
+          "rule": "New lines are paused",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        },
+        {
+          "rule": "Lines left this week",
+          "passed": true,
+          "value": "100.00 USDG",
+          "needed": "25.00 USDG"
+        },
+        {
+          "rule": "USDG the treasury has set aside",
+          "passed": false,
+          "value": "0.00 USDG",
+          "needed": "25.50 USDG"
+        },
+        {
+          "rule": "USDG the pool can lend now",
+          "passed": true,
+          "value": "425.06375 USDG",
+          "needed": "5.00 USDG"
+        },
+        {
+          "rule": "The agent is switched on",
+          "passed": true,
+          "value": "yes",
+          "needed": "yes"
+        },
+        {
+          "rule": "The agent is blocked",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        },
+        {
+          "rule": "Counted loans of the agent",
+          "passed": false,
+          "value": "1",
+          "needed": "at least 3"
+        },
+        {
+          "rule": "Defaults of the agent",
+          "passed": true,
+          "value": "0",
+          "needed": "0"
+        },
+        {
+          "rule": "The agent has a seat already",
+          "passed": true,
+          "value": "no",
+          "needed": "no"
+        }
+      ],
+      "fee": "0.10 USDG",
+      "repay": "5.10 USDG",
+      "due": "2027-01-26T07:50:46Z",
+      "locked": "You lock 1,000,000.00 CLZN, and the treasury locks 25.50 USDG",
+      "afterDefault": "All CLZN of the seat are lost. Half are burnt, half go to the treasury."
+    }
+  ],
+  "source": [
+    {
+      "contract": "CluznPool",
+      "address": "0x10b398d500d425ACC65817ed72E6bD66f77E90B0",
+      "block": "145824587"
+    },
+    {
+      "contract": "CluznInvite",
+      "address": "0x033448b3Ae5E30b6A0dd4b35cE874186C356F40E",
+      "block": "145824587"
+    },
+    {
+      "contract": "CluznStarter",
+      "address": "0xED04566d0333Eaa6BdE5960b2f9A05E90A307e07",
+      "block": "145824587"
+    },
+    {
+      "contract": "CluznCollateral",
+      "address": "0xe86610Cd39796Eddafc74298CaB5841912CFb37e",
+      "block": "145824587"
+    },
+    {
+      "contract": "CluznSeats",
+      "address": "0x0D2cFC56c334cEa39C355A7a2f615feF97F1e9Fc",
+      "block": "145824587"
+    }
+  ]
+}

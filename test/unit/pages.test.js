@@ -1,7 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { robinhood } from 'viem/chains';
 import { describe, expect, it } from 'vitest';
 import { resolvePage } from '../../vite/clean-urls.js';
 import { DEV_PAGES, NOT_FOUND, PAGES, PAGES_DIR } from '../../vite/pages.js';
+import { bodyOf, filesOf, readDocs } from '../../vite/docs/index.js';
 import { markCurrent, socialLinks } from '../../vite/partials.js';
 
 describe('resolvePage', () => {
@@ -20,6 +22,15 @@ describe('resolvePage', () => {
     ['/src/lib/dom.js', null],
   ])('%s', (url, result) => expect(resolvePage(url)).toEqual(result));
 });
+
+const SITE = 'https://site.test';
+const docs = readDocs({ root: process.cwd(), site: SITE, chain: robinhood });
+/** The file of a page as the visitor gets it, without the shared parts. @param {string} file */
+const readPage = (file) => {
+  const html = readFileSync(file, 'utf8');
+  const doc = docs.find(({ address }) => file === `${PAGES_DIR}/${PAGES[address]}`);
+  return doc ? html.replace('<!-- docs: page -->', () => bodyOf(docs, doc)) : html;
+};
 
 describe('pages', () => {
   it('lists every page file, and every listed file exists', () => {
@@ -40,11 +51,12 @@ describe('pages', () => {
     const files = [...Object.values(PAGES), NOT_FOUND].map((file) => `${PAGES_DIR}/${file}`);
     files.push(...['header', 'footer', 'rail'].map((name) => `src/partials/${name}.html`));
     for (const file of files) {
-      for (const [, href] of readFileSync(file, 'utf8').matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
+      for (const [, href] of readPage(file).matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
+        if (href in filesOf(docs, SITE)) continue;
         const [address, place] = href.split('#');
         expect(PAGES, `${href} in ${file}`).toHaveProperty([address]);
         if (!place) continue;
-        const target = readFileSync(`${PAGES_DIR}/${PAGES[address]}`, 'utf8');
+        const target = readPage(`${PAGES_DIR}/${PAGES[address]}`);
         expect(target, `${href} in ${file}`).toContain(`id="${place}"`);
       }
     }
@@ -63,6 +75,7 @@ describe('pages', () => {
     expect(markCurrent(html, '/app')).toBe(
       '<a href="/app" aria-current="page">A</a><a href="/app/lend">B</a>',
     );
+    expect(markCurrent('<a href="/docs">Docs</a>', '/docs/mcp')).toContain('aria-current="true"');
   });
 });
 

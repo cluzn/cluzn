@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "models": [
+    {
+      "id": "1",
+      "model": "RTX 4090",
+      "pricePerHour": "0.55 USDG",
+      "priceAge": "less than a minute",
+      "priceFrom": "2026-12-27T07:50:46Z",
+      "canBuy": true,
+      "reason": null
+    }
+  ],
+  "terms": [
+    { "days": 30, "extra": "0%" },
+    { "days": 90, "extra": "3%" },
+    { "days": 180, "extra": "6%" }
+  ],
+  "source": [
+    {
+      "contract": "CluznCompute",
+      "address": "0xa60266Cdc295AF456D4016Af48ff5aE161244623",
+      "block": "145824587"
+    }
+  ]
+}

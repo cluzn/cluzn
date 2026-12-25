@@ -1,44 +1,44 @@
-import { findAddress } from '../config/addresses.js';
-import { address } from '../ui/address.js';
-import { table } from '../ui/table.js';
+import './docs/docs.css';
+import { $, $$ } from '../lib/dom.js';
+import { copyButton } from '../ui/copy-button.js';
+import { createSearch } from './docs/search.js';
 import { fillSlot } from './parts.js';
 
-/** @type {[import('../config/addresses.js').ContractName, string][]} */
-const contracts = [
-  ['CluznToken', 'CLZN, a fixed supply of 1,000,000,000'],
-  ['CluznRegistry', 'Agents, their owners and their wallets'],
-  ['CluznScore', 'Repayment records and scores'],
-  ['CluznPool', 'Deposits from lenders and all loans'],
-  ['CluznStarter', 'First lines covered by the treasury'],
-  ['CluznInvite', 'Lines backed by a sponsor'],
-  ['CluznSeats', 'Lines backed by locked CLZN'],
-  ['CluznPriceBook', 'Checked token prices'],
-  ['CluznCollateral', 'Lines backed by an accepted token'],
-  ['CluznCompute', 'Prepaid GPU minutes'],
-  ['CluznStaking', 'Staked CLZN and its share of fees'],
-  ['CluznRouter', 'Splits the fees'],
-  ['CluznBurner', 'Buys CLZN and burns it'],
-  ['CluznGuard', 'Pauses everything in an emergency'],
-  ['CluznTimelock', 'Admin with a delay of 48 hours'],
-  ['CluznLens', 'Read-only views for this site'],
-];
+fillSlot('search', createSearch().element);
 
-fillSlot(
-  'contracts',
-  table({
-    caption: 'Contracts and their addresses',
-    columns: [
-      { key: 'name', label: 'Contract', cell: ([name]) => name },
-      { key: 'job', label: 'What it does', cell: ([, job]) => job },
-      {
-        key: 'address',
-        label: 'Address',
-        cell([name]) {
-          const value = findAddress(name);
-          return value ? address({ value }).element : 'Not deployed yet';
-        },
-      },
-    ],
-    rows: contracts,
-  }).element,
+for (const block of $$('.code')) {
+  const text = $('code', block)?.textContent ?? '';
+  $('.code-head', block)?.append(copyButton({ label: 'Copy', text: () => text }).element);
+}
+
+// Beside the text the menu is always open. On a phone it would push the text off the screen.
+const menu = /** @type {HTMLDetailsElement | null} */ ($('.docs-menu'));
+const wide = window.matchMedia('(min-width: 960px)');
+const arrange = () => {
+  if (menu) menu.open = wide.matches;
+};
+wide.addEventListener('change', arrange);
+arrange();
+
+// Marks the part of the page that is being read.
+const links = new Map(
+  $$('.docs-parts a').map((link) => [link.getAttribute('href')?.slice(1) ?? '', link]),
 );
+const titles = $$('.docs-text h2');
+/** @type {Set<Element>} */
+const passed = new Set();
+const observer = new IntersectionObserver(
+  (entries) => {
+    for (const { target, boundingClientRect, rootBounds } of entries) {
+      if (boundingClientRect.top < (rootBounds?.bottom ?? 0)) passed.add(target);
+      else passed.delete(target);
+    }
+    const now = titles.filter((title) => passed.has(title)).at(-1);
+    for (const [id, link] of links) {
+      if (id === now?.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  },
+  { rootMargin: '0px 0px -66% 0px' },
+);
+for (const title of titles) observer.observe(title);

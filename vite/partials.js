@@ -10,8 +10,15 @@ import { PAGES, PAGES_DIR } from './pages.js';
 const PARTIALS_DIR = 'src/partials';
 
 /** @param {string} html @param {string} address */
-export const markCurrent = (html, address) =>
-  html.replaceAll(`<a href="${address}">`, `<a href="${address}" aria-current="page">`);
+export function markCurrent(html, address) {
+  const marked = html.replaceAll(
+    `<a href="${address}">`,
+    `<a href="${address}" aria-current="page">`,
+  );
+  // The other pages of the documentation belong to the same link.
+  if (!address.startsWith('/docs/')) return marked;
+  return marked.replaceAll('<a href="/docs">', '<a href="/docs" aria-current="true">');
+}
 
 /**
  * List items for the links that exist. Only web addresses, because this becomes HTML as it is.

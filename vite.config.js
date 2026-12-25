@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import { PAGE_HEADERS } from './server/headers.js';
 import { cleanUrls } from './vite/clean-urls.js';
+import { docs } from './vite/docs/index.js';
 import { NOT_FOUND, PAGES, PAGES_DIR } from './vite/pages.js';
 import { partials } from './vite/partials.js';
 
@@ -12,7 +13,7 @@ export default defineConfig(({ mode }) => {
   return {
     // Unknown addresses are a 404 here, never a copy of the home page.
     appType: 'mpa',
-    plugins: [partials(), cleanUrls()],
+    plugins: [docs(), partials(), cleanUrls()],
     // Fixed ports: wallets and sign-in are tied to the exact address in VITE_SITE_URL.
     server: { port: 5173, strictPort: true, proxy },
     // The built site gets the same headers here as on Vercel, so that a broken rule shows up early.

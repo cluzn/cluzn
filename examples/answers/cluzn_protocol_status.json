@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "pool": {
+    "deposited": "500.00 USDG",
+    "lentOut": "0.00 USDG",
+    "freeToBorrow": "425.06375 USDG",
+    "freeToWithdraw": "500.075 USDG",
+    "utilisation": "0%",
+    "highestUtilisation": "85%",
+    "depositLimit": "1,000.00 USDG",
+    "roomForDeposits": "500.00 USDG",
+    "largestLine": "25.00 USDG"
+  },
+  "lines": 1,
+  "agents": 1,
+  "staking": { "staked": "0.00 CLZN", "paidPerDay": "0.00 USDG" },
+  "paused": [],
+  "audited": false,
+  "source": [
+    {
+      "contract": "CluznLens",
+      "address": "0x49EedEb756E2aA476a7ac63A85D101322A8787A9",
+      "block": "145824587"
+    },
+    {
+      "contract": "CluznPool",
+      "address": "0x10b398d500d425ACC65817ed72E6bD66f77E90B0",
+      "block": "145824587"
+    }
+  ]
+}

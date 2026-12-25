@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "agent": {
+    "id": "1",
+    "agentName": "Atlas",
+    "owner": "0x1111111111111111111111111111111111111111",
+    "wallet": "0x1111111111111111111111111111111111111111",
+    "active": true,
+    "blocked": false,
+    "score": 55
+  },
+  "scoring": [
+    {
+      "rule": "Loans repaid that count",
+      "gives": "20 points each, at most 400",
+      "has": "1",
+      "points": 20
+    },
+    {
+      "rule": "USDG repaid",
+      "gives": "1 point for each USDG, at most 300",
+      "has": "5.00 USDG",
+      "points": 5
+    },
+    {
+      "rule": "Loans repaid on time in a row",
+      "gives": "30 points each, at most 300",
+      "has": "1",
+      "points": 30
+    },
+    {
+      "rule": "Loans repaid late",
+      "gives": "25 points less each, and the row starts again",
+      "has": "0",
+      "points": 0
+    },
+    {
+      "rule": "Defaults",
+      "gives": "the whole score is halved for each one",
+      "has": "0",
+      "points": 0
+    }
+  ],
+  "lowestScore": 0,
+  "highestScore": 1000,
+  "counts": "A loan counts when it is at least 1.00 USDG and was held for at least 24 hours.",
+  "lines": [
+    {
+      "id": "1",
+      "way": "invite",
+      "state": "open",
+      "limit": "20.00 USDG",
+      "debt": "0.00 USDG",
+      "due": null
+    }
+  ],
+  "loans": [
+    {
+      "line": "1",
+      "outcome": "on_time",
+      "amount": "5.00 USDG",
+      "counted": true,
+      "ended": "2026-12-27T07:50:46.000Z"
+    }
+  ],
+  "source": [
+    {
+      "contract": "CluznLens",
+      "address": "0x49EedEb756E2aA476a7ac63A85D101322A8787A9",
+      "block": "145824587"
+    },
+    {
+      "database": "Copy of the chain",
+      "block": "145824587",
+      "time": "2026-12-27T07:50:46.000Z"
+    }
+  ]
+}

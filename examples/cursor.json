@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "cluzn": {
+      "url": "http://localhost:5173/api/mcp"
+    }
+  }
+}
