@@ -28,7 +28,6 @@ export function setupPaper() {
     },
     {
       settings: () => ({ image: '/assets/reveal.webp', mode: /** @type {const} */ ('hole') }),
-      warm: true,
       onStart(tear) {
         tear.setOpen(open);
         hint.hidden = reduced.matches;

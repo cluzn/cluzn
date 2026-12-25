@@ -93,10 +93,9 @@ function connect() {
  *   drawing starts anew.
  * @param {(engine: T) => void} [options.onStart]
  * @param {() => void} [options.onFail] a picture took the place of the canvas
- * @param {boolean} [options.warm] for drawings with shaders of their own, see warm-up.js
  * @returns {{ readonly engine: T | null }}
  */
-export function mountScene(section, canvas, loader, { settings, onStart, onFail, warm = false }) {
+export function mountScene(section, canvas, loader, { settings, onStart, onFail }) {
   /** @type {T | null} */
   let engine = null;
   /** Belongs to one start. A later start or a stop makes it worthless. @type {object | null} */
@@ -126,14 +125,12 @@ export function mountScene(section, canvas, loader, { settings, onStart, onFail,
       const chosen = settings();
       key = keyOf(chosen);
       size = sizeOf();
-      if (warm) {
-        await warmUp(stage, (other) => create(other, chosen)).catch((error) =>
-          console.warn('A drawing could not be prepared', error),
-        );
-        if (turn !== mine) {
-          stage.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-          return;
-        }
+      await warmUp(stage, (other) => create(other, chosen)).catch((error) =>
+        console.warn('A drawing could not be prepared', error),
+      );
+      if (turn !== mine) {
+        stage.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+        return;
       }
       made = create(stage, chosen);
     } catch (error) {

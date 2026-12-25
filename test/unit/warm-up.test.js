@@ -51,3 +51,37 @@ it('does nothing where there is no WebGL', async () => {
   await warmUp(document.createElement('canvas'), create);
   expect(create).not.toHaveBeenCalled();
 });
+
+it('also finds the programs that are only asked for by the first frame', async () => {
+  const gl = fakeGraphics();
+  const { IntersectionObserver: observer, requestAnimationFrame: frame } = window;
+  const destroy = vi.fn();
+  /** Draws only while it is on screen, like the real ones. */
+  const scene = (/** @type {HTMLCanvasElement} */ canvas) => {
+    const context = /** @type {any} */ (canvas.getContext('webgl2'));
+    new IntersectionObserver(([{ isIntersecting }]) => {
+      if (!isIntersecting) return;
+      requestAnimationFrame(() => createProgram(context, 'vertex', 'only in the frame'));
+    }).observe(canvas);
+    return { destroy };
+  };
+  await warmUp(document.createElement('canvas'), scene);
+  expect(gl.shaderSource.mock.calls.map((call) => call[1])).toEqual([
+    'vertex',
+    'only in the frame',
+  ]);
+  expect(destroy).toHaveBeenCalledTimes(1);
+  expect(window.IntersectionObserver).toBe(observer);
+  expect(window.requestAnimationFrame).toBe(frame);
+});
+
+it('gives the page its own functions back when a drawing fails', async () => {
+  fakeGraphics();
+  const { IntersectionObserver: observer, requestAnimationFrame: frame } = window;
+  const broken = () => {
+    throw new Error('No');
+  };
+  await expect(warmUp(document.createElement('canvas'), broken)).rejects.toThrow('No');
+  expect(window.IntersectionObserver).toBe(observer);
+  expect(window.requestAnimationFrame).toBe(frame);
+});

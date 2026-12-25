@@ -18,7 +18,6 @@ export function setupClosing() {
         mode: /** @type {const} */ ('split'),
         life: 3.6,
       }),
-      warm: true,
     },
   );
 }
