@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:db": "vitest run test/db",
     "test:e2e": "node test/e2e/build.js && playwright test",
-    "test:contracts": "node test/contracts/compile.cjs && node test/contracts/run.cjs",
+    "test:contracts": "node test/contracts/compile.cjs && node test/contracts/run.cjs && vitest run test/contracts/extra",
     "db:migrate": "node db/migrate.js",
     "worker": "node worker/index.js",
     "indexer:rebuild": "node worker/indexer/rebuild.js",
