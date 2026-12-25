@@ -11,6 +11,10 @@ export const DEFAULT_GPU_TERMS = Object.freeze([
 /** After this many milliseconds without an update the contract refuses to sell at a price. */
 export const PRICE_MAX_AGE = 86_400_000;
 
+/** What setPrice accepts: a step of at most 25%, and one change in an hour (in milliseconds). */
+export const MAX_STEP_BPS = 2_500;
+export const PRICE_COOLDOWN = 3_600_000;
+
 /**
  * @param {bigint} pricePerHour base units of USDG
  * @param {number} minutes
