@@ -1,11 +1,13 @@
 // What is sent to Runpod and Vast, and how their answers are read. Nothing here reaches them.
 import { robinhood, robinhoodTestnet } from 'viem/chains';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readEnv, workerShape } from '../../server/env.js';
 import { createNames, toUnits } from '../../worker/compute/provider.js';
 import { createRunpod } from '../../worker/compute/runpod.js';
 import { createSigner } from '../../worker/compute/signer.js';
-import { chooseProvider, startCompute } from '../../worker/compute/start.js';
+import { chooseProvider, describeSigning, startCompute } from '../../worker/compute/start.js';
 import { createVast } from '../../worker/compute/vast.js';
+import { startParts } from '../../worker/parts.js';
 
 const KEY = 'a-key-that-must-not-be-shown';
 const ORDER = { jobId: 5n, gpuName: 'RTX 4090', image: 'ubuntu', sshKey: 'ssh-ed25519 AAAA' };
@@ -229,6 +231,38 @@ describe('the key of the operator', () => {
 });
 
 describe('the worker', () => {
+  it('runs without the key of the operator, and says what stays off', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const values = {
+      VITE_CHAIN: /** @type {const} */ ('mainnet'),
+      DATABASE_URL: 'postgres://cluzn_app:x@localhost/x',
+      FIELD_KEY: 'ab'.repeat(32),
+    };
+    expect(startCompute(values)).toMatchObject({ active: { name: 'manual' } });
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('OPERATOR_PRIVATE_KEY is empty'));
+    log.mockRestore();
+    expect(readEnv(workerShape, {}).missing).not.toContain('OPERATOR_PRIVATE_KEY');
+    expect(readEnv(workerShape, { OPERATOR_PRIVATE_KEY: 'x' }).invalid).toHaveLength(1);
+    expect(describeSigning({ signs: false, hasKey: true })).toContain('never signs on mainnet');
+    expect(describeSigning({ signs: true, hasKey: true })).toContain('Signing: on');
+  });
+  it('keeps the other parts working when one cannot start', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const stop = vi.fn();
+    const stops = startParts([
+      { name: 'Machines', start: () => null },
+      {
+        name: 'Broken',
+        start() {
+          throw new Error('no');
+        },
+      },
+      { name: 'Indexer', start: () => [stop] },
+    ]);
+    expect(stops).toEqual([stop]);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Machines: off'));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Broken: off'));
+  });
   it('says which settings are missing, by name', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(startCompute({ VITE_CHAIN: 'mainnet' })).toBeNull();

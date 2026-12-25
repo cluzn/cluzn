@@ -18,6 +18,15 @@ export function chooseProvider({ provider, key, chainId }) {
   return provider === 'vast' ? createVast({ key, chainId }) : createRunpod({ key, chainId });
 }
 
+/** Says whether jobs are signed here, and if not, why and where instead. @param {{ signs: boolean, hasKey: boolean }} state */
+export function describeSigning({ signs, hasKey }) {
+  if (signs) return 'Signing: on. Jobs are started and settled with OPERATOR_PRIVATE_KEY.';
+  const reason = hasKey
+    ? 'this worker never signs on mainnet, also not with OPERATOR_PRIVATE_KEY'
+    : 'OPERATOR_PRIVATE_KEY is empty';
+  return `Signing: off, because ${reason}. Start and settle jobs on /operator, from your own wallet. Everything else keeps working.`;
+}
+
 /** @param {Partial<import('zod').infer<import('zod').ZodObject<typeof import('../../server/env.js').workerShape>>>} values */
 export function startCompute(values) {
   const missing = NEEDED.filter((name) => values[name] === undefined);
@@ -38,9 +47,7 @@ export function startCompute(values) {
     console.warn('COMPUTE_API_KEY is missing, so machines are started by hand.');
   }
   console.log(
-    signer
-      ? 'Jobs are started and settled with the key of the operator.'
-      : 'This worker signs nothing. Start and settle jobs on /operator, from your own wallet.',
+    describeSigning({ signs: signer !== null, hasKey: Boolean(values.OPERATOR_PRIVATE_KEY) }),
   );
   return createComputeService({
     db: createDb(/** @type {string} */ (values.DATABASE_URL)),

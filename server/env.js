@@ -52,7 +52,11 @@ export const workerShape = {
   AI_GATEWAY_SECRET: secret,
   OLLAMA_URL: web,
   OLLAMA_MODEL: z.string(),
-  OPERATOR_PRIVATE_KEY: z.string().regex(/^0x[0-9a-f]{64}$/i, 'must be 0x and 64 hex characters'),
+  // May be empty: then the worker signs nothing, and says so when it starts.
+  OPERATOR_PRIVATE_KEY: z
+    .string()
+    .regex(/^0x[0-9a-f]{64}$/i, 'must be 0x and 64 hex characters')
+    .optional(),
   COMPUTE_PROVIDER: z.enum(['manual', 'runpod', 'vast'], {
     error: 'must be manual, runpod or vast',
   }),
