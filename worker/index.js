@@ -4,6 +4,8 @@ import { existsSync } from 'node:fs';
 import { readEnv, reportEnv, workerShape } from '../server/env.js';
 import { EVERY } from './compute/config.js';
 import { startCompute } from './compute/start.js';
+import { POLL } from './indexer/config.js';
+import { startIndexer } from './indexer/start.js';
 import { startParts } from './parts.js';
 import { repeat } from './repeat.js';
 
@@ -25,7 +27,17 @@ function computePart() {
   ];
 }
 
-const stops = startParts([{ name: 'Machines', start: computePart }]);
+function indexerPart() {
+  const parts = startIndexer(env.values);
+  if (!parts) return null;
+  const { indexer } = parts;
+  return [indexer.stop, repeat('Indexer', POLL, indexer.poll)];
+}
+
+const stops = startParts([
+  { name: 'Indexer', start: indexerPart },
+  { name: 'Machines', start: computePart },
+]);
 if (stops.length === 0) process.exitCode = 1;
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {

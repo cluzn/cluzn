@@ -13,11 +13,11 @@ const unavailable = () =>
     'retry-after': '5',
   });
 
-/** @param {{ chain: import('viem').Chain, urls: string[] }} options urls: the first one that answers is used */
-export function createChainClient({ chain, urls }) {
+/** @param {{ chain: import('viem').Chain, urls: string[], timeout?: number }} options urls: the first one that answers is used */
+export function createChainClient({ chain, urls, timeout = TIMEOUT }) {
   // Without an address of our own the public one of the chain has to do.
   const transports = (urls.length > 0 ? urls : [undefined]).map((url) =>
-    http(url, { timeout: TIMEOUT, retryCount: 0 }),
+    http(url, { timeout, retryCount: 0 }),
   );
   return createPublicClient({ chain, transport: fallback(transports, { retryCount: 0 }) });
 }
