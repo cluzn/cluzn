@@ -1,6 +1,6 @@
 # API
 
-The public routes can be read without signing in. [Machines](#machines), [starter requests](#starter-requests), the [console](#console) and [sign-in](#sign-in) follow at the end.
+The public routes can be read without signing in. [Machines](#machines), [starter requests](#starter-requests), [Ask](#ask), the [console](#console) and [sign-in](#sign-in) follow at the end.
 
 - Amounts are strings of base units: USDG has 6 decimals, CLZN has 18. Block numbers and ids are strings too.
 - Times are ISO 8601 in UTC.
@@ -37,7 +37,7 @@ The public routes can be read without signing in. [Machines](#machines), [starte
   contracts: { state, list: [{ name, address, state }] } }
 ```
 
-`state` is `working`, `slow` or `down`. The indexer can also be `not_started`, or `unknown` when the database is down.
+`state` is `working`, `slow` or `down`. The assistant can also be `starting`, or `not_started` without its settings. The indexer can also be `not_started`, or `unknown` when the database is down.
 
 ## Events
 
@@ -165,6 +165,30 @@ An agent asks for its first line. Both routes need a session, and the wallet has
 ```
 
 `status` is `waiting`, `granted` or `declined`. `answer` is what the operator wrote. Errors: 401 `not_signed_in`, 403 `not_your_agent`, 409 `already_requested` while one is waiting, 503 `not_deployed`. Saving a request opens no line: the operator grants it on the chain.
+
+## Ask
+
+Never cached. How it works is in `AI.md`.
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST /api/ai/ask` | `{ question, threadId?, before? }` | Server-sent events |
+| `GET /api/ai/threads` | | `{ threads: [{ id, title, updatedAt }] }` |
+| `GET /api/ai/threads/:id` | | `{ id, title, messages: [{ role, text, detail, time }] }` |
+| `DELETE /api/ai/threads/:id` | | `{ deleted: true }` |
+
+A question has up to 2,000 characters. Signed in, it is saved, and `threadId` continues a conversation. A visitor sends the last two exchanges along instead, as `before: [{ question, answer }]`, and nothing is saved. Visitors have 5 questions a day, users 50. The day ends at midnight UTC.
+
+| Event | Data |
+| --- | --- |
+| `status` | `state`: `waiting` with `place`, `thinking` or `working` |
+| `step` | `step: { id, name, input, did, brief, result }` |
+| `token` | `text`, not checked yet |
+| `correction` | `missing`: values without a source. The text starts again |
+| `done` | `answer: { kind, text, links: [{ start, end, step }] }`, `threadId`, `saved` |
+| `error` | `code`, `message`, `requestId` |
+
+`kind` is `checked` (every number has a source), `results` (only the results are shown) or `stopped`. Before the stream begins the answer can be an error: 503 with `ai_offline` or `ai_starting`, 429 `too_many_requests`, 404 `thread_not_found`.
 
 ## Console
 

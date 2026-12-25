@@ -1,0 +1,2 @@
+{"model":"qwen3:8b","created_at":"2026-12-25T06:22:32.0452266Z","message":{"role":"assistant","content":"","tool_calls":[{"id":"call_t6a0mca1","function":{"index":0,"name":"cluzn_agent_record","arguments":{"agentId":""}}}]},"done":false}
+{"model":"qwen3:8b","created_at":"2026-12-25T06:22:32.5032815Z","message":{"role":"assistant","content":""},"done":true,"done_reason":"stop","total_duration":9178068500,"load_duration":32153700,"prompt_eval_count":1635,"prompt_eval_cached_count":1605,"prompt_eval_duration":3764154000,"eval_count":23,"eval_duration":5322786000}

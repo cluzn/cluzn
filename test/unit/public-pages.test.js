@@ -165,6 +165,13 @@ describe('the status page', () => {
     });
   });
 
+  it('tells an assistant that is starting from one that is down', () => {
+    const ai = (/** @type {string} */ state) =>
+      words({ ai: { state, model: 'qwen3:8b', lastAnswerAt: before(60) } }).Assistant;
+    expect(ai('starting')).toEqual(['Starting', 'qwen3:8b, last answer 1 minute ago']);
+    expect(ai('down')[0]).toBe('Down');
+  });
+
   it('does not call a chain that stands still or a late copy working', () => {
     const late = words({
       rpc: { ...status.rpc, blockTime: before(600) },

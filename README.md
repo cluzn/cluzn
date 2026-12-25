@@ -50,6 +50,10 @@ npm run indexer:rebuild
 
 `node scripts/bake-letters.mjs` builds the letters and the logo of the share images again. It is only needed after a change of a font or the logo.
 
+## Run Ask Cluzn
+
+`npm run worker` also opens the gateway of the assistant on 127.0.0.1:8787. It needs Ollama with the model in `OLLAMA_MODEL`, and `AI_GATEWAY_SECRET`. Without them the site works, and Ask says that it is offline. Setup, the tunnel for Vercel and starting again after a reboot are in `docs/AI.md`.
+
 ## Check the deployed contracts
 
 ```

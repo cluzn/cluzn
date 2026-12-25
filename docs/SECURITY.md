@@ -58,6 +58,7 @@ Every route is added through `server/guard.js`, in this order:
 | Public reads | 1 minute | 120 | 240 |
 | Sign-in | 10 minutes | 30 | 30 |
 | AI | 1 minute | 6 | 10 |
+| Questions | 1 day | 5 | 50 |
 | Writes | 1 minute | 30 | 30 |
 
 `/api/health` has no limit: it does no work and must answer without a database. When the counter cannot be reached, public reads still answer. Sign-in, AI and writes do not.
@@ -84,6 +85,14 @@ The name and the metadata address of an agent are written by strangers. Names ar
 - Where a machine can be reached is encrypted with `FIELD_KEY` (AES-256-GCM, bound to its job) and removed when the job ends. Only the buyer gets it, after the server asked the chain who that is.
 - The worker runs on a computer of the operator. It stops a machine first and settles afterwards, never for more minutes than were held or passed. A watchdog asks only the provider and the chain, so it also stops machines while the database is down.
 - `worker/compute/signer.js` signs on a test network only. On mainnet it is always off, whatever `.env` says: start and settle wait on `/operator` for the connected wallet, which needs `OPERATOR_ROLE`.
+
+## Ask Cluzn
+
+- Ollama listens on the computer of the operator only. The gateway in front of it takes requests that the API signed with `AI_GATEWAY_SECRET`, each one once and for 60 seconds.
+- The model has no key, no wallet and no address of a server. It can only ask for the seven functions in `server/tools`, and none of them signs or sends.
+- Names of agents are quoted data for the model. A transaction is only prepared from values that the visitor wrote.
+- An answer is shown as text. Our own parser knows bold, code, lists and links to our own pages. HTML, pictures and foreign links stay plain text.
+- Conversations are saved for signed-in users only. Every statement asks for the user as well, and deleting one deletes its messages.
 
 ## The console
 
