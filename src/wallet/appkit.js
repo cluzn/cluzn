@@ -4,6 +4,7 @@ import { PACKAGE_VERSION as VERSION } from '@reown/appkit/constants';
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
 import { connectionOf, networks, transports } from './connection.js';
 import { pickInstalledWallet } from './picker.js';
+import { createWindowFocus } from './window-focus.js';
 import { within } from './within.js';
 
 const PATIENCE = 8_000;
@@ -76,6 +77,9 @@ export function createAppKitClient() {
       '--apkt-z-index': 1000,
     },
   });
+  const moveFocus = createWindowFocus();
+  modal.subscribeState(({ open }) => moveFocus(open));
+
   const { wagmiConfig } = adapter;
   const connection = connectionOf(/** @type {any} */ (wagmiConfig));
 
