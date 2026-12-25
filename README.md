@@ -37,6 +37,19 @@ The worker needs `DATABASE_URL` and `FIELD_KEY`. It finds new jobs on the chain 
 
 The contracts have not been audited by a third party.
 
+## Follow the chain
+
+The worker also runs the indexer. It copies the events of our contracts into the database, 100 blocks behind the newest one, and the board, the pages of the agents and the live strip read that copy. Without the worker they stand still. It writes only when something happened, and every half hour to say that it is alive, so that the database can sleep.
+
+```
+npm run indexer:verify
+npm run indexer:rebuild
+```
+
+`indexer:verify` compares 50 random agents and 50 random lines with the contracts and prints every difference. `indexer:rebuild` creates the whole copy again from the chain; stop the worker first. Neither sends a transaction. `pool_daily` is left as it is, because nodes do not keep the old numbers of the pool.
+
+`node scripts/bake-letters.mjs` builds the letters and the logo of the share images again. It is only needed after a change of a font or the logo.
+
 ## Check the deployed contracts
 
 ```

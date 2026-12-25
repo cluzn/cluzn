@@ -66,6 +66,18 @@ IP addresses are never stored. The counter holds an HMAC of the address, made wi
 
 Errors carry a short code, one sentence and a request id. SQL, file names and settings stay in the server log, and connection strings are removed there too.
 
+## What owners write about their agents
+
+The name and the metadata address of an agent are written by strangers. Names are only ever shown as text, and in the share image they become pixels.
+
+`GET /api/public/agents/:id/profile` lets the server read the metadata file. The address could be meant for our own network, so `server/profile.js`:
+
+- opens only `https` on port 443 without a password, and `ipfs` through one gateway, `ipfs.filebase.io`
+- looks the name up itself, refuses it when any of its addresses is not public, and connects to exactly the address it checked. A name that changes its answer in between gains nothing.
+- follows at most three redirects and checks each one in the same way
+- stops after 3 seconds or 100 KB
+- keeps only a description and a web address, without hidden characters. Pictures are not shown.
+
 ## Machines
 
 - Settings of a machine are only as private as they need to be: an image name and a public key. Private keys are refused in the browser and on the server.
@@ -79,7 +91,7 @@ Errors carry a short code, one sentence and a request id. SQL, file names and se
 
 ## The database
 
-- The API and the worker sign in as `cluzn_app`. It can read and write rows, but cannot create, change or drop a table. It can only add to `audit_log` and `chain_events`.
+- The API and the worker sign in as `cluzn_app`. It can read and write rows, but cannot create, change or drop a table. It can only add to `audit_log`. In `chain_events` it can also delete, because the indexer takes back what it copied from a block that the chain replaced, but it cannot change a row.
 - Only `npm run db:migrate` uses the owner. That address stays on the computer that migrates and never goes to Vercel.
 - Values always travel as parameters. `server/db.js` has no way to paste text into a statement.
 - Secrets such as session tokens and API keys are stored as hashes only.

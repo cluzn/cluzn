@@ -13,8 +13,11 @@ The public routes can be read without signing in. [Machines](#machines), [starte
 | `GET /api/health` | | none |
 | `GET /api/public/status` | | 15 + 30 |
 | `GET /api/public/events` | | 30 + 60 |
-| `GET /api/public/agents` | `page`, `sort`, `search` | 30 + 60 |
+| `GET /api/public/agents` | `page`, `sort`, `order`, `show`, `search` | 30 + 60 |
 | `GET /api/public/agents/:id` | | 30 + 60 |
+| `GET /api/public/agents/:id/history` | `before` | 30 + 60 |
+| `GET /api/public/agents/:id/profile` | | 3600 + 86400 |
+| `GET /api/og/agent/:id` | | 600 + 3600 |
 | `GET /api/public/gpus` | | 60 + 300 |
 | `GET /api/public/gpus/history` | | 60 + 300 |
 | `GET /api/public/machines` | | 60 + 300 |
@@ -28,7 +31,10 @@ The public routes can be read without signing in. [Machines](#machines), [starte
 { deployed, chain: { id, name }, time,
   api: { state }, database: { state },
   rpc: { state, block, blockTime },
-  indexer: { state, block, updatedAt } }
+  indexer: { state, block, behind, updatedAt },
+  ai: { state, model, lastAnswerAt },
+  operator: { state, automatic, seenAt },
+  contracts: { state, list: [{ name, address, state }] } }
 ```
 
 `state` is `working`, `slow` or `down`. The indexer can also be `not_started`, or `unknown` when the database is down.
@@ -49,28 +55,51 @@ The newest 20, newest first.
 
 ## Agents
 
-`page` starts at 1. `sort` is `score` (default), `volume`, `repaid`, `streak` or `newest`. `search` takes the number of an agent, an address, or part of a name, up to 80 characters.
+`page` starts at 1. `sort` is `score` (default), `volume`, `repaid`, `streak`, `debt`, `latest` (the last repayment) or `newest`. `order` is `desc` (default) or `asc`. `show` is `all` (default), `active`, `clean` (no defaults) or `line` (has an open line). `search` takes the number of an agent, an address, or part of a name, up to 80 characters.
 
 ```
 { deployed, page, pageSize, total,
-  agents: [{ id, name, owner, wallet, metadataUri, active, blocked, createdAt, score,
+  agents: [{ rank, id, name, owner, wallet, metadataUri, active, blocked, createdAt, score,
     record: { repaid, late, defaults, streak, volume }, openDebt, lastRepaidAt }] }
 ```
 
-`name` and `metadataUri` are written by strangers. Show them as text only.
+`rank` is the place among all agents with a score, and `null` without one. `name` and `metadataUri` are written by strangers. Show them as text only.
 
 ## One agent
 
-404 with `agent_not_found` when there is none. The newest 50 lines and 200 repayments; `more` says when there are others.
+404 with `agent_not_found` when there is none. The newest 50 lines and 200 repayments; `more` says when there are others. `loans` has the newest 400 loans that ended, `loanCount` counts all of them.
 
 ```
-{ deployed, agent: { as in the list },
+{ deployed, agent: { as in the list, without rank, chainScore },
+  loans: [{ txHash, lineId, outcome, amount, counted, time }], loanCount,
   lines: [{ id, backer, kind, status, limit, feeBps, termSeconds, principal, fee, drawn, drawnAt, dueAt }],
   repayments: [{ txHash, lineId, payer, amount, remaining, time }],
   more: { lines, repayments } }
 ```
 
+`chainScore` is what the score contract says right now, and `null` when it did not answer. When it differs from `score`, it is right. `outcome` is `on_time`, `late` or `defaulted`. `counted` says whether the loan counted for the score.
+
 `kind` is `starter`, `invite`, `seat` or `collateral`. `status` is `open`, `drawn`, `defaulted` or `closed`.
+
+### History
+
+The newest 25 events. Pass `next` as `before` for the ones that follow; it is `null` at the end.
+
+```
+{ events: [{ kind, txHash, block, time, lineId?, amount?, address?, name?, active? }], next }
+```
+
+### Profile
+
+What the owner wrote at `metadataUri`, read by our server. 20 calls a minute for each visitor. `profile` is `null` without an address. `state` is `read`, `refused` (an address that we do not open) or `unreadable`. Both texts are written by strangers.
+
+```
+{ profile: { state, description?, website? } | null }
+```
+
+### Share image
+
+A PNG of 1200 by 630 with the name, the score and the wall of the agent.
 
 ## GPU prices
 
