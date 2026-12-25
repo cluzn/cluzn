@@ -5,12 +5,12 @@ export const MIN_PRINCIPAL = USDG;
 export const MIN_HELD = 86_400;
 export const MAX_SCORE = 1000;
 
-const PER_LOAN = 20;
-const MOST_FOR_LOANS = 400;
-const MOST_FOR_DOLLARS = 300;
-const PER_STREAK = 30;
-const MOST_FOR_STREAK = 300;
-const PER_LATE = 25;
+export const PER_LOAN = 20;
+export const MOST_FOR_LOANS = 400;
+export const MOST_FOR_DOLLARS = 300;
+export const PER_STREAK = 30;
+export const MOST_FOR_STREAK = 300;
+export const PER_LATE = 25;
 const MOST_HALVINGS = 10;
 
 /**

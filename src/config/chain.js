@@ -13,8 +13,11 @@ export function selectChain(name) {
   throw new Error(`VITE_CHAIN must be "mainnet" or "testnet", not "${name}"`);
 }
 
-// Node has no import.meta.env. The server calls selectChain with its own checked environment.
-export const chain = selectChain(import.meta.env?.VITE_CHAIN);
+// Node has no import.meta.env. The functions in server/tools read the chain with the same code as the
+// pages, so there the setting comes from the environment. server/dev.js loads .env before this file.
+export const chain = selectChain(
+  import.meta.env?.VITE_CHAIN ?? globalThis.process?.env?.VITE_CHAIN,
+);
 
 /** @param {string} kind @param {string} value @param {RegExp} shape */
 function explorerLink(kind, value, shape) {
