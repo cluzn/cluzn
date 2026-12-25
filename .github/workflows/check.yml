@@ -1,0 +1,100 @@
+# Everything that has to be right before a change is taken. Nothing here can publish or change anything:
+# the token may only read, and every action is pinned to one commit, because a tag can be moved.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The check for secrets reads everything that was ever committed.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # No package may run a script of its own while it is installed.
+      - run: npm ci --ignore-scripts
+      - run: cp .env.example .env
+      - name: Look for secrets in the files and in the history
+        run: |
+          node scripts/check-secrets.js --all
+          node scripts/check-secrets.js --history
+      - run: npm run lint
+      - name: Compile the contracts for the chain in memory
+        run: node test/contracts/compile.cjs
+      # The tests with a database are left out here. They run below, where there is one.
+      - run: npm test
+      - run: npm run build
+      - name: Look for secrets, names of settings and source maps in the finished site
+        run: node scripts/check-secrets.js --dist
+
+  contracts:
+    name: Contract tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:contracts
+
+  browser:
+    name: Database and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # The owner of a Neon branch that only holds tests, never the one with real data. Pull requests from
+      # a fork do not get it.
+      DATABASE_URL_OWNER: ${{ secrets.TEST_DATABASE_URL_OWNER }}
+    steps:
+      - name: Without a test database there is nothing to do
+        id: database
+        run: |
+          if [ -n "$DATABASE_URL_OWNER" ]; then
+            echo "there=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The database and browser tests did not run. They need the secret TEST_DATABASE_URL_OWNER."
+          fi
+      - if: steps.database.outputs.there
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.database.outputs.there
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.database.outputs.there
+        run: |
+          npm ci --ignore-scripts
+          cp .env.example .env
+          node test/contracts/compile.cjs
+      - if: steps.database.outputs.there
+        name: Make sure that there is a browser
+        run: microsoft-edge --version || npx playwright install --with-deps msedge
+      - if: steps.database.outputs.there
+        run: npm run test:db
+      - if: steps.database.outputs.there
+        run: npm run test:e2e
