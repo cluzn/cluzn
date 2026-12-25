@@ -1,8 +1,5 @@
 // Reads single numbers from a contract. The chain code is only loaded when there is a contract to ask.
 import { findAddress } from '../../config/addresses.js';
-import { chain } from '../../config/chain.js';
-
-const TIMEOUT = 10_000;
 
 /**
  * @template {string} K
@@ -13,15 +10,15 @@ const TIMEOUT = 10_000;
 export async function readViews(contract, views) {
   const address = findAddress(contract);
   if (!address) return null;
-  const { createPublicClient, http, parseAbi } = await import('viem');
-  const client = createPublicClient({ chain, transport: http(undefined, { timeout: TIMEOUT }) });
+  // The client of the other pages, and not a file of its own: a second way to the same library makes the
+  // builder join it with the wallet window, and the home page would load all of that.
+  const { client } = await import('../../chain/client.js');
   const entries = await Promise.all(
     Object.entries(views).map(async ([name, type]) => {
-      const abi = parseAbi([/** @type {any} */ (`function ${name}() view returns (${type})`)]);
-      return [
-        name,
-        await client.readContract({ address, abi, functionName: /** @type {any} */ (name) }),
+      const abi = [
+        { type: 'function', name, inputs: [], outputs: [{ type }], stateMutability: 'view' },
       ];
+      return [name, await client.readContract({ address, abi, functionName: name })];
     }),
   );
   return Object.fromEntries(entries);
