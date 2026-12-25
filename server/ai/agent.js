@@ -77,7 +77,9 @@ function withoutGuess(input, words, steps) {
   const { agentId, ...rest } = input;
   if (agentId === undefined) return input;
   const id = String(agentId);
-  return isNamed(id, words) || foundIds(steps).has(id) ? input : rest;
+  // "10 USDG" is an amount and not agent 10.
+  const named = findTokens(words).some(({ unit, values }) => unit === null && values.includes(id));
+  return named || foundIds(steps).has(id) ? input : rest;
 }
 
 /** Names and values in a fixed order, so that the same call is recognised. @param {string} name @param {object} input */
@@ -153,15 +155,14 @@ export async function* think({ question, before = [], context, gateway, signal }
     let text = '';
     /** @type {import('./gateway.js').Call[]} */
     const asked = [];
-    /** @type {AgentEvent | null} */
-    let told = null;
+    // The first word can take half a minute. A correction has already said what happens now.
+    if (messages.at(-1)?.role === 'tool' || round === 0)
+      yield { type: 'status', state: 'thinking' };
     for await (const piece of gateway.chat({ messages, tools: FUNCTIONS }, signal)) {
       if (piece.kind === 'queue') yield { type: 'status', state: 'waiting', place: piece.place };
-      else if (piece.kind === 'thinking') {
-        // Its thoughts are neither shown nor saved. They only say that something is happening.
-        if (!told) yield (told = { type: 'status', state: 'thinking' });
-      } else if (piece.kind === 'calls') asked.push(...piece.calls);
-      else {
+      else if (piece.kind === 'calls') asked.push(...piece.calls);
+      // Its thoughts are neither shown nor saved.
+      else if (piece.kind === 'text') {
         text += piece.text;
         yield { type: 'token', text: piece.text };
       }
@@ -186,6 +187,7 @@ export async function* think({ question, before = [], context, gateway, signal }
         return;
       }
       corrected = true;
+      const fromUser = missing.filter((value) => isNamed(value, words));
       yield { type: 'correction', missing };
       messages.push(
         { role: 'assistant', content: text },
@@ -194,7 +196,7 @@ export async function* think({ question, before = [], context, gateway, signal }
           content: talksAboutFunctions
             ? 'The user cannot call functions. Call the function yourself now, then answer with its result and without its name.'
             : missing.length > 0
-              ? `These values are in no function result: ${missing.join(', ')}. Write the whole answer again. Use only values that stand in the results, copied exactly, or call the function that has them. Leave out what has no source. Do not mention this message.`
+              ? `These values are in no function result: ${missing.join(', ')}. Write the whole answer again. Use only values that stand in the results, copied exactly, or call the function that has them. Leave out what has no source.${fromUser.length > 0 ? ` Only the user said ${fromUser.join(', ')}: call the function for it, or answer without it.` : ''} Do not mention this message.`
               : 'Your answer was empty. Answer the question in a few short sentences.',
         },
       );

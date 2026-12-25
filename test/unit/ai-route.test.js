@@ -74,6 +74,8 @@ describe('POST /api/ai/ask', () => {
     const list = await events(response);
     expect(list.map(({ type }) => type)).toEqual([
       'status',
+      'status',
+      'status',
       ...Array.from({ length: 4 }, () => 'token'),
       'done',
     ]);

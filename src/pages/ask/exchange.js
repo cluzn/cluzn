@@ -104,7 +104,7 @@ export function createExchange({ question, onAgain }) {
           );
         } else {
           clear();
-          say(event.state === 'thinking' ? 'Thinking' : 'Looking it up');
+          say(event.state === 'thinking' ? 'Thinking. This can take a minute' : 'Looking it up');
         }
       } else if (event.type === 'done') finish(event.answer);
     },

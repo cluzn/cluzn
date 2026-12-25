@@ -51,7 +51,9 @@ export function startAssistant(values, { port = PORT, print = console } = {}) {
           ? 'Assistant: waiting for Ollama. Is it running?'
           : `Assistant: Ollama does not have the model yet. Run "ollama pull ${ollama.model}".`,
       );
-    } else if (!wasReady) {
+    } else if (wasReady) {
+      await ollama.stay().catch((error) => print.warn(`Assistant: ${error.message}`));
+    } else {
       say(`Assistant: ${ollama.model} is reading its instructions. This can take two minutes.`);
       try {
         await gateway.warmUp(

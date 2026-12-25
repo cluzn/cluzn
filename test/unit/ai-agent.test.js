@@ -191,6 +191,16 @@ describe('the reasoning loop', () => {
     expect(run.mock.calls[1][0]).toEqual({ amount: '25', agentId: '1' });
   });
 
+  it('does not take an amount for the number of an agent', async () => {
+    const run = vi.spyOn(agentRecord, 'run');
+    const { seen } = await ask(
+      [asks(['cluzn_agent_record', { agentId: '10' }]), says('Your 10 USDG are late.')],
+      { question: 'What if my loan of 10 USDG is late?' },
+    );
+    expect(run.mock.calls[0][0]).toEqual({});
+    expect(seen[2].messages.at(-1).content).toContain('Only the user said 10 USDG');
+  });
+
   it('quotes no loan of an amount that nobody named', async () => {
     const run = vi.spyOn(quoteLine, 'run');
     const { seen, answer } = await ask([

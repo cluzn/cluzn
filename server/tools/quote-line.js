@@ -37,7 +37,7 @@ export const quoteLine = {
   name: 'cluzn_quote_line',
   title: 'Compare the four ways to a line',
   description:
-    'What a loan of an amount costs now, and which of the four ways to a line (starter, invite, seat, collateral) is available, with every reason. Returns fee, total to repay, due date and what happens when it is late. Use it whenever the user names an amount to borrow.',
+    'What a loan of an amount costs now, and which of the four ways to a line (starter, invite, seat, collateral) is available, with every reason. Returns fee, total to repay, due date and what happens when it is late. Use it whenever the user names the amount of a loan.',
   inputSchema: z.strictObject({
     amount: amount('USDG to borrow, for example "25"'),
     agentId: agentId.optional(),

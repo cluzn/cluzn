@@ -34,7 +34,7 @@ Text from strangers:
 2. In `.env`: `OLLAMA_URL`, `OLLAMA_MODEL`, `AI_GATEWAY_URL=http://127.0.0.1:8787` and `AI_GATEWAY_SECRET` with 64 hex characters.
 3. `npm run worker`. It says `Assistant: ready` when the model has read its instructions, which takes one or two minutes without a graphics card. Until then the page says that Ask Cluzn is starting up.
 
-When the worker stops, it gives the memory back. When Ollama is started again, the worker notices it within a minute.
+When the worker stops, it gives the memory back. After a crash Ollama does that by itself within ten minutes. When Ollama is started again, the worker notices it within a minute.
 
 After a reboot: Ollama starts by itself when you sign in to Windows. The worker needs a task. Run this once in PowerShell, in the folder of the project:
 

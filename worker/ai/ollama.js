@@ -3,6 +3,9 @@ import { readLines } from '../../server/ai/lines.js';
 import { OPTIONS } from './config.js';
 
 const SHORT = 5_000;
+/** How long the model stays in memory without a sign of us. Loading takes longer than an answer, so the
+ * worker asks for it again every minute. When the worker was ended by force, the memory comes back. */
+const KEEP = '10m';
 
 export class OllamaError extends Error {
   /** @param {'offline' | 'broken'} code @param {string} detail for the window of the worker */
@@ -70,8 +73,7 @@ export function createOllama({ url, model, fetch: send = fetch }) {
           stream: true,
           // Thinking takes minutes without a graphics card, and the checks do not depend on it.
           think: false,
-          // Kept in the memory while the gateway runs, because loading takes longer than an answer.
-          keep_alive: -1,
+          keep_alive: KEEP,
           options: most ? { ...OPTIONS, num_predict: most } : OPTIONS,
         },
         signal,
@@ -88,6 +90,15 @@ export function createOllama({ url, model, fetch: send = fetch }) {
         if (signal.aborted) throw signal.reason;
         throw new OllamaError('broken', 'The answer of Ollama stopped or could not be read.');
       }
+    },
+
+    /** Asks for more time in memory. Without messages the model does nothing. */
+    async stay() {
+      await post(
+        '/api/chat',
+        { model, messages: [], keep_alive: KEEP },
+        AbortSignal.timeout(SHORT),
+      );
     },
 
     /** Gives the memory of the computer back. */
