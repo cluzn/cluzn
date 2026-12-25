@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { resolvePage } from '../../vite/clean-urls.js';
 import { DEV_PAGES, NOT_FOUND, PAGES, PAGES_DIR } from '../../vite/pages.js';
 import { bodyOf, filesOf, readDocs } from '../../vite/docs/index.js';
-import { markCurrent, socialLinks } from '../../vite/partials.js';
+import { githubLink, markCurrent, socialLinks } from '../../vite/partials.js';
 
 describe('resolvePage', () => {
   it.each([
@@ -69,10 +69,23 @@ describe('pages', () => {
 
   it('leaves out public links that are not known yet', () => {
     expect(socialLinks({ x: '', github: '' })).toBe('');
-    expect(socialLinks({ x: '', github: 'https://example.com/cluzn' })).toBe(
-      '<li><a href="https://example.com/cluzn" rel="noreferrer">GitHub</a></li>',
+    expect(githubLink({ github: '' })).toBe('');
+    expect(socialLinks({ x: 'https://x.com/cluzn', github: '' })).toBe(
+      '<li><a href="https://x.com/cluzn" rel="noreferrer">X</a></li>',
     );
     expect(socialLinks({ x: 'https://x.com/"><script>', github: 'javascript:1' })).toBe('');
+    expect(githubLink({ github: 'javascript:1' })).toBe('');
+  });
+
+  it('links to GitHub with its mark in the header and the footer', () => {
+    const github = 'https://example.com/cluzn';
+    const header = githubLink({ github });
+    expect(header).toContain(`href="${github}"`);
+    expect(header).toContain('aria-label="Cluzn on GitHub"');
+    expect(header).toContain('<svg');
+    expect(socialLinks({ x: '', github })).toMatch(
+      /^<li><a href="[^"]+"[^>]*><svg.+<\/svg>GitHub<\/a><\/li>$/,
+    );
   });
 
   it('marks the current page only', () => {

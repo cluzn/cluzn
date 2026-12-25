@@ -116,8 +116,42 @@ html {
 
 .header-side {
   align-items: center;
-  display: none;
+  display: flex;
   gap: var(--space-24);
+}
+
+/* On a phone only the mark stands next to the menu. The rest is inside the menu. */
+@media (max-width: 959px) {
+  .header-side {
+    margin-left: auto;
+  }
+
+  .header-side > :not(.header-github) {
+    display: none;
+  }
+}
+
+/* Just wide enough for all links in one row, so everything moves closer together. */
+@media (min-width: 960px) and (max-width: 1099px) {
+  .header-bar,
+  .header-side {
+    gap: var(--space-16);
+  }
+}
+
+.header-github {
+  align-items: center;
+  color: var(--paper-dim);
+  display: inline-flex;
+  flex: none;
+  height: 44px;
+  justify-content: center;
+  margin-inline: -12px;
+  width: 44px;
+}
+
+.header-github:hover {
+  color: var(--gold-300);
 }
 
 .network {
@@ -137,8 +171,7 @@ html {
 }
 
 @media (min-width: 960px) {
-  .header-nav,
-  .header-side {
+  .header-nav {
     display: flex;
   }
 

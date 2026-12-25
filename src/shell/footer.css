@@ -54,6 +54,11 @@
   text-decoration: none;
 }
 
+.footer-columns .github-mark {
+  flex: none;
+  margin-right: var(--space-8);
+}
+
 .footer-columns a:hover {
   color: var(--gold-300);
 }
