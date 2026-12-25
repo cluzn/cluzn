@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onPulse } from '../../src/lib/pulse.js';
 import { setupLoan } from '../../src/pages/home/loan.js';
 import { setupStrip } from '../../src/pages/home/strip.js';
@@ -112,6 +112,11 @@ describe('live strip', () => {
 });
 
 describe('four ways', () => {
+  // It brings the 3D library along. Loading that is slow on a busy computer, and is not what is tested.
+  beforeAll(async () => {
+    await import('../../src/pages/home/ways.js');
+  }, 60_000);
+
   /** Drawings of earlier tests would count as living, so every test gets its own page. */
   const start = async () => {
     vi.resetModules();
