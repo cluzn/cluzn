@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { TOOLS } from '../../server/tools/index.js';
 import { EMPTY_RECORD, recordDefault, recordRepayment } from '../../src/domain/score.js';
 import { formatExact } from '../../src/lib/money.js';
 import { passQuestion, takeQuestion } from '../../src/lib/question.js';
@@ -206,9 +207,15 @@ describe('seven functions', () => {
     expect(Object.keys(EXAMPLES)).toHaveLength(7);
   });
 
+  it('shows only requests that the functions accept', () => {
+    for (const { name, inputSchema } of TOOLS) {
+      expect(inputSchema.safeParse(EXAMPLES[name]), name).toMatchObject({ success: true });
+    }
+  });
+
   it('writes requests and configurations that can be read back', () => {
     const text = toolRequest('https://site.test', 'cluzn_quote_line');
-    expect(JSON.parse(/-d '(.*)'/.exec(text)?.[1] ?? '')).toEqual({ amount: '5000000' });
+    expect(JSON.parse(/-d '(.*)'/.exec(text)?.[1] ?? '')).toEqual({ amount: '5' });
     expect(JSON.parse(remoteSetup('https://site.test')).mcpServers.cluzn.url).toBe(
       'https://site.test/api/mcp',
     );
