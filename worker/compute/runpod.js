@@ -65,7 +65,7 @@ export function createRunpod({ key, chainId, now = Date.now, fetcher }) {
       const known = (await list()).find((machine) => machine.jobId === jobId);
       if (known) return known.id;
       const type = findModel(gpuName)?.runpod;
-      if (!type) throw new Refusal(`We cannot rent a ${gpuName} right now.`);
+      if (!type) throw new Refusal(`No ${gpuName} can be rented right now.`);
       try {
         const pod = await call('POST', '/pods', {
           name: names.of(jobId),

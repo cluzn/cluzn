@@ -5,6 +5,8 @@
 }
 
 .line-card {
+  /* The neighbour can be taller. */
+  align-content: start;
   border-top: 1px solid var(--line);
   display: grid;
   gap: var(--space-16);

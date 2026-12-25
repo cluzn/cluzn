@@ -6,7 +6,6 @@ import { $, h } from '../lib/dom.js';
 import { ApiError, api } from '../lib/http.js';
 import { formatMinutes } from '../domain/compute.js';
 import { formatUsdg } from '../lib/money.js';
-import { button } from '../ui/button.js';
 import { empty } from '../ui/empty.js';
 import { skeleton } from '../ui/skeleton.js';
 import { table } from '../ui/table.js';
@@ -62,10 +61,11 @@ const stopClocks = () => {
 const showEmpty = (slot, title, text, action = false) =>
   fillSlot(
     slot,
-    empty({ title, text }).element,
-    ...(action
-      ? [button({ label: 'Connect wallet', onClick: () => void wallet.connect() }).element]
-      : []),
+    empty({
+      title,
+      text,
+      action: action ? { label: 'Connect wallet', onClick: () => void wallet.connect() } : null,
+    }).element,
   );
 
 /** @typedef {{ orders: import('./compute/order-card.js').Order[], jobs: import('./compute/machine-card.js').Machine[], desk: Desk, minute: number, waiting: string, status: string }} Mine */

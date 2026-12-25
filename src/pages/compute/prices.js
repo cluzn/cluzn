@@ -1,4 +1,5 @@
 // The price table, and up to three models side by side.
+import '../../ui/checkbox.css';
 import { findModel } from '../../config/gpus.js';
 import { PRICE_MAX_AGE, quoteMinutes } from '../../domain/compute.js';
 import { h, svg } from '../../lib/dom.js';
@@ -151,7 +152,7 @@ export function pricePart() {
       ['Memory', memoryText],
       ['Per hour', (gpu) => formatUsdg(gpu.price)],
       [
-        'Per GB of memory, for an hour',
+        'Per hour and GB',
         (gpu) => {
           const memory = memoryOf(gpu);
           return memory === null
@@ -160,7 +161,7 @@ export function pricePart() {
         },
       ],
       [
-        `${COMPARED_HOURS} hours, used within 30 days`,
+        `${COMPARED_HOURS} hours`,
         (gpu) => formatUsdg(quoteMinutes(gpu.price, COMPARED_HOURS * 60, 0)),
       ],
     ];

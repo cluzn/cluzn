@@ -36,3 +36,8 @@
     display: block;
   }
 }
+
+/* The hidden block above it takes the usual distance away. */
+#requests {
+  margin-top: var(--space-48);
+}

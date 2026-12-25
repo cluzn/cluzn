@@ -67,9 +67,10 @@ export const coveragePart = ({ backing }) => [
 export function whyNotDistribute({ waiting, least, nextAt, paused }, now) {
   if (paused) return 'CluznRouter is paused.';
   if (waiting === 0n || waiting < least) {
-    return `It pays out from ${formatUsdg(least)} on.`;
+    return `The router pays out once it holds ${formatUsdg(least)}.`;
   }
-  if (now < nextAt) return `The next one is possible at ${formatDate(fromChainSeconds(nextAt))}.`;
+  if (now < nextAt)
+    return `The next payout is possible at ${formatDate(fromChainSeconds(nextAt))}.`;
   return null;
 }
 
@@ -131,7 +132,7 @@ export function feesPart({ poolFees, revenue, router }, { now, reload }) {
     {
       name: 'Waiting in the router',
       amount: router.waiting,
-      note: reason ?? 'Half goes to stakers, the rest to the burn and the treasury.',
+      note: reason ?? 'The router can pay out now.',
       control: button({
         label: 'Pay out',
         size: 36,
@@ -165,6 +166,6 @@ export function feesPart({ poolFees, revenue, router }, { now, reload }) {
       ],
       rows,
     }).element,
-    h('p', { class: 'dim small' }, `Paying out: ${rows[2].note}`),
+    h('p', { class: 'dim small' }, rows[2].note),
   ];
 }

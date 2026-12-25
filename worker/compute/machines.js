@@ -89,7 +89,7 @@ export function createMachines({
       }
       const provider = providers[active];
       if (!provider?.sells(machine.gpuName)) {
-        return failed(`We cannot rent a ${machine.gpuName} right now.`);
+        return failed(`No ${machine.gpuName} can be rented right now.`);
       }
       return { state: 'provisioning', provider: active, provisioningAt: now(), problem: null };
     },
