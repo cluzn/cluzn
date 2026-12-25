@@ -1,38 +1,88 @@
+import './status/status.css';
 import { h } from '../lib/dom.js';
-import { checkApi } from '../shell/api-status.js';
-import { table } from '../ui/table.js';
+import { ApiError, api } from '../lib/http.js';
+import { formatDate } from '../lib/time.js';
+import { address } from '../ui/address.js';
+import { button } from '../ui/button.js';
+import { empty } from '../ui/empty.js';
+import { allServices, readContracts, readServices } from './status/services.js';
 import { fillSlot } from './parts.js';
 
-/** @typedef {{ name: string, job: string, word: import('../shell/api-status.js').ServiceWord | 'Checking' }} Service */
+/** @typedef {import('./status/services.js').Service} Service */
 
-/** @type {Service[]} */
-const services = [
-  { name: 'API', job: 'Answers this site and your agents', word: 'Checking' },
-  { name: 'Database', job: 'Keeps sessions, chats and history', word: 'Not started' },
-  { name: 'Chain connection', job: 'Reads Robinhood Chain', word: 'Not started' },
-  { name: 'Indexer', job: 'Turns transactions into records', word: 'Not started' },
-  { name: 'Assistant', job: 'Answers questions in Ask', word: 'Not started' },
-  { name: 'Compute operator', job: 'Starts and stops machines', word: 'Not started' },
-  { name: 'Contracts', job: 'Hold the money', word: 'Not started' },
-];
-
-const list = table({
-  caption: 'Services',
-  columns: [
-    { key: 'name', label: 'Service', cell: (row) => row.name },
-    {
-      key: 'word',
-      label: 'State',
-      cell: (row) => h('span', { class: 'service', 'data-word': row.word }, row.word),
-    },
-    { key: 'job', label: 'What it does', cell: (row) => row.job },
-  ],
-  rows: services,
+const list = h('ul', { class: 'services', role: 'list' });
+const checked = h('p', { class: 'dim numeric', role: 'status' });
+const again = button({
+  label: 'Check again',
+  busyLabels: ['Checking'],
+  onClick: () => void check(),
 });
-fillSlot('services', list.element);
+const contracts = h('div', { class: 'flow' });
 
-checkApi().then((word) => {
-  list.update({
-    rows: services.map((service) => (service.name === 'API' ? { ...service, word } : service)),
-  });
-});
+/** @param {string} word */
+const mark = (word) => h('span', { class: 'service', 'data-word': word }, word);
+
+/** @param {Service[]} services */
+const show = (services) =>
+  list.replaceChildren(
+    ...services.map(({ name, job, word, detail }) =>
+      h(
+        'li',
+        null,
+        h('p', { class: 'services-name' }, name),
+        mark(word),
+        h('p', { class: 'dim numeric' }, detail || job),
+      ),
+    ),
+  );
+
+/** @param {ReturnType<typeof readContracts>} rows */
+function showContracts(rows) {
+  contracts.replaceChildren(
+    rows.length === 0
+      ? empty({
+          title: 'No contract to show',
+          text: 'Either none is deployed on this network yet, or the chain did not answer.',
+        }).element
+      : h(
+          'ul',
+          { class: 'services', role: 'list' },
+          rows.map((row) =>
+            h(
+              'li',
+              null,
+              h('p', { class: 'services-name' }, row.name),
+              mark(row.word),
+              h(
+                'p',
+                { class: 'services-address' },
+                address({ value: row.address }).element,
+                row.note && h('span', { class: 'dim' }, row.note),
+              ),
+            ),
+          ),
+        ),
+  );
+}
+
+async function check() {
+  again.update({ busy: 'Checking' });
+  try {
+    const answer = await api('/api/public/status');
+    show(readServices(answer));
+    showContracts(readContracts(answer));
+    checked.textContent = `Checked ${formatDate(Date.parse(answer.time))}`;
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    show(allServices('Down', 'Not known'));
+    showContracts([]);
+    checked.textContent = error.message;
+  } finally {
+    again.update({ busy: null });
+  }
+}
+
+show(allServices('Checking', 'Checking'));
+fillSlot('services', list, h('div', { class: 'services-foot' }, checked, again.element));
+fillSlot('contracts', contracts);
+void check();

@@ -21,7 +21,17 @@
         <div class="engraving" data-petals="4"></div>
       </header>
       <div class="container page-body">
-        <div class="block" data-slot="services"></div>
+        <section class="block">
+          <h2 class="heading">Services</h2>
+          <div data-slot="services"></div>
+        </section>
+        <section class="block" id="contracts">
+          <h2 class="heading">Contracts</h2>
+          <p class="block-lead">
+            Asked one by one, on the chain. The contracts have not been audited.
+          </p>
+          <div data-slot="contracts"></div>
+        </section>
         <noscript><p>This part of the page needs JavaScript.</p></noscript>
       </div>
     </main>

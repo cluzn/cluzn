@@ -29,3 +29,22 @@
 .service[data-word='Down']::before {
   background: currentcolor;
 }
+
+/* The words of a contract. */
+.service[data-word='Running'] {
+  color: var(--em-300);
+}
+
+.service[data-word='Paused'] {
+  color: var(--warn);
+}
+
+.service[data-word='No answer'] {
+  color: var(--bad);
+}
+
+.service[data-word='Running']::before,
+.service[data-word='Paused']::before,
+.service[data-word='No answer']::before {
+  background: currentcolor;
+}
