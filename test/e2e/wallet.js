@@ -196,6 +196,7 @@ export const test = base.extend(
     wallet: async (
       /** @type {any} */ { context, chain, chainPort, outage, reown, relay },
       /** @type {(wallet: TestWallet) => Promise<void>} */ use,
+      /** @type {import('@playwright/test').TestInfo} */ { testId },
     ) => {
       const wallet = new TestWallet(context, chain);
       for (const { address } of wallet.accounts) await chain.actAs(address);
@@ -233,7 +234,13 @@ export const test = base.extend(
       );
       // The API asks this very chain, so it is told where to find it.
       await context.route('**/api/**', (/** @type {any} */ route) =>
-        route.continue({ headers: { ...route.request().headers(), 'x-test-chain': chainPort } }),
+        route.continue({
+          headers: {
+            ...route.request().headers(),
+            'x-test-chain': chainPort,
+            'x-test-visitor': testId,
+          },
+        }),
       );
       if (!relay) {
         await context.routeWebSocket(/walletconnect/, (/** @type {any} */ socket) =>

@@ -77,7 +77,11 @@ export default async function start() {
         const port = request.headers.get('x-test-chain') ?? '9';
         const handle = apps.get(port) ?? appFor(port);
         apps.set(port, handle);
-        return handle(request, context);
+        // Every test is a visitor of its own. Together they would use up the sign-ins of one connection.
+        return handle(request, {
+          ...context,
+          ip: request.headers.get('x-test-visitor') ?? context.ip,
+        });
       }, `http://127.0.0.1:${API_PORT}`),
     );
     await new Promise((resolve) => server?.listen(API_PORT, '127.0.0.1', () => resolve(null)));
