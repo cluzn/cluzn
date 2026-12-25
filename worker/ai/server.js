@@ -165,6 +165,11 @@ export function createAiGateway({
   return {
     server,
 
+    /** Keeps the model in memory. A round that runs does that by itself. */
+    async stay() {
+      if (!queue.isBusy()) await ollama.stay();
+    },
+
     /** Ollama was away and has to read everything again. */
     forget() {
       warm = false;

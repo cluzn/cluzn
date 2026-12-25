@@ -86,6 +86,20 @@ describe('the gateway', () => {
     expect(seen[0]).toMatchObject({ model: MODEL, think: false, options: { num_predict: 600 } });
   });
 
+  it('keeps the model in memory with the same options, and only between two rounds', async () => {
+    const { door, seen, gateway } = await start([says('Hi'), silent()], { time: 300 });
+    await all(gateway.chat(request));
+    const round = all(gateway.chat(request)).catch(() => {});
+    await expect.poll(() => seen.length).toBe(2);
+    await door.stay();
+    expect(seen).toHaveLength(2);
+    await round;
+    door.stay().catch(() => {});
+    await expect.poll(() => seen.length).toBe(3);
+    // Other options would make Ollama load the model again.
+    expect(seen[2]).toMatchObject({ messages: [], options: seen[0].options });
+  });
+
   it('gives up after its time, and tells a broken stream from a whole one', async () => {
     const late = await start([silent()], { time: 80 });
     await expect(all(late.gateway.chat(request))).rejects.toMatchObject({ code: 'timeout' });

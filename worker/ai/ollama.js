@@ -92,11 +92,12 @@ export function createOllama({ url, model, fetch: send = fetch }) {
       }
     },
 
-    /** Asks for more time in memory. Without messages the model does nothing. */
+    /** Asks for more time in memory. Without messages the model does nothing. The options have to be the
+     * same as in a round, or Ollama loads the model again with others. */
     async stay() {
       await post(
         '/api/chat',
-        { model, messages: [], keep_alive: KEEP },
+        { model, messages: [], keep_alive: KEEP, options: OPTIONS },
         AbortSignal.timeout(SHORT),
       );
     },

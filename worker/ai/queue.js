@@ -13,6 +13,7 @@ export function createQueue(most) {
 
   return {
     waiting: () => waiting.length,
+    isBusy: () => busy,
     isFull: () => busy && waiting.length >= most,
 
     /**
