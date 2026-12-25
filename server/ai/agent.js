@@ -138,7 +138,9 @@ export async function* think({ question, before = [], context, gateway, signal }
       content: [
         harmless(question),
         context.account && `(My wallet is ${context.account}.)`,
-        // Said again here, because small models forget it over the length of the instructions.
+        // Both are in the instructions too, but small models forget them over the length.
+        /\bscore\b/i.test(question) &&
+          '(Look up the rules of the score with cluzn_agent_record before you answer.)',
         '(Answer in the language and script of this question.)',
       ]
         .filter(Boolean)
@@ -180,7 +182,14 @@ export async function* think({ question, before = [], context, gateway, signal }
       const { missing, links } = check(text, evidence, words);
       // Small models sometimes write what they would call and do not do it.
       const talksAboutFunctions = /cluzn_[a-z]/i.test(text);
-      if (text.trim() !== '' && missing.length === 0 && !talksAboutFunctions) {
+      // Or they give up, or promise to look, before they looked once.
+      const lookedNowhere =
+        steps.length === 0 &&
+        !corrected &&
+        /\blet me (check|look)|\bI(?: do not|['’` ]?ll| don['’]t| will) (have|know|check|look)\b/i.test(
+          text,
+        );
+      if (text.trim() !== '' && missing.length === 0 && !talksAboutFunctions && !lookedNowhere) {
         yield {
           type: 'done',
           answer: { kind: 'checked', text, links: links.filter(({ step }) => step > 0) },
@@ -202,7 +211,9 @@ export async function* think({ question, before = [], context, gateway, signal }
             ? 'The user cannot call functions. Call the function yourself now, then answer with its result and without its name.'
             : missing.length > 0
               ? `These values are in no function result: ${missing.join(', ')}. Write the whole answer again. Use only values that stand in the results, copied exactly, or call the function that has them. Leave out what has no source.${fromUser.length > 0 ? ` Only the user said ${fromUser.join(', ')}: call the function for it, or answer without it.` : ''} Do not mention this message.`
-              : 'Your answer was empty. Answer the question in a few short sentences.',
+              : lookedNowhere
+                ? 'You have not looked yet. If one of the functions can have the answer, call it now. If none can, say so in one sentence.'
+                : 'Your answer was empty. Answer the question in a few short sentences.',
         },
       );
       continue;

@@ -90,7 +90,7 @@ test('takes the question from the home page, shows its steps and links every num
     question: 'And 5 USDG?',
     before: [{ question: 'What would 25 USDG cost?', answer: text }],
   });
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(wide).toBeLessThanOrEqual(0);
 });
 

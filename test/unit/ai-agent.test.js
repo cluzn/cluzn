@@ -201,6 +201,33 @@ describe('the reasoning loop', () => {
     expect(seen[2].messages.at(-1).content).toContain('Only the user said 10 USDG');
   });
 
+  it('sends back an answer that only promises to look, once', async () => {
+    vi.spyOn(protocolStatus, 'run').mockResolvedValue(/** @type {any} */ (status));
+    const promise = says("I don't have that. Let me check for you.");
+    const looks = await ask([
+      promise,
+      asks(['cluzn_protocol_status', {}]),
+      says('Nothing is paused.'),
+    ]);
+    expect(looks.seen[1].messages.at(-1).content).toContain('You have not looked yet');
+    expect(looks.events.at(-1).answer).toMatchObject({
+      kind: 'checked',
+      text: 'Nothing is paused.',
+    });
+    const gaveUp = await ask([promise, says("I don't know that.")]);
+    expect(gaveUp.events.at(-1).answer).toMatchObject({
+      kind: 'checked',
+      text: "I don't know that.",
+    });
+  });
+
+  it('reminds the model of the rules of the score when a question is about it', async () => {
+    const { seen } = await ask([says('Hello.')], { question: 'How is my score counted?' });
+    expect(seen[0].messages.at(-1).content).toContain('Look up the rules of the score');
+    const other = await ask([says('Hello.')], { question: 'What is a sponsor?' });
+    expect(other.seen[0].messages.at(-1).content).not.toContain('score');
+  });
+
   it('quotes no loan of an amount that nobody named', async () => {
     const run = vi.spyOn(quoteLine, 'run');
     const { seen, answer } = await ask([
