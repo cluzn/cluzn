@@ -392,6 +392,13 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
         expect(missing.status).toBe(404);
       });
 
+      it('gives the words for a link preview of an agent', async () => {
+        const [page, none] = await Promise.all([get('/agent?id=1&utm=x'), get('/agent?id=99')]);
+        expect(page.headers.get('content-type')).toContain('text/html');
+        expect(page.headers.get('cache-control')).toBe('no-store');
+        expect(none.status).toBe(404);
+      });
+
       it('lists events, prices, terms and history', async () => {
         const [events, gpus, history, status] = await Promise.all(
           ['events', 'gpus', 'pool/history?days=1', 'status'].map((name) =>

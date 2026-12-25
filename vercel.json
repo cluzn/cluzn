@@ -15,6 +15,26 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/index"
+    },
+    {
+      "source": "/agent",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|Discordbot|TelegramBot|WhatsApp|SkypeUriPreview|redditbot|Mastodon|Bluesky|Iframely|Embedly|Pinterestbot).*"
+        },
+        {
+          "type": "query",
+          "key": "id",
+          "value": "[1-9]\\d{0,17}"
+        }
+      ],
+      "destination": "/api/index"
+    },
+    {
+      "source": "/agent",
+      "destination": "/agent-page"
     }
   ],
   "headers": [

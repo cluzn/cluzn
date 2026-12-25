@@ -61,6 +61,7 @@ The API has these routes and no others. `test/unit/attacks/routes.test.js` compa
 | `GET /api/public/status`, `GET /api/public/contracts`, `GET /api/public/events`, `GET /api/public/agents`, `GET /api/public/agents/:id`, `GET /api/public/agents/:id/history`, `GET /api/public/pool`, `GET /api/public/pool/history`, `GET /api/public/gpus`, `GET /api/public/gpus/history`, `GET /api/public/machines` | Everybody | All of it is on the chain anyway. Input is checked, values are parameters of the statement |
 | `GET /api/public/agents/:id/profile` | Everybody | Fetches an address that a stranger chose: see "What owners write about their agents" |
 | `GET /api/og/agent/:id` | Everybody | A number in, a picture out. The name becomes pixels |
+| `GET /agent` | Programs that build link previews, by their name. People get the real page | A number in, a few words out. The name is escaped, and the answer allows no script |
 | `POST /api/auth/nonce` | Our pages | Bound to one address for five minutes, 30 in ten minutes |
 | `POST /api/auth/verify` | Our pages | See "Sign-in" |
 | `GET /api/auth/me`, `POST /api/auth/logout`, `POST /api/auth/logout-all` | Our pages | Only about the session of the cookie |

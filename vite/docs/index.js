@@ -25,7 +25,7 @@ export const readDocs = (place) =>
 /** @param {Doc} doc */
 export const headOf = ({ title, lead, address }) =>
   [
-    `<title>${escapeHtml(title === 'Start here' ? 'Docs' : title)} | Cluzn</title>`,
+    `<title>${title === 'Start here' ? 'Docs' : `${escapeHtml(title)} | Docs`} | Cluzn</title>`,
     `<meta name="description" content="${escapeHtml(lead)}" />`,
     `<link rel="alternate" type="text/markdown" href="${address}.md" />`,
   ].join('\n    ');

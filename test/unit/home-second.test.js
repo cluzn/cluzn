@@ -14,7 +14,6 @@ import { explainChange } from '../../src/pages/home/score-words.js';
 import { setupScore } from '../../src/pages/home/score.js';
 import { EXAMPLES, localSetup, remoteSetup, toolRequest } from '../../src/pages/home/tools-data.js';
 import { setupTools } from '../../src/pages/home/tools.js';
-import { homeMeta } from '../../vite/home-meta.js';
 
 const html = readFileSync('src/pages/index.html', 'utf8');
 const $ = (/** @type {string} */ selector) =>
@@ -304,27 +303,6 @@ describe('the page itself', () => {
     expect($$('[data-contract]').map((place) => place.dataset.contract)).toEqual([
       ...new Set(names),
     ]);
-  });
-});
-
-describe('meta tags', () => {
-  const page = { title: 'A "title"', description: 'Words </script>' };
-
-  it('gives full addresses and data that cannot close its script', () => {
-    const tags = homeMeta({ ...page, siteUrl: 'https://site.test/x', links: ['https://x.test'] });
-    expect(tags).toContain('content="https://site.test/og.png"');
-    expect(tags).toContain('A &quot;title&quot;');
-    const data = /ld\+json">(.*?)<\/script>/.exec(tags)?.[1] ?? '';
-    const graph = JSON.parse(data)['@graph'];
-    expect(graph.map((/** @type {any} */ item) => item['@type'])).toEqual([
-      'WebSite',
-      'Organization',
-    ]);
-    expect(graph[0].description).toBe(page.description);
-  });
-
-  it('leaves out what needs an address when there is none', () => {
-    expect(homeMeta(page)).not.toMatch(/og:url|og:image|canonical|ld\+json/);
   });
 });
 

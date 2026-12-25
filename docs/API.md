@@ -18,6 +18,7 @@ The public routes can be read without signing in. [Machines](#machines), [starte
 | `GET /api/public/agents/:id/history` | `before` | 30 + 60 |
 | `GET /api/public/agents/:id/profile` | | 3600 + 86400 |
 | `GET /api/og/agent/:id` | | 600 + 3600 |
+| `GET /agent` for programs that build link previews | `id` | never |
 | `GET /api/public/gpus` | | 60 + 300 |
 | `GET /api/public/gpus/history` | | 60 + 300 |
 | `GET /api/public/machines` | | 60 + 300 |

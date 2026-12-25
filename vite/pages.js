@@ -17,7 +17,9 @@ export const PAGES = {
   '/app/keys': 'app/keys.html',
   '/compute': 'compute.html',
   '/board': 'board.html',
-  '/agent': 'agent.html',
+  // Vercel looks for a file before it reads its rewrites, and programs that build link previews need
+  // another answer here. So the file has another name, and vercel.json knows it.
+  '/agent': 'agent-page.html',
   '/ask': 'ask.html',
   '/docs': 'docs/index.html',
   '/docs/borrow': 'docs/borrow.html',

@@ -12,6 +12,7 @@ import { addKeyRoutes } from './routes/keys.js';
 import { addMcpRoutes } from './routes/mcp.js';
 import { addOperatorRoutes } from './routes/operator.js';
 import { agentImage } from './routes/og.js';
+import { agentLink, agentShare } from './routes/share.js';
 import { addPublicRoutes } from './routes/public/index.js';
 import { agentParams } from './routes/public/agents.js';
 import { addStarterRoutes } from './routes/starter.js';
@@ -50,6 +51,9 @@ export function createApp({ services, origins, ipSecret, secure = true, router: 
   route('GET', '/api/health', { limit: null }, health(services.chain));
   addPublicRoutes(route, services);
   route('GET', '/api/og/agent/:id', { limit: 'read', params: agentParams }, agentImage(services));
+  const share = agentShare(services, origins[0] ?? '');
+  // Not under /api: vercel.json sends programs that build link previews here, at the address they asked for.
+  route('GET', '/agent', { limit: 'read', query: agentLink }, share);
   addAuthRoutes(route, services, cookie);
   addStarterRoutes(route, services);
   addComputeRoutes(route, services);

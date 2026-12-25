@@ -10,7 +10,7 @@ describe('resolvePage', () => {
   it.each([
     ['/', { file: 'index.html', search: '' }],
     ['/app', { file: 'app/index.html', search: '' }],
-    ['/agent?id=7', { file: 'agent.html', search: '?id=7' }],
+    ['/agent?id=7', { file: 'agent-page.html', search: '?id=7' }],
     ['/app/', { redirect: '/app' }],
     ['/app/lend.html?a=1', { redirect: '/app/lend?a=1' }],
     ['/app/index.html', { redirect: '/app' }],
@@ -44,7 +44,12 @@ describe('pages', () => {
 
   // In production the address is only the file name without .html, so the two have to agree.
   it.each(Object.entries(PAGES))('%s matches its file name', (address, file) => {
-    expect(`/${file}`.replace(/(\/index)?\.html$/, '') || '/').toBe(address);
+    const served = `/${file}`.replace(/(\/index)?\.html$/, '') || '/';
+    const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+    const own = rewrites.find(
+      (/** @type {any} */ { source, has }) => source === address && !has,
+    )?.destination;
+    expect(served).toBe(own ?? address);
   });
 
   it('only links to pages that exist', () => {
@@ -83,7 +88,7 @@ describe('vercel.json', () => {
   it('uses the same rules and points at files that exist', () => {
     const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
     expect(config).toMatchObject({ cleanUrls: true, trailingSlash: false });
-    expect(config.rewrites).toEqual([{ source: '/api/(.*)', destination: '/api/index' }]);
+    expect(config.rewrites[0]).toEqual({ source: '/api/(.*)', destination: '/api/index' });
     expect(existsSync('api/index.js')).toBe(true);
   });
 });
