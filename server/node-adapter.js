@@ -43,7 +43,9 @@ export function toNodeListener(handle, origin) {
       const cookies = response.headers.getSetCookie();
       if (cookies.length > 0) res.setHeader('set-cookie', cookies);
       // An unread body would otherwise be taken for the start of the next request.
-      if (!req.readableEnded && response.status === 413) res.setHeader('connection', 'close');
+      if (!req.readableEnded && [408, 413].includes(response.status)) {
+        res.setHeader('connection', 'close');
+      }
       if (response.body) await pipeline(Readable.fromWeb(/** @type {any} */ (response.body)), res);
       else res.end();
     } catch (error) {
