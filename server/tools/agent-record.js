@@ -201,7 +201,7 @@ export const agentRecord = {
     return [
       agent
         ? `Agent ${agent.id}, called ${quoted(agent.agentName)}, has a score of ${agent.score} out of ${highestScore}.`
-        : `The score goes from 0 to ${highestScore}. Its rules:`,
+        : `Every agent starts with a score of 0. The highest score is ${highestScore}. The rules:`,
       agent?.blocked && 'The agent is blocked and cannot borrow.',
       agent && !agent.active && 'The agent is switched off by its owner and cannot borrow.',
       ...rules.map(say),
