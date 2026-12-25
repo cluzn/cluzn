@@ -154,7 +154,8 @@ export const prepareTransaction = {
         refused: `A trial run failed: ${simulation.reason}`,
         not_run: `There was no trial run. ${simulation.reason}`,
       }[/** @type {'works' | 'refused' | 'not_run'} */ (simulation.state)],
-      'The user sees it as a card below the answer and signs it in their own wallet.',
+      'Nothing happens until a wallet signs and sends it.',
     ].join('\n'),
+  aside: 'The user sees it as a card below the answer and signs it in their own wallet.',
   did: ({ title }) => `Prepared: ${title}`,
 };

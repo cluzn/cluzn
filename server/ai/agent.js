@@ -273,7 +273,9 @@ export async function* think({ question, before = [], context, gateway, signal }
           name: tool.name,
           input: values,
           did: result.ok ? tool.did(result) : `${tool.title}: no result`,
-          brief: result.ok ? tool.brief(result) : result.message,
+          brief: result.ok
+            ? [tool.brief(result), tool.aside].filter(Boolean).join('\n')
+            : result.message,
           result,
         }));
         memory.set(key, known);

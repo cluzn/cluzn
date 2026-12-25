@@ -21,6 +21,7 @@ import { CLZN_DECIMALS, USDG_DECIMALS, formatExact } from '../../src/lib/money.j
  * @property {z.ZodType} outputSchema
  * @property {(input: any, context: Context) => Promise<any>} run
  * @property {(result: any) => string} brief the result in few words, for a model and for people
+ * @property {string} [aside] what only our own assistant has to know about the result
  * @property {(result: any) => string} did what was done, for the list of steps
  */
 
