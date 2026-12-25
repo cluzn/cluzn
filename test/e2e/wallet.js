@@ -1,11 +1,10 @@
 // A wallet for tests: an EIP-1193 provider in the page, whose answers come from here. The keys are made
 // for one test and never had anything on them.
-import { createServer } from 'node:http';
-import { text } from 'node:stream/consumers';
 import { test as base, expect } from '@playwright/test';
 import { numberToHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { startLocalChain } from '../chain/local.js';
+import { chainAnswer, serveChain } from '../chain/serve.js';
 
 export const OURS = 4663;
 export const NAME = 'Test Wallet';
@@ -155,22 +154,6 @@ function announce({ name, icon }) {
 /** The hosts of src/chain/transports.js. Everything else outside this computer is cut off. */
 const RPC_HOSTS = ['rpc.mainnet.chain.robinhood.com', 'rpc.walletconnect.org'];
 
-/**
- * Answers for the chain, from the one in memory. No request of a test reaches a real one.
- *
- * @param {import('../chain/local.js').LocalChain} chain
- * @param {{ id: number, method: string, params?: any[] }} call
- */
-async function chainAnswer({ provider }, { id, method, params }) {
-  try {
-    return { jsonrpc: '2.0', id, result: await provider.request({ method, params }) };
-  } catch (error) {
-    const { message, data, code = -32000 } = /** @type {any} */ (error);
-    // Hardhat packs what the contract answered into an object. A real node sends it as it is.
-    return { jsonrpc: '2.0', id, error: { code, message, data: data?.data ?? data } };
-  }
-}
-
 /** @type {import('@playwright/test').TestType<any, any>} */
 export const test = base.extend(
   /** @type {any} */ ({
@@ -191,17 +174,9 @@ export const test = base.extend(
         /** @type {any} */ { sharedChain },
         /** @type {(port: string) => Promise<void>} */ use,
       ) => {
-        const server = createServer(async (request, response) => {
-          const body = JSON.parse(await text(request));
-          const answer = Array.isArray(body)
-            ? await Promise.all(body.map((call) => chainAnswer(sharedChain, call)))
-            : await chainAnswer(sharedChain, body);
-          response.setHeader('content-type', 'application/json');
-          response.end(JSON.stringify(answer));
-        });
-        await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(null)));
-        await use(String(/** @type {import('node:net').AddressInfo} */ (server.address()).port));
-        server.close();
+        const { port, close } = await serveChain(sharedChain);
+        await use(port);
+        close();
       },
       { scope: 'worker' },
     ],

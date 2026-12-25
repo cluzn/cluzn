@@ -8,11 +8,14 @@ import { addAiRoutes } from './routes/ai.js';
 import { addAuthRoutes } from './routes/auth.js';
 import { addComputeRoutes } from './routes/compute.js';
 import { health } from './routes/health.js';
+import { addKeyRoutes } from './routes/keys.js';
+import { addMcpRoutes } from './routes/mcp.js';
 import { addOperatorRoutes } from './routes/operator.js';
 import { agentImage } from './routes/og.js';
 import { addPublicRoutes } from './routes/public/index.js';
 import { agentParams } from './routes/public/agents.js';
 import { addStarterRoutes } from './routes/starter.js';
+import { addToolRoutes } from './routes/tools.js';
 
 /**
  * What the routes work with. Tests bring their own.
@@ -52,5 +55,8 @@ export function createApp({ services, origins, ipSecret, secure = true, router: 
   addComputeRoutes(route, services);
   addOperatorRoutes(route, services);
   addAiRoutes(route, services);
+  addKeyRoutes(route, services);
+  addToolRoutes(route, services);
+  addMcpRoutes(route, services, origins);
   return { handle: router.handle, route };
 }

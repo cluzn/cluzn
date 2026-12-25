@@ -1,6 +1,6 @@
 // Robinhood Chain in the memory of a test, with our contracts at their real addresses. The site can be
 // tested as it is built, and nothing here can reach the real chain: there is no RPC address in this file,
-// and nobody signs. Accounts are impersonated.
+// and accounts are impersonated. Only the example agent signs, with a key made for that one test.
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';

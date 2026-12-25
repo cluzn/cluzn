@@ -9,7 +9,7 @@ module.exports = {
       chainId: 4663,
       hardfork: 'cancun',
       initialDate: new Date(Date.now() - (FIRST_BLOCK + 60) * 1000).toISOString(),
-      // Whoever sends is impersonated, so nothing is ever signed for this chain id.
+      // Whoever sends is impersonated. Only the example agent signs, with a key that never had anything.
       accounts: { count: 1 },
     },
   },
