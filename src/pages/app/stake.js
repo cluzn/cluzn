@@ -59,10 +59,9 @@ const claimButton = walletButton({ label: 'Claim USDG', onClick: reviewClaim });
 const facts = h(
   'div',
   { class: 'flow' },
-  h('div', { class: 'stats' }, total.element, own.element, share.element),
-  stream.element,
-  h('div', { class: 'stats' }, reward.element),
+  h('div', { class: 'stats' }, total.element, own.element, share.element, reward.element),
   h('div', null, claimButton.element),
+  stream.element,
   h(
     'p',
     { class: 'dim small' },

@@ -29,7 +29,7 @@
 
 .key-name {
   display: inline-block;
-  max-width: min(220px, 38vw);
+  max-width: min(220px, 38vw, max(140px, 14vw));
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: bottom;

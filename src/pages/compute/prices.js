@@ -105,7 +105,7 @@ export function pricePart() {
           const points = history.get(gpu.id) ?? [];
           return points.length > 1
             ? smallLine(points)
-            : h('span', { class: 'dim small' }, 'No history yet');
+            : h('span', { class: 'dim small' }, 'None yet');
         },
       },
       { key: 'compare', label: 'Compare', cell: compareBox },

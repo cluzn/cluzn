@@ -98,6 +98,16 @@
   white-space: nowrap;
 }
 
+/* A whole address does not fit beside two other columns here, so it takes two lines. */
+@media (max-width: 767px), (min-width: 960px) and (max-width: 1199px) {
+  .docs-table a code {
+    display: inline-block;
+    min-width: 22ch;
+    text-decoration: underline;
+    white-space: normal;
+  }
+}
+
 .docs-end {
   border-top: 1px solid var(--line);
   margin-top: var(--space-72);

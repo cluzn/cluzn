@@ -119,6 +119,8 @@ export function table(initial) {
       : columns.find((column) => column.key === sort?.key)?.sortBy;
     const shown = sort && sortBy ? sortRows(rows, sortBy, sort.direction) : rows;
     body.replaceChildren(...shown.map(buildRow));
+    // Headings of columns without a single row say nothing, and on a phone they are cut off.
+    scroller.hidden = rows.length === 0 && Boolean(props.empty);
     nothing.replaceChildren(...(rows.length === 0 && props.empty ? [props.empty] : []));
   }
   update();

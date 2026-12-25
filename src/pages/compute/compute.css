@@ -5,6 +5,12 @@
   width: 96px;
 }
 
+@media (min-width: 960px) and (max-width: 1199px) {
+  .price-line {
+    width: 56px;
+  }
+}
+
 .price-line svg {
   display: block;
   fill: none;

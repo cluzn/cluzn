@@ -164,13 +164,12 @@ const lines = whenChanged((/** @type {Pick<Data, 'who' | 'pool' | 'money' | 'min
   const { who, mine, money } = data;
   mineCards.clear();
   if (!who || !mine) {
-    linesPlace.replaceChildren(
-      empty({
-        title: 'Connect a wallet to see its lines',
-        text: 'You see the lines of your agents here, and the lines you back for others.',
-      }).element,
-      h('div', null, keyed('connect', walletButton({ label: 'Connected' }))),
-    );
+    const nobody = empty({
+      title: 'Connect a wallet to see its lines',
+      text: 'You see the lines of your agents here, and the lines you back for others.',
+    }).element;
+    nobody.append(keyed('connect', walletButton({ label: 'Connected' })));
+    linesPlace.replaceChildren(nobody);
     return;
   }
   const sorted = [...mine.lines].sort(byUrgency);

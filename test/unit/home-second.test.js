@@ -124,7 +124,7 @@ describe('GPU desk', () => {
     ]) {
       answer(body, Number(status));
       await setupGpu();
-      expect($('[data-gpu]').textContent?.trim()).toBe('GPU prices open with the desk.');
+      expect($('[data-gpu]').textContent?.trim()).toBe('No GPU has a price yet.');
       expect($('.gpu-column')).toBeNull();
     }
   });

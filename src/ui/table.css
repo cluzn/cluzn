@@ -84,6 +84,14 @@
   text-decoration-color: var(--line);
 }
 
+/* Beside a column of links or a form there is less room, and the last column often holds a button. */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .table th,
+  .table td {
+    padding-right: var(--space-16);
+  }
+}
+
 /* On phones the first column stays while the rest scrolls under it. */
 @media (max-width: 767px) {
   .table tr > :first-child {

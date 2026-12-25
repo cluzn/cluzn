@@ -97,3 +97,9 @@ html:has(dialog:modal) {
     opacity: 0;
   }
 }
+
+/* The sheet has the colour that fields and closed buttons have on the page. Here they lie deeper. */
+.dialog-sheet .field-box:not(:hover),
+.dialog-sheet .button[disabled]::before {
+  background: var(--ink-900);
+}
