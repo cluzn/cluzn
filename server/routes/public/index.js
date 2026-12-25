@@ -1,5 +1,13 @@
 // Everything anyone may read without signing in. docs/API.md describes the answers.
-import { agent, agentParams, agents, agentsQuery } from './agents.js';
+import {
+  agent,
+  agentHistory,
+  agentParams,
+  agentProfile,
+  agents,
+  agentsQuery,
+  historyQuery as pageQuery,
+} from './agents.js';
 import { contracts } from './contracts.js';
 import { events } from './events.js';
 import { gpuHistory, gpus, machines } from './gpus.js';
@@ -30,6 +38,18 @@ export function addPublicRoutes(route, services) {
     '/api/public/agents/:id',
     { ...read, cache: LIVE, params: agentParams },
     agent(services),
+  );
+  route(
+    'GET',
+    '/api/public/agents/:id/history',
+    { ...read, cache: LIVE, params: agentParams, query: pageQuery },
+    agentHistory(services),
+  );
+  route(
+    'GET',
+    '/api/public/agents/:id/profile',
+    { limit: 'outside', cache: RARE, params: agentParams },
+    agentProfile(services),
   );
   route('GET', '/api/public/gpus', { ...read, cache: CALM }, gpus(services));
   route('GET', '/api/public/gpus/history', { ...read, cache: CALM }, gpuHistory(services));

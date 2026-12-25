@@ -8,6 +8,7 @@ import { createDb } from './db.js';
 import { apiShape, readEnv, reportEnv } from './env.js';
 import { HttpError } from './errors.js';
 import { createFieldCrypto } from './field-crypto.js';
+import { createProfileReader } from './profile.js';
 
 const notConfigured = async () => {
   throw new HttpError(503, 'not_configured', 'This server has no database yet.');
@@ -34,6 +35,7 @@ function appFromEnvironment(source) {
       chain,
       reader: createChainReader({ chain, urls }),
       deployed: isDeployed(chain.id),
+      readProfile: createProfileReader(),
       operators: values.ADMIN_WALLETS ?? [],
       crypto: values.FIELD_KEY ? createFieldCrypto(values.FIELD_KEY) : null,
     },

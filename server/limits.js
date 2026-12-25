@@ -10,6 +10,8 @@ import { countRequest, forgetOldWindows } from './repo/limits.js';
  */
 export const LIMITS = Object.freeze({
   read: { seconds: 60, perIp: 120, perUser: 240, open: true },
+  // Makes our server ask another one, so nobody may do it as often as reading.
+  outside: { seconds: 60, perIp: 20, perUser: 20, open: false },
   auth: { seconds: 600, perIp: 30, perUser: 30, open: false },
   ai: { seconds: 60, perIp: 6, perUser: 10, open: false },
   write: { seconds: 60, perIp: 30, perUser: 30, open: false },

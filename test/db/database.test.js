@@ -5,8 +5,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { migrate, readMigrations } from '../../db/migrate.js';
 import { audit } from '../../server/audit.js';
 import { createApp } from '../../server/create-app.js';
-import { createDb } from '../../server/db.js';
+import { compile, createDb } from '../../server/db.js';
 import { createLimiter } from '../../server/limits.js';
+import { latestEvents } from '../../server/repo/events.js';
 import { countRequest, forgetOldWindows } from '../../server/repo/limits.js';
 import { selectChain } from '../../src/config/chain.js';
 import { OWNER, connect, createTestDatabase } from './setup.js';
@@ -89,18 +90,20 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
       expect(await db.sql`SELECT actor, action, detail FROM audit_log`).toEqual([
         { actor: ALICE, action: 'key.create', detail: { name: 'a' } },
       ]);
-      for (const table of ['audit_log', 'chain_events']) {
+      // The copy of the chain has to follow when a block is replaced. The audit log never changes.
+      const allowed = { audit_log: 'INSERT,SELECT', chain_events: 'DELETE,INSERT,SELECT' };
+      for (const [table, rights] of Object.entries(allowed)) {
         const { rows } = await owner.query(
           `SELECT string_agg(privilege_type, ',' ORDER BY privilege_type) AS rights
            FROM information_schema.role_table_grants WHERE grantee = 'cluzn_app' AND table_name = $1`,
           [table],
         );
-        expect(rows[0].rights).toBe('INSERT,SELECT');
+        expect(rows[0].rights).toBe(rights);
       }
       const attempts = [
         db.sql`UPDATE audit_log SET actor = 'x'`,
         db.sql`DELETE FROM audit_log`,
-        db.sql`DELETE FROM chain_events`,
+        db.sql`UPDATE chain_events SET name = 'x'`,
       ];
       await Promise.all(attempts.map((attempt) => expect(attempt).rejects.toMatchObject(DENIED)));
     });
@@ -176,8 +179,9 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
   });
 
   describe('public routes', () => {
-    /** @param {string} path */
-    const get = async (path, ip = '203.0.113.9') => {
+    const noScore = async () => 0;
+    /** @param {string} path @param {{ ip?: string, score?: (id: string) => Promise<number> }} [options] */
+    const get = async (path, { ip = '203.0.113.9', score = noScore } = {}) => {
       const { handle } = createApp({
         services: fakeServices({
           db,
@@ -185,13 +189,18 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
           reader: fakeReader({
             head: async () => ({ block: 7n, time: new Date(0) }),
             pool: async () => null,
+            score,
           }),
+          deployed: score !== noScore,
+          readProfile: async (uri) => (uri === '' ? null : { state: 'refused' }),
         }),
         origins: ['http://localhost:5173'],
         ipSecret: 'secret',
       });
       const response = await handle(new Request(`http://localhost${path}`), { ip });
-      return { status: response.status, headers: response.headers, body: await response.json() };
+      const isJson = response.headers.get('content-type')?.includes('json');
+      const body = isJson ? await response.json() : Buffer.from(await response.arrayBuffer());
+      return { status: response.status, headers: response.headers, body };
     };
 
     it('return empty lists and deployed: false while there is nothing', async () => {
@@ -211,6 +220,9 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
         contracts: [],
       });
       expect(status.body).toMatchObject({
+        ai: { state: 'not_started', model: null },
+        operator: { state: 'not_started', seenAt: null },
+        contracts: { state: 'working', list: [] },
         deployed: false,
         database: { state: expect.stringMatching(/working|slow/) },
         rpc: { state: 'working', block: '7' },
@@ -231,10 +243,11 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
         const at = '2026-05-01T00:00:00Z';
         await sql`INSERT INTO agents VALUES
           (1, ${ALICE}, ${ALICE}, ${INJECTION}, '', true, false, ${at}, 5),
-          (2, ${BOB}, ${ALICE}, '100% sure_thing', '', true, false, ${at}, 5),
-          (3, ${BOB}, ${BOB}, 'Agent 2', '', true, false, ${at}, 5)`;
+          (2, ${BOB}, ${ALICE}, '100% sure_thing', 'https://a.example/', true, false, ${at}, 5),
+          (3, ${BOB}, ${BOB}, 'Agent 2', '', false, false, ${at}, 5)`;
         await sql`INSERT INTO scores (agent_id, score, repaid, streak, volume, updated_block)
           VALUES (2, 120, 3, 2, 60000000, 5), (3, 40, 9, 1, ${2n ** 255n}, 5)`;
+        await sql`UPDATE scores SET defaults = 1 WHERE agent_id = 2`;
         await sql`INSERT INTO lines (line_id, agent_id, backer, kind, status, limit_amount, fee_bps,
             term_seconds, principal, fee, drawn, drawn_at, due_at, updated_block)
           VALUES (8, 2, ${BOB}, 'invite', 'drawn', 5000000, 200, 2592000, 3000000, 60000, 5000000, ${at}, ${at}, 5)`;
@@ -244,19 +257,34 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
           /** @type {number} */ n,
           /** @type {string} */ name,
           /** @type {object} */ args,
+          index = 0,
         ) =>
-          sql`INSERT INTO chain_events VALUES (${chain.id}, ${hash(n)}, 0, ${n}, ${hash(n)}, ${at},
+          sql`INSERT INTO chain_events VALUES (${chain.id}, ${hash(n)}, ${index}, ${n}, ${hash(n)}, ${at},
             ${BOB}, ${name}, ${JSON.stringify(args)}::jsonb)`;
         await Promise.all([
           event(1, 'Drawn', { lineId: '8', agentId: '2', amount: '5000000' }),
           event(2, 'Staked', { amount: '1' }),
           event(3, 'Repaid', { lineId: '8', agentId: '2', amount: '2000000' }),
           event(4, 'LineOpened', { agentId: '2', limit: '5000000' }),
-          event(5, 'Bought', { minutes_: '600' }),
-          event(6, 'BoughtAndBurnt', { clznBurnt: '7' }),
+          event(5, 'Bought', { minutes_: '600', paid: '12000000' }),
+          event(6, 'BoughtAndBurnt', { clznBurnt: '7', usdgSpent: '1000000' }),
           event(7, 'TermSet', { termDays: '30', allowed: true, premiumBps: '0' }),
           event(8, 'TermSet', { termDays: '90', allowed: true, premiumBps: '300' }),
           event(9, 'TermSet', { termDays: '90', allowed: false, premiumBps: '300' }),
+          // Less than 1 USDG, which the live strip leaves out.
+          event(10, 'Drawn', { lineId: '8', agentId: '3', amount: '999999' }),
+          event(11, 'Bought', { minutes_: '1', paid: '8000' }),
+          event(12, 'BoughtAndBurnt', { clznBurnt: '7', usdgSpent: '999999' }),
+          event(13, 'LineOpened', { lineId: '9', agentId: '3', limit: '1' }),
+          // Two loans that ended. The first was too small to count.
+          event(14, 'RepaymentRecorded', { agentId: '2', counted: false }),
+          event(
+            14,
+            'LoanCleared',
+            { lineId: '8', agentId: '2', principal: '900000', onTime: true },
+            1,
+          ),
+          event(15, 'Defaulted', { lineId: '8', agentId: '2', owed: '3060000' }),
         ]);
         await sql`INSERT INTO pool_daily VALUES
           ('2026-05-01', 10, 1, 1000, 1000000), ('2026-05-02', 20, 2, 1000, 1000001)`;
@@ -278,9 +306,24 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
           ['search=2', ['2', '3']],
           ['search=0%25', ['2']],
           ['search=_', ['2']],
+          ['order=asc', ['1', '3', '2']],
+          ['sort=newest&order=asc', ['1', '2', '3']],
+          // Whoever has nothing yet comes last, in both directions.
+          ['sort=debt', ['2', '1', '3']],
+          ['sort=latest', ['2', '1', '3']],
+          ['sort=latest&order=asc', ['2', '1', '3']],
+          ['show=active', ['2', '1']],
+          ['show=clean', ['3', '1']],
+          ['show=line', ['2']],
+          ['show=line&search=Agent', []],
         ];
         const found = await Promise.all(expected.map(([query]) => ids(query)));
         expect(found).toEqual(expected.map(([, list]) => list));
+        // The rank does not depend on what is searched for. Without a score there is none.
+        const all = (await get('/api/public/agents?sort=newest')).body.agents;
+        expect(all.map((/** @type {any} */ { rank }) => rank)).toEqual([2, 1, null]);
+        const one = (await get('/api/public/agents?search=Agent%202')).body;
+        expect(one).toMatchObject({ agents: [{ id: '3', rank: 2 }], total: 1 });
         const second = (await get('/api/public/agents?page=2')).body;
         expect(second).toMatchObject({ agents: [], page: 2, total: 3 });
       });
@@ -303,8 +346,50 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
         expect(body.lines).toMatchObject([{ id: '8', kind: 'invite', limit: '5000000' }]);
         expect(body.repayments).toMatchObject([{ txHash: hash(3), remaining: '3060000' }]);
         expect(body.more).toEqual({ lines: false, repayments: false });
+        expect(body.loanCount).toBe(2);
+        expect(body.loans).toMatchObject([
+          { outcome: 'defaulted', amount: '3060000', counted: null, txHash: hash(15) },
+          { outcome: 'on_time', amount: '900000', counted: false, lineId: '8', txHash: hash(14) },
+        ]);
         const large = await get('/api/public/agents/3');
         expect(large.body.agent.record.volume).toBe(String(2n ** 255n));
+      });
+
+      it('compares the score with the contract, and lives without its answer', async () => {
+        const [asked, silent] = await Promise.all([
+          get('/api/public/agents/2', { score: async () => 119 }),
+          get('/api/public/agents/2', { score: () => Promise.reject(new Error('silent')) }),
+        ]);
+        expect(asked.body.agent).toMatchObject({ score: 120, chainScore: 119 });
+        expect(silent.body.agent).toMatchObject({ score: 120, chainScore: null });
+      });
+
+      it('gives the history in parts, without gaps or repeats', async () => {
+        const kinds = (/** @type {any} */ { body }) =>
+          body.events.map((/** @type {any} */ { kind }) => kind);
+        const whole = await get('/api/public/agents/2/history');
+        const all = ['defaulted', 'repaid_on_time', 'line_opened', 'loan_paid', 'loan_drawn'];
+        expect(kinds(whole)).toEqual(all);
+        expect(whole.body.next).toBeNull();
+        expect(whole.body.events[1]).toMatchObject({ lineId: '8', amount: '900000', block: '14' });
+        expect(kinds(await get('/api/public/agents/2/history?before=14-1'))).toEqual(all.slice(2));
+        expect(kinds(await get('/api/public/agents/2/history?before=14-2'))).toEqual(all.slice(1));
+        expect(kinds(await get('/api/public/agents/1/history'))).toEqual([]);
+      });
+
+      it('has a share image and what the owner wrote for agents that exist', async () => {
+        const [image, none, profile, empty, missing] = await Promise.all(
+          ['og/agent/1', 'og/agent/99', 'public/agents/2/profile', 'public/agents/1/profile']
+            .concat('public/agents/99/profile')
+            .map((path) => get(`/api/${path}`)),
+        );
+        expect(image.headers.get('content-type')).toBe('image/png');
+        expect(image.headers.get('cache-control')).toContain('s-maxage');
+        expect(image.body.subarray(1, 4).toString()).toBe('PNG');
+        expect(none.body.error.code).toBe('agent_not_found');
+        expect(profile.body).toEqual({ profile: { state: 'refused' } });
+        expect(empty.body).toEqual({ profile: null });
+        expect(missing.status).toBe(404);
       });
 
       it('lists events, prices, terms and history', async () => {
@@ -331,11 +416,15 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
 
       it('uses the index for the live strip', async () => {
         await owner.query('SET enable_seqscan = off');
-        const { rows } = await owner.query(
-          `EXPLAIN SELECT 1 FROM chain_events WHERE chain_id = 1
-             AND name IN ('Drawn', 'Repaid', 'LineOpened', 'Bought', 'BoughtAndBurnt')
-           ORDER BY block_number DESC, log_index DESC LIMIT 20`,
+        /** @type {any} the statement of the site itself, so that both can never drift apart */
+        const write = (
+          /** @type {TemplateStringsArray} */ strings,
+          /** @type {unknown[]} */ ...values
+        ) => compile({ strings, values });
+        const { text, params } = /** @type {any} */ (
+          latestEvents(write, { chainId: chain.id, count: 20 })
         );
+        const { rows } = await owner.query(`EXPLAIN ${text}`, params);
         const plan = rows.map((row) => row['QUERY PLAN']).join('\n');
         expect(plan).toContain('chain_events_strip');
         expect(plan).not.toContain('Sort');
@@ -356,6 +445,10 @@ describe.skipIf(!OWNER)('database', { timeout: 30_000 }, () => {
         ['agents?page=1&page=2', /twice/],
         ['agents/1%20OR%201', /number of an agent/],
         ['events?x=1', /x/],
+        ['agents?show=mine', /clean/],
+        ['agents?order=up', /asc/],
+        ['agents/1/history?before=x', /value of "next"/],
+        ['agents/x/profile', /number of an agent/],
       ];
       const messages = await Promise.all(expected.map(([path]) => wrong(path)));
       for (const [i, [, message]] of expected.entries()) expect(messages[i]).toMatch(message);

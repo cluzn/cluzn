@@ -8,7 +8,9 @@ import { addAuthRoutes } from './routes/auth.js';
 import { addComputeRoutes } from './routes/compute.js';
 import { health } from './routes/health.js';
 import { addOperatorRoutes } from './routes/operator.js';
+import { agentImage } from './routes/og.js';
 import { addPublicRoutes } from './routes/public/index.js';
+import { agentParams } from './routes/public/agents.js';
 import { addStarterRoutes } from './routes/starter.js';
 
 /**
@@ -17,8 +19,9 @@ import { addStarterRoutes } from './routes/starter.js';
  * @typedef {object} Services
  * @property {import('./db.js').Db} db
  * @property {import('viem').Chain} chain
- * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'isSignedBy' | 'controls' | 'job' | 'order' | 'starterLine' | 'sent'>} reader
+ * @property {Pick<ReturnType<typeof import('./chain.js').createChainReader>, 'head' | 'pool' | 'score' | 'contracts' | 'isSignedBy' | 'controls' | 'job' | 'order' | 'starterLine' | 'sent'>} reader
  * @property {boolean} deployed
+ * @property {import('./profile.js').ReadProfile} readProfile fetches what an owner wrote about an agent
  * @property {readonly string[]} operators wallets that may open /operator, in lower case
  * @property {import('./field-crypto.js').FieldCrypto | null} crypto null without FIELD_KEY
  */
@@ -40,6 +43,7 @@ export function createApp({ services, origins, ipSecret, secure = true, router: 
   // No limit, because it does nothing that costs anything, and it must answer without a database.
   route('GET', '/api/health', { limit: null }, health(services.chain));
   addPublicRoutes(route, services);
+  route('GET', '/api/og/agent/:id', { limit: 'read', params: agentParams }, agentImage(services));
   addAuthRoutes(route, services, cookie);
   addStarterRoutes(route, services);
   addComputeRoutes(route, services);

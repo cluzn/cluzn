@@ -1,12 +1,29 @@
 // Reads the chain for the API. The addresses come from src/config/addresses.js and nowhere else.
-import { createPublicClient, fallback, http, verifyMessage } from 'viem';
+import { createPublicClient, fallback, http, parseAbi, verifyMessage } from 'viem';
 import lens from '../abi/CluznLens.json' with { type: 'json' };
 import registry from '../abi/CluznRegistry.json' with { type: 'json' };
-import { findAddress, getAddress } from '../src/config/addresses.js';
+import score from '../abi/CluznScore.json' with { type: 'json' };
+import { findAddress, getAddress, listAddresses } from '../src/config/addresses.js';
 import { createComputeReader } from './compute-chain.js';
 import { HttpError } from './errors.js';
 
 const TIMEOUT = 4_000;
+
+/** One question for each contract. Most can be paused. The others only show that they are there. */
+const SIGNS = parseAbi([
+  'function paused() view returns (bool)',
+  'function totalSupply() view returns (uint256)',
+  'function getMinDelay() view returns (uint256)',
+  'function DEFAULT_ADMIN_ROLE() view returns (bytes32)',
+  'function registry() view returns (address)',
+]);
+/** @type {Record<string, 'totalSupply' | 'getMinDelay' | 'DEFAULT_ADMIN_ROLE' | 'registry'>} */
+const NEVER_PAUSED = {
+  CluznToken: 'totalSupply',
+  CluznGuard: 'DEFAULT_ADMIN_ROLE',
+  CluznTimelock: 'getMinDelay',
+  CluznLens: 'registry',
+};
 
 const unavailable = () =>
   new HttpError(503, 'chain_unavailable', 'The chain did not answer. Try again soon.', {
@@ -79,6 +96,49 @@ export function createChainReader({ chain, urls, client = createChainClient({ ch
       } catch (error) {
         console.warn(`An agent could not be checked: ${/** @type {Error} */ (error).name}`);
         throw unavailable();
+      }
+    },
+
+    /** The score of an agent as the contract gives it. @param {string} agentId @returns {Promise<number>} */
+    async score(agentId) {
+      try {
+        return Number(
+          await client.readContract({
+            address: getAddress('CluznScore', chain.id),
+            abi: /** @type {import('viem').Abi} */ (score),
+            functionName: 'scoreOf',
+            args: [BigInt(agentId)],
+          }),
+        );
+      } catch (error) {
+        return fail('A score', error);
+      }
+    },
+
+    /**
+     * Our contracts and whether each one answers right now.
+     *
+     * @returns {Promise<{ name: string, address: string, state: 'running' | 'paused' | 'always_on' | 'down' }[]>}
+     */
+    async contracts() {
+      const ours = listAddresses(chain.id).filter(({ name }) => name !== 'usdg');
+      if (ours.length === 0) return [];
+      try {
+        const answers = await client.multicall({
+          contracts: ours.map(({ name, address }) => ({
+            address,
+            abi: SIGNS,
+            functionName: NEVER_PAUSED[name] ?? /** @type {const} */ ('paused'),
+          })),
+        });
+        return ours.map(({ name, address }, i) => {
+          const { status, result } = answers[i];
+          if (status !== 'success') return { name, address, state: 'down' };
+          if (NEVER_PAUSED[name]) return { name, address, state: 'always_on' };
+          return { name, address, state: result ? 'paused' : 'running' };
+        });
+      } catch (error) {
+        return fail('The contracts', error);
       }
     },
 

@@ -6,6 +6,8 @@ import { selectChain } from '../src/config/chain.js';
 export const fakeReader = (answers = {}) => ({
   head: vi.fn(),
   pool: vi.fn(),
+  score: vi.fn(async () => 0),
+  contracts: vi.fn(async () => []),
   isSignedBy: vi.fn(),
   controls: vi.fn(),
   job: vi.fn(async () => null),
@@ -22,5 +24,6 @@ export const fakeServices = (services) => ({
   deployed: false,
   operators: [],
   crypto: null,
+  readProfile: async () => null,
   ...services,
 });

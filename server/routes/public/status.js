@@ -1,7 +1,11 @@
+import { lastAnswer } from '../../repo/answers.js';
 import { indexerState } from '../../repo/indexer.js';
+import { findWorker } from '../../repo/machines.js';
 
 /** The indexer writes at least every half hour, even when nothing happens. */
 const INDEXER_SILENT = 40 * 60_000;
+/** The operator service reports every half hour at least. */
+const OPERATOR_SILENT = 45 * 60_000;
 const SLOW = 2_000;
 
 /**
@@ -23,21 +27,35 @@ async function look(ask) {
   }
 }
 
+/** What a part that writes to the database says about itself.
+ * @param {string} database @param {number | null} at when it last wrote @param {number} silent
+ * @returns {'working' | 'down' | 'not_started' | 'unknown'} */
+function reported(database, at, silent) {
+  if (database === 'down') return 'unknown';
+  if (at === null) return 'not_started';
+  return Date.now() - at > silent ? 'down' : 'working';
+}
+
 /** @param {import('../../create-app.js').Services} services */
 export const status =
   ({ db, chain, reader, deployed }) =>
   async () => {
-    const [database, rpc] = await Promise.all([
-      look(() => indexerState(db.sql, chain.id)),
+    const [database, rpc, contracts] = await Promise.all([
+      look(() =>
+        Promise.all([
+          indexerState(db.sql, chain.id),
+          findWorker(db.sql, 'compute'),
+          lastAnswer(db.sql),
+        ]),
+      ),
       look(() => reader.head()),
+      look(() => reader.contracts()),
     ]);
-    const last = database.value;
-    /** @type {'working' | 'down' | 'not_started' | 'unknown'} */
-    let indexer = 'not_started';
-    if (database.state === 'down') indexer = 'unknown';
-    else if (last) {
-      indexer = Date.now() - last.updated_at.getTime() > INDEXER_SILENT ? 'down' : 'working';
-    }
+    const [copy, worker, answer] = database.value ?? [null, null, null];
+    const behind =
+      copy?.head_block === null || copy?.head_block === undefined
+        ? null
+        : Math.max(0, Number(BigInt(copy.head_block) - BigInt(copy.last_block)));
     return {
       deployed,
       chain: { id: chain.id, name: chain.name },
@@ -45,6 +63,24 @@ export const status =
       api: { state: 'working' },
       database: { state: database.state },
       rpc: { state: rpc.state, block: rpc.value?.block ?? null, blockTime: rpc.value?.time ?? null },
-      indexer: { state: indexer, block: last?.last_block ?? null, updatedAt: last?.updated_at ?? null },
+      indexer: {
+        state: reported(database.state, copy ? copy.updated_at.getTime() : null, INDEXER_SILENT),
+        block: copy?.last_block ?? null,
+        behind,
+        updatedAt: copy?.updated_at ?? null,
+      },
+      // Until it has answered once there is nothing to check.
+      ai: {
+        state:
+          database.state === 'down' ? 'unknown' : answer ? database.state : 'not_started',
+        model: answer?.model ?? null,
+        lastAnswerAt: answer?.created_at ?? null,
+      },
+      operator: {
+        state: reported(database.state, worker?.seenAt ?? null, OPERATOR_SILENT),
+        automatic: worker ? worker.detail.automatic === true && worker.detail.signs === true : null,
+        seenAt: worker ? new Date(worker.seenAt) : null,
+      },
+      contracts: { state: contracts.state, list: contracts.value ?? [] },
     };
   };

@@ -62,6 +62,7 @@ export default async function start() {
           deployed: true,
           operators: [privateKeyToAccount(operator).address.toLowerCase()],
           crypto: createFieldCrypto(fieldKey),
+          readProfile: async () => null,
         },
         origins: [SITE],
         ipSecret: 'test',
