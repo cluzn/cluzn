@@ -32,7 +32,9 @@ for (const path of PATHS) {
     wallet: _wallet,
   }) => {
     await page.addInitScript(() => {
-      const seen = /** @type {any} */ (window.refused = /** @type {string[]} */ ([]));
+      /** @type {string[]} */
+      const seen = [];
+      Object.assign(window, { refused: seen });
       document.addEventListener('securitypolicyviolation', ({ effectiveDirective, blockedURI }) =>
         seen.push(`${effectiveDirective} ${blockedURI}`),
       );
