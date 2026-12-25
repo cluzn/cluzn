@@ -17,7 +17,7 @@
   color: var(--gold-300);
 }
 
-.ask li:last-child .example {
+.ask-examples-block li:last-child .example {
   border-bottom: 1px solid var(--line);
 }
 
@@ -28,13 +28,26 @@
   margin-bottom: var(--space-24);
   margin-inline: calc(-1 * var(--side));
   overflow: clip;
+  position: relative;
+}
+
+/* Below the mind, like a voice that comes from it. */
+.ask-side .ask-side-voice {
+  bottom: 0;
+  height: 24%;
+  left: 0;
+  mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent);
+  position: absolute;
 }
 
 .ask-side canvas {
-  height: 100%;
-  mask: linear-gradient(#000 78%, transparent);
   pointer-events: none;
   width: 100%;
+}
+
+.ask-side [data-mind] {
+  height: 100%;
+  mask: linear-gradient(#000 78%, transparent);
 }
 
 @media (max-width: 959px) {
@@ -63,7 +76,220 @@
     top: calc(var(--header-height) + var(--space-24));
   }
 
-  .ask-side canvas {
+  .ask-side [data-mind] {
     mask: radial-gradient(closest-side, #000 62%, transparent);
   }
+}
+
+.talk {
+  display: grid;
+  gap: var(--space-48);
+}
+
+.exchange {
+  display: grid;
+  gap: var(--space-16);
+  /* The header stays on top while the page moves to an answer. */
+  scroll-margin-top: calc(var(--header-height) + var(--space-24));
+}
+
+.exchange-question {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.exchange-state:empty {
+  display: none;
+}
+
+.steps:empty,
+.answer:empty,
+.exchange-below:empty {
+  display: none;
+}
+
+.steps li {
+  border-top: 1px solid var(--line);
+}
+
+.steps li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.step summary {
+  align-items: center;
+  color: var(--paper-dim);
+  cursor: pointer;
+  display: flex;
+  font-size: 15px;
+  gap: var(--space-12);
+  justify-content: space-between;
+  list-style: none;
+  min-height: 44px;
+  padding-block: 10px;
+}
+
+.step summary::-webkit-details-marker {
+  display: none;
+}
+
+.step summary .icon {
+  flex: none;
+  height: 10px;
+  width: 10px;
+}
+
+.step[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.step summary:hover {
+  color: var(--gold-300);
+}
+
+.step-body {
+  display: grid;
+  gap: var(--space-12);
+  padding-bottom: var(--space-16);
+}
+
+.step-brief,
+.answer-result {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.step-raw {
+  background: var(--ink-900);
+  color: var(--paper-dim);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--space-16);
+}
+
+.answer {
+  display: grid;
+  gap: var(--space-12);
+  overflow-wrap: anywhere;
+}
+
+.is-draft .answer {
+  color: var(--paper-dim);
+}
+
+.answer ul,
+.answer ol {
+  display: grid;
+  gap: var(--space-8);
+  padding-left: 1.3em;
+}
+
+.answer ul {
+  list-style: square;
+}
+
+.answer ol {
+  list-style: decimal;
+}
+
+.answer li::marker {
+  color: var(--gold-500);
+}
+
+.answer-result {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-12);
+}
+
+/* A number that leads to where it comes from. */
+.sourced {
+  color: inherit;
+  display: inline;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: inherit;
+  text-decoration: underline dotted var(--gold-500);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.sourced:hover {
+  color: var(--gold-300);
+}
+
+.exchange-below {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.exchange-actions,
+.ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.prepared {
+  background: var(--ink-800);
+  clip-path: var(--cut-corner);
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-24);
+}
+
+.prepared h3 {
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+}
+
+.ask-problem {
+  color: var(--bad);
+}
+
+.ask-form {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.ask-threads .heading {
+  margin-bottom: var(--space-12);
+}
+
+.threads li {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: var(--space-12);
+  justify-content: space-between;
+}
+
+.threads li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.thread-open {
+  display: grid;
+  flex: 1;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-block: 12px;
+  text-align: left;
+}
+
+.thread-open bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thread-open:hover bdi {
+  color: var(--gold-300);
 }

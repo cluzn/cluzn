@@ -24,7 +24,7 @@ export class ApiError extends Error {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** @param {Response} response */
-async function readAnswer(response) {
+export async function readAnswer(response) {
   const text = await response.text();
   if (response.ok && text === '') return null;
   let data;
