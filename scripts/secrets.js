@@ -3,7 +3,9 @@
 /** @type {Record<string, RegExp>} */
 const FORMS = {
   'a private key': /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\\nr'"+`]*[A-Za-z0-9+/=]{40}/,
-  'a database password': /postgres(?:ql)?:\/\/[^\s:'"`]+:(?!\/)[^\s'"`@${}<>[\]]{12,}@/,
+  // The one that is left out is the example in our own test, which is in the history for good.
+  'a database password':
+    /postgres(?:ql)?:\/\/[^\s:'"`]+:(?!\/|pass%20word-123@)[^\s'"`@${}<>[\]]{12,}@/,
   'a Neon password': /\bnpg_[A-Za-z0-9]{10,}/,
   'a Neon API key': /\bnapi_[a-z0-9]{40,}/,
   'a GitHub token': /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{40,})/,
