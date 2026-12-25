@@ -1,0 +1,137 @@
+.price-line {
+  display: inline-block;
+  width: 96px;
+}
+
+.price-line svg {
+  display: block;
+  fill: none;
+  height: 28px;
+  overflow: visible;
+  stroke: var(--gold-500);
+  stroke-width: 1.5;
+  width: 100%;
+}
+
+.compare-box {
+  display: inline-grid;
+  min-height: 44px;
+  min-width: 44px;
+  place-items: center start;
+}
+
+.compare h3 {
+  font-size: 24px;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.minutes {
+  display: grid;
+  gap: var(--space-16);
+}
+
+/* A full square is used, an empty one is held, a small one is left. */
+.minutes-dots .is-used {
+  fill: var(--gold-500);
+}
+
+.minutes-dots .is-held {
+  fill: transparent;
+  stroke: var(--gold-300);
+  stroke-width: 1.5;
+}
+
+.minutes-dots .is-left {
+  fill: var(--em-300);
+  opacity: 0.55;
+}
+
+.minutes-words {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--small-size);
+  gap: var(--space-8) var(--space-24);
+}
+
+.minutes-words > div {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+}
+
+.minutes-words > div::before {
+  background: var(--gold-500);
+  content: '';
+  height: 10px;
+  width: 10px;
+}
+
+.minutes-words > [data-kind='held']::before {
+  background: none;
+  border: 1.5px solid var(--gold-300);
+}
+
+.minutes-words > [data-kind='left']::before {
+  background: var(--em-300);
+  opacity: 0.55;
+}
+
+.minutes-words dt {
+  color: var(--paper-dim);
+}
+
+.minutes-words dd {
+  font-weight: var(--weight-medium);
+}
+
+.job-mark {
+  align-items: center;
+  display: inline-flex;
+  font-size: 15px;
+  gap: var(--space-8);
+}
+
+.job-mark[data-state='running'] {
+  color: var(--em-300);
+}
+
+.job-mark[data-state='requested'] {
+  color: var(--gold-300);
+}
+
+.job-mark[data-state='failed'],
+.job-mark[data-state='stopping'] {
+  color: var(--warn);
+}
+
+.ssh {
+  display: grid;
+  gap: var(--space-12);
+  justify-items: start;
+}
+
+.ssh-command {
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 14px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: var(--space-12) var(--space-16);
+  user-select: all;
+}
+
+@media (min-width: 1024px) {
+  #machines .line-list,
+  #orders .line-list {
+    column-gap: var(--space-24);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #machines .line-card .key-value,
+  #orders .line-card .key-value {
+    display: block;
+  }
+}
