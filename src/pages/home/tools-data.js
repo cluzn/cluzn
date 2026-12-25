@@ -1,14 +1,14 @@
 // Example requests for the seven functions, and how to connect a client to them.
 
-/** @type {Record<string, Record<string, unknown>>} Amounts are strings of base units. */
+/** @type {Record<string, Record<string, unknown>>} Amounts are written the way people do, in USDG. */
 export const EXAMPLES = {
   cluzn_protocol_status: {},
   cluzn_find_agent: { query: '1' },
   cluzn_agent_record: { agentId: '1' },
-  cluzn_quote_line: { amount: '5000000' },
+  cluzn_quote_line: { amount: '5' },
   cluzn_gpu_prices: {},
-  cluzn_gpu_quote: { gpuId: '1', hours: 10, termDays: 30 },
-  cluzn_prepare_transaction: { action: 'draw', lineId: '1', amount: '5000000' },
+  cluzn_gpu_quote: { model: '1', hours: 10, termDays: 30 },
+  cluzn_prepare_transaction: { action: 'draw', lineId: '1', amount: '5' },
 };
 
 /** @param {string} name */

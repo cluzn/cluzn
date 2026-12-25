@@ -30,13 +30,22 @@ const unavailable = () =>
     'retry-after': '5',
   });
 
-/** @param {{ chain: import('viem').Chain, urls: string[], timeout?: number }} options urls: the first one that answers is used */
-export function createChainClient({ chain, urls, timeout = TIMEOUT }) {
+/**
+ * @param {{ chain: import('viem').Chain, urls: string[], timeout?: number, batch?: boolean }} options
+ *   urls: the first one that answers is used. batch: what is asked in the same moment travels as one call
+ */
+export function createChainClient({ chain, urls, timeout = TIMEOUT, batch = false }) {
   // Without an address of our own the public one of the chain has to do.
   const transports = (urls.length > 0 ? urls : [undefined]).map((url) =>
     http(url, { timeout, retryCount: 0 }),
   );
-  return createPublicClient({ chain, transport: fallback(transports, { retryCount: 0 }) });
+  return /** @type {import('viem').PublicClient} */ (
+    createPublicClient({
+      chain,
+      transport: fallback(transports, { retryCount: 0 }),
+      ...(batch && { batch: { multicall: { batchSize: 32_768, wait: 4 } } }),
+    })
+  );
 }
 
 /** @param {{ chain: import('viem').Chain, urls: string[], client?: import('viem').PublicClient }} options client: tests bring their own */
