@@ -5,8 +5,8 @@ import { countRequest, forgetOldWindows } from './repo/limits.js';
 
 /**
  * `perUser` counts for a signed-in user on top of the limit for the connection.
- * `open` answers when the counter cannot be reached: reading public data is no danger, signing in,
- * asking the AI and writing are.
+ * `open` also answers while the database does not. Then each server counts for itself, so that a sleeping
+ * database never means that there is no limit. Signing in, asking the AI and writing have to wait.
  */
 export const LIMITS = Object.freeze({
   read: { seconds: 60, perIp: 120, perUser: 240, open: true },
@@ -38,39 +38,73 @@ const CLEAN_EVERY = 500;
 /** After a failure, reads do not wait for the counter again for this long. */
 const REST = 10_000;
 
+/** More visitors than this are not told apart while the database is away. */
+const MOST_BUCKETS = 10_000;
+
+/** The same windows as in the database, in the memory of this server. @param {() => number} clock */
+function createSpareCounter(clock) {
+  /** @type {Map<string, { count: number, until: number }>} */
+  const windows = new Map();
+  return (/** @type {string} */ bucket, /** @type {number} */ seconds) => {
+    const now = clock();
+    let window = windows.get(bucket);
+    if (!window || window.until <= now) {
+      windows.delete(bucket);
+      // The oldest goes first, so that a flood of addresses cannot fill the memory.
+      if (windows.size >= MOST_BUCKETS) windows.delete(windows.keys().next().value ?? '');
+      const length = seconds * 1000;
+      window = { count: 0, until: (Math.floor(now / length) + 1) * length };
+      windows.set(bucket, window);
+    }
+    window.count += 1;
+    return { count: window.count, wait: Math.ceil((window.until - now) / 1000) };
+  };
+}
+
 /** @param {{ sql: import('./db.js').Sql, random?: () => number, clock?: () => number }} options */
 export function createLimiter({ sql, random = Math.random, clock = Date.now }) {
   let restUntil = 0;
+  const countHere = createSpareCounter(clock);
   /**
    * @param {keyof typeof LIMITS} kind
    * @param {{ ipHash?: string, userId?: string, keyId?: string }} visitor
    */
   return async function limit(kind, { ipHash, userId, keyId }) {
     const { seconds, perIp, perUser, open } = LIMITS[kind];
-    if (open && clock() < restUntil) return;
     const asked = [];
     if (ipHash) asked.push({ bucket: `${kind}:ip:${ipHash}`, most: perIp });
     if (userId) asked.push({ bucket: `${kind}:user:${userId}`, most: perUser });
     if (keyId) asked.push({ bucket: `${kind}:key:${keyId}`, most: LIMITS.tools.perKey });
+    /** @param {number} most @param {{ count: number, wait: number }} window */
+    const judge = (most, { count, wait }) => {
+      if (count <= most) return;
+      throw new HttpError(
+        429,
+        'too_many_requests',
+        refusal(kind, most, wait, keyId !== undefined),
+        { 'retry-after': String(wait) },
+      );
+    };
+    const judgeHere = () => {
+      for (const { bucket, most } of asked) judge(most, countHere(bucket, seconds));
+    };
+    if (open && clock() < restUntil) {
+      judgeHere();
+      return;
+    }
     try {
       await Promise.all(
-        asked.map(async ({ bucket, most }) => {
-          const { count, wait } = await countRequest(sql, bucket, seconds);
-          if (count <= most) return;
-          throw new HttpError(
-            429,
-            'too_many_requests',
-            refusal(kind, most, wait, keyId !== undefined),
-            { 'retry-after': String(wait) },
-          );
-        }),
+        asked.map(async ({ bucket, most }) =>
+          judge(most, await countRequest(sql, bucket, seconds)),
+        ),
       );
       if (random() < 1 / CLEAN_EVERY) await forgetOldWindows(sql);
     } catch (error) {
       const refused = error instanceof HttpError && error.status === 429;
       if (refused || !open) throw error;
       restUntil = clock() + REST;
-      console.warn('A request was not counted, because the counter did not answer.');
+      console.warn('The counter did not answer. This server counts for itself for a moment.');
+      judgeHere();
     }
   };
 }
