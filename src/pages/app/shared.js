@@ -56,7 +56,7 @@ export function setupConnectionNotice() {
   ($('.content') ?? $('.page-body'))?.prepend(place);
   connection.subscribe(
     (state) => state,
-    ({ failing, readAt }) => {
+    ({ failing, readAt, old: isOld }) => {
       if (!failing) {
         place.replaceChildren();
         return;
@@ -67,7 +67,7 @@ export function setupConnectionNotice() {
       place.replaceChildren(
         notice({
           tone: 'warn',
-          title: 'The network does not answer',
+          title: isOld ? 'The network sends old numbers' : 'The network does not answer',
           text: `${old} We keep trying by ourselves.`,
         }).element,
       );

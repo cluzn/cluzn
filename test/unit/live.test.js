@@ -32,7 +32,14 @@ const EVERY = 1_000;
 function setup(more) {
   const getBlock = vi.fn(async () => ({ number: (block += 1n), timestamp: 5_000n }));
   const onPulse = vi.fn();
-  const live = createLive({ getBlock, onPulse, every: EVERY, slowest: 10_000, ...more });
+  const live = createLive({
+    getBlock,
+    onPulse,
+    every: EVERY,
+    slowest: 10_000,
+    oldest: Infinity,
+    ...more,
+  });
   return { live, getBlock, onPulse };
 }
 const settle = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
@@ -99,7 +106,7 @@ describe('live', () => {
     const { live, onPulse } = setup({ getBlock });
     live.show({ element: document.body, read: async () => 1, paint: vi.fn() });
     await settle();
-    expect(onPulse).toHaveBeenLastCalledWith({ failing: true, readAt: null });
+    expect(onPulse).toHaveBeenLastCalledWith({ failing: true, readAt: null, old: false });
     // 2, 4, 8, then never more than 10 seconds.
     await settle(14_000);
     expect(getBlock).toHaveBeenCalledTimes(4);
@@ -145,6 +152,43 @@ describe('live', () => {
     part.refresh();
     await settle(3_000);
     expect(paint.mock.calls.map(([value]) => value)).toEqual(['second']);
+  });
+
+  it('never passes off an old block as the present', async () => {
+    const start = Date.now();
+    let time = start - 20 * 60_000;
+    const getBlock = async () => ({ number: 7n, timestamp: BigInt(Math.floor(time / 1000)) });
+    const { live, onPulse } = setup({ getBlock, oldest: 300_000 });
+    const paint = vi.fn();
+    live.show({ element: document.body, read: async () => 1, paint });
+    await settle();
+    // It is shown, because there is nothing newer, together with its age.
+    expect(paint).toHaveBeenCalledTimes(1);
+    const { failing, old, readAt } = onPulse.mock.lastCall?.[0] ?? {};
+    expect({ failing, old }).toEqual({ failing: true, old: true });
+    expect(Math.abs(readAt - time)).toBeLessThan(1_000);
+    time = start;
+    await settle(EVERY);
+    expect(onPulse).toHaveBeenLastCalledWith(expect.objectContaining({ failing: false }));
+  });
+
+  it('keeps the newer numbers when the network goes back in time', async () => {
+    const at = BigInt(Math.floor(Date.now() / 1000));
+    let answer = { number: 1_000n, timestamp: at };
+    const { live, onPulse } = setup({ getBlock: async () => answer, oldest: 300_000 });
+    const read = vi.fn(async () => answer.number);
+    const paint = vi.fn();
+    live.show({ element: document.body, read, paint });
+    await settle();
+    answer = { number: 10n, timestamp: at - 86_400n };
+    await settle(EVERY * 3);
+    expect(paint.mock.calls).toEqual([[1_000n]]);
+    expect(live.now()).toBeGreaterThanOrEqual(Number(at));
+    expect(onPulse).toHaveBeenLastCalledWith(expect.objectContaining({ failing: true, old: true }));
+    // A node that is only a few blocks behind is no reason for a notice.
+    answer = { number: 998n, timestamp: at - 1n };
+    await settle(EVERY);
+    expect(onPulse).toHaveBeenLastCalledWith(expect.objectContaining({ failing: false }));
   });
 
   it('goes by the clock of the chain', async () => {
