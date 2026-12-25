@@ -1,0 +1,138 @@
+.board-tools {
+  align-items: end;
+  display: grid;
+  gap: var(--space-24);
+}
+
+.board-list[aria-busy] {
+  opacity: 0.6;
+  transition: opacity var(--time-control) var(--ease);
+}
+
+.board-name {
+  overflow-wrap: anywhere;
+}
+
+.board-score {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-12);
+  justify-content: end;
+}
+
+.board-score .dots {
+  width: 88px;
+}
+
+.board-score .mono {
+  min-width: 4ch;
+  text-align: right;
+}
+
+.board-foot {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.board-pages {
+  display: flex;
+  gap: var(--space-12);
+}
+
+.board-pages[hidden] {
+  display: none;
+}
+
+.board-list .table-box {
+  display: none;
+}
+
+.board-card {
+  border-top: 1px solid var(--line);
+  column-gap: var(--space-16);
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  padding-block: var(--space-16);
+  position: relative;
+  row-gap: var(--space-4);
+}
+
+.board-card:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.board-card a {
+  font-weight: var(--weight-medium);
+  text-decoration-color: var(--line);
+}
+
+/* The whole entry can be pressed. */
+.board-card a::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.board-rank {
+  color: var(--gold-300);
+}
+
+.board-facts {
+  font-size: 15px;
+  grid-column: 2 / -1;
+  line-height: 1.5;
+}
+
+@media (max-width: 479px) {
+  /* Four words next to each other have to fit into 320 px. */
+  .board-tools .segmented-option {
+    font-size: var(--min-size);
+    padding-inline: 2px;
+  }
+
+  .board-card .dots {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .board-tools {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+
+  .board-tools > .segmented {
+    grid-row: 2;
+  }
+}
+
+/* Eight columns need this much room. */
+@media (min-width: 1100px) {
+  .board-tools {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .board-tools > .segmented {
+    grid-row: 1;
+  }
+
+  /* Here the headings of the table do that. */
+  .board-tools > :last-child,
+  .board-cards {
+    display: none;
+  }
+
+  .board-list .table-box {
+    display: block;
+  }
+
+  .board-list .board-name {
+    display: block;
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

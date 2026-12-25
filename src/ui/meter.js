@@ -7,30 +7,39 @@ const PITCH = 12;
 const DOT = 6;
 
 /**
- * How many of the 40 dots are lit. The first one lights up for any amount above zero and the last one
+ * How many of the dots are lit. The first one lights up for any amount above zero and the last one
  * only when it is really full, so that the picture never rounds a little to nothing or nearly to all.
  *
  * @param {bigint} value
  * @param {bigint} max
+ * @param {number} [count]
  */
-export function litDots(value, max) {
+export function litDots(value, max, count = DOTS) {
   if (max <= 0n || value <= 0n) return 0;
-  if (value >= max) return DOTS;
-  return Math.min(DOTS - 1, Math.max(1, Number((value * BigInt(DOTS)) / max)));
+  if (value >= max) return count;
+  return Math.min(count - 1, Math.max(1, Number((value * BigInt(count)) / max)));
 }
 
-/** A row of dots with nothing lit, the voice at rest. */
-export function dotRow() {
-  const dots = Array.from({ length: DOTS }, (_, i) =>
+/** A row of dots with nothing lit, the voice at rest. @param {number} [count] */
+export function dotRow(count = DOTS) {
+  const dots = Array.from({ length: count }, (_, i) =>
     svg('rect', { x: i * PITCH, y: 0, width: DOT, height: DOT }),
   );
-  const width = DOTS * PITCH - (PITCH - DOT);
+  const width = count * PITCH - (PITCH - DOT);
   const row = svg(
     'svg',
     { class: 'dots', viewBox: `0 0 ${width} ${DOT}`, 'aria-hidden': 'true' },
     dots,
   );
   return { row, dots };
+}
+
+/** Lights the dots up to a value. @param {SVGElement[]} dots @param {bigint} value @param {bigint} max */
+export function light(dots, value, max) {
+  const lit = litDots(value, max, dots.length);
+  for (const [i, dot] of dots.entries()) {
+    dot.setAttribute('class', i < lit ? (i === lit - 1 ? 'is-tip' : 'is-lit') : '');
+  }
 }
 
 /**
@@ -55,10 +64,7 @@ export function meter(initial) {
   const update = (change = {}) => {
     props = { ...props, ...change };
     const { value, max } = props;
-    const lit = value === null ? 0 : litDots(value, max);
-    for (const [i, dot] of dots.entries()) {
-      dot.setAttribute('class', i < lit ? (i === lit - 1 ? 'is-tip' : 'is-lit') : '');
-    }
+    light(dots, value ?? 0n, max);
     const words = value === null ? 'Not known yet' : (props.text ?? `${value} of ${max}`);
     label.textContent = props.label;
     text.textContent = words;

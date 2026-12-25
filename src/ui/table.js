@@ -11,6 +11,7 @@ import { sortRows } from './sort.js';
  * @property {string} label
  * @property {(row: T) => Node | string} cell
  * @property {(row: T) => import('./sort.js').Sortable} [sortBy] makes the column sortable
+ * @property {boolean} [sorted] sortable by whoever listens to onSort
  * @property {boolean} [numeric]
  */
 /**
@@ -20,6 +21,8 @@ import { sortRows } from './sort.js';
  * @property {Column<T>[]} columns
  * @property {T[]} rows
  * @property {Sort | null} [sort]
+ * @property {(sort: Sort) => void} [onSort] the rows arrive in order, for example from the server. Nothing
+ *   is sorted here then.
  * @property {(row: T) => string} [href] where a row leads. The first cell becomes a real link.
  * @property {Node | null} [empty] shown instead of rows
  */
@@ -36,7 +39,8 @@ export function table(initial) {
   /** @param {Column<T>} column */
   const heading = (column) => {
     const kind = column.numeric ? 'is-numeric' : null;
-    if (!column.sortBy) return h('th', { scope: 'col', class: kind }, column.label);
+    if (!column.sortBy && !column.sorted)
+      return h('th', { scope: 'col', class: kind }, column.label);
     const sortIcon = h('span', { class: 'table-sort-icon' });
     const press = () => {
       const { sort } = props;
@@ -44,7 +48,10 @@ export function table(initial) {
       // Numbers start with the largest, names with A.
       const first = column.numeric ? 'descending' : 'ascending';
       const other = sort?.direction === 'ascending' ? 'descending' : 'ascending';
-      update({ sort: { key: column.key, direction: again ? other : first } });
+      /** @type {Sort} */
+      const next = { key: column.key, direction: again ? other : first };
+      update({ sort: next });
+      props.onSort?.(next);
     };
     const control = h(
       'button',
@@ -101,13 +108,15 @@ export function table(initial) {
     caption.textContent = props.caption;
     scroller.setAttribute('aria-label', props.caption);
     for (const [i, column] of columns.entries()) {
-      if (!column.sortBy) continue;
+      if (!column.sortBy && !column.sorted) continue;
       const active = sort?.key === column.key ? sort.direction : 'none';
       headings[i].setAttribute('aria-sort', active);
       const icon = { ascending: icons.up, descending: icons.down, none: icons.sort }[active];
       headings[i].querySelector('.table-sort-icon')?.replaceChildren(icon());
     }
-    const sortBy = columns.find((column) => column.key === sort?.key)?.sortBy;
+    const sortBy = props.onSort
+      ? undefined
+      : columns.find((column) => column.key === sort?.key)?.sortBy;
     const shown = sort && sortBy ? sortRows(rows, sortBy, sort.direction) : rows;
     body.replaceChildren(...shown.map(buildRow));
     nothing.replaceChildren(...(rows.length === 0 && props.empty ? [props.empty] : []));
